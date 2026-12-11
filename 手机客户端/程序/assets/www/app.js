@@ -57,18 +57,17 @@ const JW_BASE = "https://academic.campus.invalid", JSXSD = JW_BASE + "/REDACTED_
     small: "(11,12小节)",
     time: "21:20-23:00",
     periods: [ 11, 12 ]
-} ], PAY_BASE = "https://finance.campus.invalid/REDACTED", NET_BASE = "https://finance.campus.invalid", NET_LOGIN = NET_BASE + "/REDACTED_API_PATH", NET_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36", APP_SERVER_BASE = "", DRINK_SIGN_URL_OVERRIDE = "", DRINK_SIGN_KEY = "", PRIVACY_VERSION = "2026-11-15-v22", TERMS_VERSION = "2026-11-14-v7", PRIVACY_DOC_KEYS = {
+} ], APP_SERVER_BASE = "", DRINK_SIGN_URL_OVERRIDE = "", DRINK_SIGN_KEY = "", PRIVACY_VERSION = "2026-11-15-v22", TERMS_VERSION = "2026-11-14-v7", PRIVACY_DOC_KEYS = {
     policy: "hy_policy_agree_v1",
     terms: "hy_terms_agree_v1"
-}, SCHOOL_ID_KEY = "hy_school_identity_v1", PRIVACY_ACCOUNT_KEY = "hy_privacy_account_v1", PRIVACY_VERSION_KEY = "hy_privacy_version_v1", UPDATE_SKIP_KEY = "hy_update_skip_v1", UPDATE_BADGE_KEY = "hy_update_badge_v1", PAY_AGENCY = "PAY_AGENCY_PLACEHOLDER", PAY_PUB = "PAY_PUBLIC_KEY_PLACEHOLDER", S = {
+}, SCHOOL_ID_KEY = "hy_school_identity_v1", PRIVACY_ACCOUNT_KEY = "hy_privacy_account_v1", PRIVACY_VERSION_KEY = "hy_privacy_version_v1", UPDATE_SKIP_KEY = "hy_update_skip_v1", UPDATE_BADGE_KEY = "hy_update_badge_v1", S = {
     acc: "",
     pwd: "",
     xgxtAcc: "",
     xgxtPwd: "",
-    payName: "",
-    payAcc: "",
-    payPwd: "",
-    payDorm: "",
+    identityName: "",
+    identitySid: "",
+    dormNo: "",
     bathAcc: "",
     bathPwd: "",
     bathPwd6: "",
@@ -147,35 +146,6 @@ const JW_BASE = "https://academic.campus.invalid", JSXSD = JW_BASE + "/REDACTED_
     localNotifs: [],
     notifCat: "all",
     xgSeg: "todo",
-    pay: {
-        guest: "",
-        device: "",
-        anon: "",
-        token: "",
-        openid: "",
-        user: {},
-        data: null,
-        tab: "paid",
-        homeLoading: !1,
-        loginBusy: !1,
-        silentBusy: !1,
-        loginAt: 0
-    },
-    payFlow: null,
-    payStep: null,
-    payMode: "netsf",
-    net: {
-        data: null,
-        cap: null,
-        page: null,
-        loading: !1,
-        err: "",
-        stack: [],
-        navBusy: !1,
-        pendingPay: null,
-        lastPaid: null,
-        payBusy: !1
-    },
     portalLoggedIn: !1,
     xg: {
         loggedIn: !1,
@@ -762,7 +732,6 @@ function httpCacheSwrAllowed(url) {
 }
 
 async function http(e, t, n, a, i, r) {
-    if (S.demo) return demoHttp(e, t, n, a, i);
     if (!controlHttpAllowed(t)) controlAssertSensitive("http", e, t);
     if (serviceSuspended() && !serviceOwnHost(t)) throw new Error("软件停服整顿中，暂停服务");
     /* 只读 GET 走原生的 ETag/Last-Modified 条件缓存；写请求绝不带这些头。 */
@@ -796,9 +765,9 @@ async function http(e, t, n, a, i, r) {
         try {
             o = new URL(String(t || "")).hostname;
         } catch (e) {}
-        const c = "finance.campus.invalid" === o, l = Math.max(5e3, Number(r) || 45e3);
-        const _netP = withTimeout(nativeCall("http", e, t, n || {}, a || "", !!i), l,
-            c ? "缴费服务器 " + Math.round(l / 1e3) + " 秒无响应" : "校方系统请求超时");
+        if (o) {}
+        const l = Math.max(5e3, Number(r) || 45e3);
+        const _netP = withTimeout(nativeCall("http", e, t, n || {}, a || "", !!i), l, "校方系统请求超时");
         let d;
         /* stale-while-revalidate：缓存命中且网络 1.2 秒内没回来，先显示旧数据，
            同时让原请求继续跑，成功后回写缓存；config 不参与，避免影响更新判断。 */
@@ -923,7 +892,7 @@ let _cookieTimer = null;
 
 async function saveSessionCookies() {
     if (!HAS_BRIDGE) return;
-    const e = [ JW_BASE, JW_BASE + "/REDACTED_API_PATH", "https://student.campus.invalid", "https://student.campus.invalid/cas", "https://REDACTED.campus.invalid", "https://portal.campus.invalid:448", "https://finance.campus.invalid", NET_BASE + "/REDACTED_API_PATH", "https://finance.campus.invalid/REDACTED", "https://housing.campus.invalid", "https://housing.campus.invalid/cas", "http://192.0.2.10:8089", "http://192.0.2.10:8089/opac" ], t = {};
+    const e = [ JW_BASE, JW_BASE + "/REDACTED_API_PATH", "https://student.campus.invalid", "https://student.campus.invalid/cas", "https://REDACTED.campus.invalid", "https://portal.campus.invalid:448", "https://housing.campus.invalid", "https://housing.campus.invalid/cas", "http://192.0.2.10:8089", "http://192.0.2.10:8089/opac" ], t = {};
     try {
         for (let n = 0; n < e.length; n++) {
             const a = await nativeCookies(e[n]);
@@ -1120,11 +1089,6 @@ const FEATURE_LABELS = {
     library: "图书馆",
     dorm: "宿舍",
     leave: "请假",
-    elec: "照明电费",
-    air: "空调电费",
-    hotwater: "热水充值",
-    directdrink: "直饮水充值",
-    tapwater: "自来水充值",
     study: "学业与成绩",
     exams: "考试安排",
     calendar: "校历",
@@ -1152,11 +1116,6 @@ const FEATURE_LABELS = {
     name: "校园生活",
     sub: "饮水、洗浴、洗烘、宿舍与请假",
     items: [ "drink", "bath", "laundry", "dorm", "repair", "leave" ]
-}, {
-    key: "money",
-    name: "缴费与充值",
-    sub: "校内日常缴费项目",
-    items: [ "elec", "air", "hotwater", "directdrink", "tapwater" ]
 }, {
     key: "info",
     name: "信息与支持",
@@ -1206,14 +1165,6 @@ const FEATURE_LABELS = {
     "me-policy": "about",
     "me-terms": "about",
     "me-mail": "mailNotice"
-}, CAT_FEATURE = {
-    elec: "elec",
-    air: "air",
-    xl: "hotwater",
-    qz: "hotwater",
-    zhys: "directdrink",
-    fn: "tapwater",
-    tuition: "tapwater"
 };
 
 function featureOn(e) {
@@ -1251,11 +1202,10 @@ function applyFeatureFlags() {
         t && !featureOn(t) && openPage(firstEnabledTab());
     } else "home" !== e || featureOn("home") || openPage(firstEnabledTab());
     try {
-        window.__hyPayReady && S.net && S.net.data && renderNet();
     } catch (e) {}
 }
 
-const HY_PAY_SM2 = "sm2.js?v=410", HY_PAY_AES = "crypto-js.min.js?v=1", HY_PAY_SCRIPT = "pay.js?v=40";
+const HY_PAY_SCRIPT = "pay.js?v=41";
 
 let _hyPayModuleP = null;
 
@@ -1276,15 +1226,16 @@ function hyPayEnsure() {
     if (window.__hyPayReady) return Promise.resolve(!0);
     if (_hyPayModuleP) return _hyPayModuleP;
     const e = window.performance && performance.now ? performance.now() : Date.now();
-    return _hyPayModuleP = Promise.all([ hyLoadScript(HY_PAY_SM2), hyLoadScript(HY_PAY_AES), hyLoadScript(HY_PAY_SCRIPT) ]).then(function() {
-        if ("function" != typeof window.onPayPage || "function" != typeof window.renderPayStep) throw new Error("缴费模块不完整，请重试");
+    return _hyPayModuleP = Promise.all([ hyLoadScript(HY_PAY_SCRIPT) ]).then(function() {
+        if ("function" != typeof window.onPayPage) throw new Error("缴费模块不完整，请重试");
         window.__hyPayReady = !0;
         try {
             window.__hyPerf = window.__hyPerf || {}, window.__hyPerf.modules = window.__hyPerf.modules || {};
             const t = window.performance && performance.now ? performance.now() : Date.now();
             window.__hyPerf.modules.pay = Math.round(t - e);
         } catch (e) {}
-        return hyPayAfterReady(), !0;
+        if ("pay" === S._curPage) try { onPayPage(); } catch (e) {}
+        return !0;
     }).catch(function(e) {
         throw _hyPayModuleP = null, e;
     }), _hyPayModuleP;
@@ -1292,86 +1243,26 @@ function hyPayEnsure() {
 
 function hyPaySkeleton() {
     const e = $("payBox");
-    e && (e.innerHTML = '<div class="pay-mod-loading" role="status" aria-live="polite"><span class="pay-mod-spin" aria-hidden="true"></span><b>正在打开缴费中心</b><small>首次进入需要加载缴费模块</small></div>');
+    e && (e.innerHTML = '<div class="pay-mod-loading" role="status" aria-live="polite"><span class="pay-mod-spin" aria-hidden="true"></span><b>正在打开缴费页</b><small>首次进入需要加载模块</small></div>');
 }
 
 function hyPayLoadFailed(e) {
-    const t = $("payBox") || $("payStepBox");
+    const t = $("payBox");
     if (!t) return;
     const n = e && e.message || "缴费模块加载失败";
-    t.innerHTML = '<div class="pay-mod-loading is-error" role="alert"><b>缴费中心没有打开</b><small>' + esc(n) + '</small><button class="btn pri sm" onclick="hyPayRetry()">重新加载</button></div>';
+    t.innerHTML = '<div class="pay-mod-loading is-error" role="alert"><b>缴费页没有打开</b><small>' + esc(n) + '</small><button class="btn pri sm" onclick="hyPayRetry()">重新加载</button></div>';
 }
 
-function hyPayStartLoad(e) {
-    "pay" === e && hyPaySkeleton(), hyPayEnsure().then(function() {
-        S._curPage === e && ("paystep" === e ? renderPayStep() : onPayPage());
+function hyPayStartLoad() {
+    hyPaySkeleton(), hyPayEnsure().then(function() {
+        "pay" === S._curPage && onPayPage();
     }).catch(function(e) {
         hyPayLoadFailed(e);
     });
 }
 
 function hyPayRetry() {
-    _hyPayModuleP = null, hyPayStartLoad("paystep" === S._curPage ? "paystep" : "pay");
-}
-
-function hyPayAfterReady() {
-    try {
-        "pay" === S._curPage ? onPayPage() : "paystep" === S._curPage && renderPayStep();
-    } catch (e) {}
-    try {
-        "pay" !== S._curPage && payHasIdentity() && !0 === telemetryConsentValue() && (!S.pay || !S.pay.token) && autoLoginBackoffMs("pay", 3e5, 36e5) <= 0 && setTimeout(async function() {
-            if ("pay" !== S._curPage) {
-                try { await payRestoreSession(); } catch (e) {}
-                // 加密保存的 7 天会话还有效：直接复用，不再请求验证码。
-                if (S.pay && S.pay.token) return;
-            }
-            "pay" !== S._curPage && paySilentLogin().then(function(e) {
-                e ? autoLoginNoteOk("pay") : autoLoginNoteFail("pay");
-            }).catch(function() {
-                autoLoginNoteFail("pay");
-            });
-        }, 500);
-    } catch (e) {}
-}
-
-function hyPayWarmIdle() {
-    try {
-        if (!payHasIdentity() || !0 !== telemetryConsentValue()) return;
-        if (window.__hyPayReady) return;
-        const e = function() {
-            hyPayEnsure().catch(function() {});
-        };
-        window.requestIdleCallback ? setTimeout(function() {
-            requestIdleCallback(e, {
-                timeout: 6e3
-            });
-        }, 5e3) : setTimeout(e, 6e3);
-    } catch (e) {}
-}
-
-function payLoggedIn() {
-    return !(!S.pay || !S.pay.token && !S.pay.openid) || !(!S.net || !S.net.data);
-}
-
-function payHasIdentity() {
-    return !(!String(payName() || "").trim() || !String(payAccount() || "").trim());
-}
-
-function onboardingNeededFor(e) {
-    if (!e || "onboard" === e) return "";
-    if ("xgapp" === e) return S.xg && S.xg.loggedIn ? "" : "xg";
-    if ("learning" === e || "cx-course" === e || "cx-item" === e) return S.xg && S.xg.loggedIn ? "" : "xg";
-    if ("bottle" === e) return S.loggedIn || S.xg && S.xg.loggedIn ? "" : "xg";
-    if ("paystep" === e) return payLoggedIn() ? "" : "pay";
-    if ("drink" === e) return S.drink && S.drink.token ? "" : "drink";
-    if ("bath" === e) {
-        if (S.bath && S.bath.token) return "";
-        try {
-            if (HY.domains.life.bath.hasSession()) return "";
-        } catch (e) {}
-        return "bath";
-    }
-    return "library" === e || "lib-help" === e || "lib-search" === e || "lib-book" === e || "lib-borrow" === e ? S.xg && S.xg.loggedIn ? "" : "xg" : "grades" === e || "study" === e || "calendar" === e || "edu-hub" === e || "empty-room" === e ? S.loggedIn ? "" : "xg" : "";
+    _hyPayModuleP = null, hyPayStartLoad();
 }
 
 window.hyPayEnsure = hyPayEnsure, window.hyPayRetry = hyPayRetry;
@@ -3297,13 +3188,6 @@ function openPageImpl(e) {
     if ("laundry" === i && "laundry" !== e) try {
         laundryPageLeave();
     } catch (e) {}
-    /* 离开缴费页后停止支付结果轮询，避免支付成功时把用户从别的页面强行拉回缴费详情。 */
-    if (("pay" === i || "paystep" === i) && "pay" !== e && "paystep" !== e) try {
-        if (S.payFlow && S.payFlow.timer) {
-            clearTimeout(S.payFlow.timer);
-            S.payFlow.timer = null;
-        }
-    } catch (e) {}
     if ("me-password" === i && "me-password" !== e) try {
         forgotReset();
     } catch (e) {}
@@ -3354,7 +3238,7 @@ function openPageImpl(e) {
     if ("me-security" === e) try {
         refreshEnvSecurity(!1);
     } catch (e) {}
-    const s = "paystep" === e ? "pay" : 0 === e.indexOf("repair-") ? "repair" : "lib-help" === e || 0 === e.indexOf("lib-") ? "library" : "grades" === e || "study" === e || "exams" === e || "credits" === e || "calendar" === e || "agenda" === e || "empty-room" === e ? "tt" : 0 === e.indexOf("me-") || "announce-detail" === e || "jcc-detail" === e || "notif" === e ? "me" : e;
+    const s = 0 === e.indexOf("repair-") ? "repair" : "lib-help" === e || 0 === e.indexOf("lib-") ? "library" : "grades" === e || "study" === e || "exams" === e || "credits" === e || "calendar" === e || "agenda" === e || "empty-room" === e ? "tt" : 0 === e.indexOf("me-") || "announce-detail" === e || "jcc-detail" === e || "notif" === e ? "me" : e;
     document.querySelectorAll(".tabbar button").forEach(function(e) {
         e.classList.toggle("on", e.getAttribute("data-p") === s);
     });
@@ -3403,8 +3287,8 @@ function openPageImpl(e) {
         "jcc-detail" === S._curPage && renderJccDetail();
     }).catch(function(e) {
         hyPayLoadFailed(e);
-    })), "me-password" === e && renderForgotFlow(), "paystep" !== e || window.__hyPayReady ? "paystep" === e && renderPayStep() : hyPayStartLoad("paystep"), 
-    "pay" !== e || window.__hyPayReady ? "pay" === e && onPayPage() : hyPayStartLoad("pay"), 
+    })), "me-password" === e && renderForgotFlow(),
+    "pay" !== e || window.__hyPayReady ? "pay" === e && onPayPage() : hyPayStartLoad(), 
     "xgxt" === e && onXgOpen(), "notif" === e && renderNotifs(), "me" !== e && 0 !== e.indexOf("me-") || renderPrivateSettings(), 
     "me" === e && S.telemetry.consent && serverBase() && !S.telemetry.isAdmin) try {
         telemetryHello(!1);
@@ -3441,7 +3325,7 @@ function openPageImpl(e) {
 }
 
 function pageAllowedUnverified(e) {
-    return !!e && ("home" === e || "tt" === e || "xgxt" === e || "pay" === e || "me" === e || "onboard" === e || "notif" === e || "paystep" === e || "co-creator" === e || "bottle" === e || "laundry" === e || "campus-map" === e || "announce-detail" === e || "jcc-detail" === e || 0 === e.indexOf("me-"));
+    return !!e && ("home" === e || "tt" === e || "xgxt" === e || "pay" === e || "me" === e || "onboard" === e || "notif" === e || "co-creator" === e || "bottle" === e || "laundry" === e || "campus-map" === e || "announce-detail" === e || "jcc-detail" === e || 0 === e.indexOf("me-"));
 }
 
 function backTo(e) {
@@ -3725,11 +3609,9 @@ const ACCOUNTS_KEY = "hy_accounts_v1", ACCOUNT_PROFILES_KEY = "hy_account_profil
 let _accountSecrets = null, _accountSecretsLoading = null, _accountSwitchBusy = !1;
 let _accountSessions = null, _accountSessionsLoading = null;
 
-/* 每个账号一个独立的本机数据目录：hy_acc:<scope>:<key>。
- * 真实账号 acc-<学号>，演示账号 demo-<学号>，未登录 guest。 */
-function accountScopeOf(sid, demo) {
+/* 每个账号一个独立的本机数据目录：hy_acc:<scope>:<key>。 */
+function accountScopeOf(sid) {
     const n = accountIdNorm(sid);
-    if (demo) return "demo-" + (n || "local");
     return n ? "acc-" + n : "guest";
 }
 
@@ -3751,22 +3633,17 @@ function accountSetScope(scope) {
 /* 启动时先确定目录，再加载任何账号数据。
  * 第一次升级把旧版未分目录的数据归到最近一次真实账号，避免丢数据。 */
 function accountScopeBoot() {
-    let demo = !1;
-    try { demo = !!String(HY.store.getItem(DEMO_KEY) || "").trim(); } catch (e) {}
     let scope = "";
     try { scope = String(HY.store.getItem(ACTIVE_SCOPE_KEY) || "").trim(); } catch (e) {}
-    if (!/^(acc-|demo-|guest)/.test(scope)) scope = "";
+    if (!/^(acc-|guest)/.test(scope)) scope = "";
     if (!scope) {
-        if (demo) scope = accountScopeOf(DEMO_SID, !0);
-        else {
-            const real = accountRecords().filter(function(x) { return x && !x.demo; })
-                .sort(function(a, b) { return Number(b.lastAt || 0) - Number(a.lastAt || 0); })[0];
-            scope = real ? accountScopeOf(real.sid, !1) : "guest";
-        }
+        const real = accountRecords().filter(function(x) { return x && x.sid; })
+            .sort(function(a, b) { return Number(b.lastAt || 0) - Number(a.lastAt || 0); })[0];
+        scope = real ? accountScopeOf(real.sid, !1) : "guest";
     }
     try {
         if (!HY.store.getItem(SCOPE_MIGRATED_KEY)) {
-            const real = accountRecords().filter(function(x) { return x && !x.demo; })
+            const real = accountRecords().filter(function(x) { return x && x.sid; })
                 .sort(function(a, b) { return Number(b.lastAt || 0) - Number(a.lastAt || 0); })[0];
             const target = real ? accountScopeOf(real.sid, !1) : "guest";
             HY.store.setScope(target);
@@ -3808,14 +3685,12 @@ function accountRecordsSave(e) {
  * 不认用户在输入框里敲进去、但还没通过验证的学号。 */
 function accountSessionProof(sid) {
     const n = accountIdNorm(sid);
-    if (!n || S.demo) return false;
+    if (!n || false) return false;
     const eq = function(v) { return accountIdNorm(v) === n; };
     const si = schoolIdentity();
     if (si && eq(si.sid)) return true;
     if (S.loggedIn && eq(S.profile && S.profile.sid)) return true;
     if (S.xg && S.xg.loggedIn && (eq(S.xg.user && S.xg.user.account) || eq(xgCredAcc()))) return true;
-    if (S.pay && (S.pay.token || S.pay.openid) && (eq(S.payAcc) || eq(S.pay.user && S.pay.user.sid))) return true;
-    if (S.net && S.net.data && eq(S.net.data.user && S.net.data.user.sid)) return true;
     if (S.drink && S.drink.token && (eq(S.drink.phone) || eq(S.drink.user && (S.drink.user.phone || S.drink.user.mobile)))) return true;
     if (S.bath && S.bath.token && (eq(S.bathAcc) || eq(S.bath.user && S.bath.user.mobile))) return true;
     try {
@@ -3829,7 +3704,6 @@ function accountSessionProof(sid) {
  * 最后才用手机号。目的是不再把“输入过但没登录成功”的学号当成有效账号。 */
 function accountIdentityId() {
     const si = schoolIdentity() || {};
-    const payOn = !!(S.pay && (S.pay.token || S.pay.openid));
     const drinkOn = !!(S.drink && S.drink.token);
     const bathOn = !!(S.bath && S.bath.token);
     let qzOn = !1;
@@ -3838,9 +3712,6 @@ function accountIdentityId() {
         si.sid,
         S.profile && S.profile.sid,
         S.xg && S.xg.loggedIn && S.xg.user && S.xg.user.account,
-        payOn && S.pay.user && S.pay.user.sid,
-        payOn && S.payAcc,
-        S.net && S.net.data && S.net.data.user && S.net.data.user.sid,
         drinkOn && S.drink.phone,
         drinkOn && S.drink.user && (S.drink.user.phone || S.drink.user.mobile),
         bathOn && S.bath.user && S.bath.user.mobile,
@@ -3857,7 +3728,6 @@ function accountIdentityId() {
 }
 
 function accountRememberCurrent() {
-    if (S.demo) return false;
     const sid = accountIdentityId();
     const name = cleanPersonName(S.schoolIdentity && S.schoolIdentity.name ||
         S.me && S.me.realName || S.profile && S.profile.name || "");
@@ -3867,7 +3737,6 @@ function accountRememberCurrent() {
 /* 一次性清理旧版本把“输错的学号”也存下来的无效记录：
  * 没有校方返回的姓名、没有资料快照、也没有 verifiedAt 的记录不再保留。 */
 function accountMigrateValid() {
-    if (S.demo) return;
     let list = [];
     try { list = HY.store.getJSON(ACCOUNTS_KEY, []); } catch (e) { return; }
     if (!Array.isArray(list)) list = [];
@@ -3882,8 +3751,7 @@ function accountMigrateValid() {
         const name = cleanPersonName(x.name || "") || pname;
         // 旧版可能在没登录成功时就保存了输入的账号和一份空资料。
         // 这种记录既没有 verifiedAt、姓名又只是账号本身，资料里也没有姓名，删除。
-        // 演示账号是本机刻意保留的记录，不能因为没有校方 verifiedAt 被当成旧版脏数据删掉。
-        const keep = !!x.demo || !!x.verifiedAt || (!!name && name !== sid) || !!pname || sid === current && !!pname;
+        const keep = !!x.verifiedAt || (!!name && name !== sid) || !!pname || sid === current && !!pname;
         if (!keep) return;
         seen[sid] = 1;
         out.push(Object.assign({}, x, { sid: sid, name: name || x.name || sid }));
@@ -3912,7 +3780,6 @@ function accountMeSnapshot() {
 }
 
 function accountProfileSaveCurrent() {
-    if (S.demo) return;
     const e = accountIdentityId();
     if (!e) return;
     try {
@@ -3920,7 +3787,7 @@ function accountProfileSaveCurrent() {
         t[e] = {
             me: accountMeSnapshot(),
             profile: Object.assign({}, S.profile || {}),
-            payName: S.payName || "", payAcc: S.payAcc || "",
+            identityName: S.identityName || "", identitySid: S.identitySid || "",
             bathAcc: S.bathAcc || "", qzAcc: S.qzAcc || "",
             drinkPhone: S.drink && S.drink.phone || "",
             at: Date.now()
@@ -3930,7 +3797,6 @@ function accountProfileSaveCurrent() {
 }
 
 function accountRemember(sid, name) {
-    if (S.demo) return false;
     sid = accountIdNorm(sid);
     if (!/^\d{6,20}$/.test(sid)) return false;
     if (!accountSessionProof(sid)) return false;
@@ -3993,13 +3859,13 @@ function accountSecretsGet(sid) {
 }
 
 async function accountSecretsSaveCurrent() {
-    if (S.demo || !HAS_BRIDGE) return;
+    if (false || !HAS_BRIDGE) return;
     const sid = accountIdentityId();
     if (!sid) return;
     await accountSecretsReady();
     _accountSecrets[sid] = {
         pwd: S.pwd || "", xgxtPwd: S.xgxtPwd || S.pwd || "",
-        payName: S.payName || "", payAcc: S.payAcc || "", payDorm: S.payDorm || "",
+        identityName: S.identityName || "", identitySid: S.identitySid || "", dormNo: S.dormNo || "",
         bathAcc: S.bathAcc || "", bathPwd: S.bathPwd || "", bathPwd6: S.bathPwd6 || "",
         qzAcc: S.qzAcc || "", drinkPhone: S.drink && S.drink.phone || "",
         at: Date.now()
@@ -4024,7 +3890,7 @@ function accountSessionsReady() {
 }
 
 async function accountSessionsSaveCurrent() {
-    if (S.demo || !HAS_BRIDGE) return;
+    if (false || !HAS_BRIDGE) return;
     const sid = accountIdentityId();
     if (!sid) return;
     await accountSessionsReady();
@@ -4043,7 +3909,7 @@ async function accountSessionsSaveCurrent() {
 }
 
 async function accountSessionsRestore(sid) {
-    if (S.demo || !HAS_BRIDGE) return !1;
+    if (false || !HAS_BRIDGE) return !1;
     await accountSessionsReady();
     const s = _accountSessions[String(sid || "")];
     if (!s) return !1;
@@ -4064,14 +3930,10 @@ async function accountClearSessions() {
     try { await nativeCall("clearCookies", JW_BASE + "/REDACTED_API_PATH"); } catch (e) {}
     try { await nativeCall("clearCookies", XG_BASE); } catch (e) {}
     try { await nativeCall("clearCookies", ZHXY_BASE); } catch (e) {}
-    /* 切换账号必须把统一认证/缴费/图书馆的 Cookie 也清掉，否则 B 会继承 A 的会话。 */
+    /* 切换账号必须把统一认证/图书馆的 Cookie 也清掉，否则 B 会继承 A 的会话。 */
     try { await nativeCall("clearCookies", "https://REDACTED.campus.invalid"); } catch (e) {}
-    try { await nativeCall("clearCookies", NET_BASE); } catch (e) {}
-    try { await nativeCall("clearCookies", NET_BASE + "/REDACTED_API_PATH"); } catch (e) {}
-    try { await nativeCall("clearCookies", "https://finance.campus.invalid/REDACTED"); } catch (e) {}
     try { await nativeCall("clearCookies", LIB_SEAT); } catch (e) {}
     try { await nativeCall("clearCookies", LIB_SEAT + "/REDACTED_API_PATH"); } catch (e) {}
-    try { payResetRuntime(false); } catch (ePay) {}
     try { await saveCookieSecret(""); } catch (e) {}
     try { await clearCasCookies(); } catch (e) {}
     try { await drinkClearSession(); } catch (e) {}
@@ -4081,7 +3943,6 @@ async function accountClearSessions() {
     try { HY.store.removeItem(XG_LOGIN_AT_KEY); } catch (e) {}
     try { HY.store.removeItem(CACHE_KEY); } catch (e) {}
     try { HY.store.removeItem("hy_xg_cache_v2"); } catch (e) {}
-    try { HY.store.removeItem("hy_pay_state_v2"); } catch (e) {}
     try { HY.store.removeItem("hy_all_grades_v1"); } catch (e) {}
     try { HY.store.removeItem(SCHOOL_ID_KEY); } catch (e) {}
     S.loggedIn = !1;
@@ -4096,7 +3957,6 @@ async function accountClearSessions() {
     S.schedule = null;
     S.grades = [];
     S.allGrades = [];
-    payResetRuntime();
     S.xg.loggedIn = !1;
     S.xg.tk = "";
     S.xg.user = {};
@@ -4122,10 +3982,9 @@ function accountResetRuntime() {
     S.pwd = "";
     S.xgxtAcc = "";
     S.xgxtPwd = "";
-    S.payName = "";
-    S.payAcc = "";
-    S.payPwd = "";
-    S.payDorm = "";
+    S.identityName = "";
+    S.identitySid = "";
+    S.dormNo = "";
     S.bathAcc = "";
     S.bathPwd = "";
     S.bathPwd6 = "";
@@ -4174,16 +4033,7 @@ function accountResetRuntime() {
         S.xg.cacheAt = 0;
     } catch (e) {}
     try { _xgSessionAt = 0; } catch (e) {}
-    S.net = Object.assign({}, S.net || {}, {
-        data: null, cap: null, page: null, loading: !1, err: "", msg: "",
-        stack: [], navBusy: !1, pendingPay: null, lastPaid: null,
-        pending: null, flow: null
-    });
     S.jcc = null;
-    payResetRuntime(!1);
-    S.payFlow = null;
-    S.payStep = null;
-    S.payMode = "netsf";
     try {
         S.drink.token = "";
         S.drink.appToken = "";
@@ -4256,7 +4106,6 @@ function accountResetRuntime() {
     } catch (eAdmin) {}
     S.me = defaultMe();
     try { saveMe(); } catch (e) {}
-    try { document.body.classList.remove("demo-mode"); } catch (e) {}
 }
 
 /* 切换账号时关闭管理控制台：控制台属于上一位（管理员）账号，不能带到新账号。 */
@@ -4277,11 +4126,10 @@ function closeConsoleForAccountSwitch() {
 function renderAccountsPage() {
     const box = $("meAccountsBox");
     if (!box) return;
-    // 演示模式必须把演示账号标为当前账号；不能再用真实账号的缴费标识。
-    const cur = S.demo ? accountIdNorm(S.demoAccount || DEMO_SID) : accountIdentityId();
+    const cur = accountIdentityId();
     const name = cleanPersonName(S.schoolIdentity && S.schoolIdentity.name || S.me && S.me.realName || "");
     const list = accountRecords();
-    if (cur && !S.demo) accountRememberCurrent();
+    if (cur) accountRememberCurrent();
     const currentRec = cur ? (accountRecordFind(cur) || { sid: cur, name: name || cur }) : null;
     const others = accountRecords().filter(function(x) { return String(x.sid) !== cur; });
     const initial = function(e) {
@@ -4330,9 +4178,8 @@ async function accountSwitchTo(sid, skipConfirm) {
     sid = accountIdNorm(sid);
     const rec = accountRecordFind(sid);
     if (!rec || _accountSwitchBusy) return;
-    const current = S.demo ? String(S.demoAccount || DEMO_SID) :
-        String(S.schoolIdentity && S.schoolIdentity.sid || accountIdentityId() || "");
-    if (current === sid && (S.demo || S.loggedIn)) {
+    const current = String(S.schoolIdentity && S.schoolIdentity.sid || accountIdentityId() || "");
+    if (current === sid && S.loggedIn) {
         return void toast("当前已是该账号");
     }
     if (!skipConfirm && !await hyConfirm("切换到 " + (rec.name || sid) + "（学号 " + sid + "）？\n\n当前账号的会话会退出，但账号记录、个人资料和保存的密码都会保留。", {
@@ -4341,32 +4188,14 @@ async function accountSwitchTo(sid, skipConfirm) {
     _accountSwitchBusy = !0;
     loading(!0, "正在切换账号…");
     try {
-        const wasDemo = !!S.demo;
-        // 切到演示账号：demoStart 会先把当前真实账号的资料、凭据、会话快照存好。
-        if (rec.demo) {
-            await demoStart(sid);
-            loading(!1);
-            toast("已切换到演示账号");
-            return;
-        }
         closeConsoleForAccountSwitch();
-        if (wasDemo) {
-            // 等演示账号进入前的真实快照落盘，再把演示态整体清掉。
-            try { await _demoSnapshotPromise; } catch (e) {}
-            demoLeaveRuntime();
-        } else {
-            accountRememberCurrent();
-            accountProfileSaveCurrent();
-            await accountSecretsSaveCurrent();
-            await accountSessionsSaveCurrent();
-            await accountClearSessions();
-        }
-        // 从演示页回到真实账号时也应清掉真实域名的旧 cookie，随后用保存的密码重新登录。
-        if (wasDemo) await accountClearSessions();
-        // 真实账号之间也要先清运行时，再把本机存储切到目标账号目录。
-        if (!wasDemo) accountResetRuntime();
+        accountRememberCurrent();
+        accountProfileSaveCurrent();
+        await accountSecretsSaveCurrent();
+        await accountSessionsSaveCurrent();
+        await accountClearSessions();
+        accountResetRuntime();
         accountSetScope(accountScopeOf(sid, !1));
-        try { loadPayState(); } catch (e) {}
         await accountSessionsRestore(sid);
         await accountSecretsReady();
         const prof = accountProfiles()[sid] || {};
@@ -4382,9 +4211,9 @@ async function accountSwitchTo(sid, skipConfirm) {
         try { saveMe(); } catch (e) {}
         S.pwd = sec.pwd || "";
         S.xgxtPwd = sec.xgxtPwd || sec.pwd || "";
-        S.payName = sec.payName || S.payName || "";
-        S.payAcc = sec.payAcc || sid;
-        S.payDorm = sec.payDorm || "";
+        S.identityName = sec.identityName || S.identityName || "";
+        S.identitySid = sec.identitySid || sid;
+        S.dormNo = sec.dormNo || "";
         S.bathAcc = sec.bathAcc || "";
         S.bathPwd = sec.bathPwd || "";
         S.bathPwd6 = sec.bathPwd6 || "";
@@ -4432,18 +4261,11 @@ async function accountAddStart() {
     loading(!0, "正在准备新的登录…");
     try {
         closeConsoleForAccountSwitch();
-        if (S.demo) {
-            // 演示账号不需要保存任何东西；先整体退出演示态再走新账号登录。
-            try { await _demoSnapshotPromise; } catch (e) {}
-            demoLeaveRuntime("guest");
-            await accountClearSessions();
-        } else {
-            accountRememberCurrent();
-            accountProfileSaveCurrent();
-            await accountSecretsSaveCurrent();
-            await accountSessionsSaveCurrent();
-            await accountClearSessions();
-        }
+        accountRememberCurrent();
+        accountProfileSaveCurrent();
+        await accountSecretsSaveCurrent();
+        await accountSessionsSaveCurrent();
+        await accountClearSessions();
         try { HY.store.removeItem("hy_onboard_done"); } catch (e) {}
         S.onboard = S.onboard || {};
         S.onboard.forceStep = 0;
@@ -4497,7 +4319,7 @@ async function accountDelete(sid) {
             if (HAS_BRIDGE) await nativeCall("save", ACCOUNT_SECRETS_KEY + "_sessions", JSON.stringify(_accountSessions));
         }
     } catch (e) {}
-    try { HY.store.clearScope(accountScopeOf(sid, !!rec.demo)); } catch (e) {}
+    try { HY.store.clearScope(accountScopeOf(sid)); } catch (e) {}
     renderAccountsPage();
     toast("已删除本机账号记录");
 }
@@ -4947,7 +4769,7 @@ function openFeaturedLeave() {
 }
 
 function ensureBackButton(e) {
-    if ([ "home", "tt", "xgxt", "pay", "me", "search", "drink", "bath", "library", "more", "me-menu", "paystep", "login", "lock", "onboard", "ac", "ac-brand", "ac-panel" ].indexOf(e) >= 0) return;
+    if ([ "home", "tt", "xgxt", "pay", "me", "search", "drink", "bath", "library", "more", "me-menu", "login", "lock", "onboard", "ac", "ac-brand", "ac-panel" ].indexOf(e) >= 0) return;
     const t = $("page-" + e);
     if (!t) return;
     if (t.querySelector(".sub-head .back, .sub-head .back-nav")) return;
@@ -4971,16 +4793,7 @@ function prefetchDone(e) {
     S.prefetchAt = S.prefetchAt || {}, S.prefetchAt[e] = Date.now();
 }
 
-async function netPrefetch() {
-    if (!window.__hyPayReady) return;
-    if (!payName() || !payAccount()) return;
-    if (S.net.data && Date.now() - Number(S.net.at || 0) < 3e5) return;
-    const e = await netHome();
-    e && e.ok && (S.net.data = e.data, S.net.at = Date.now());
-}
-
 async function prefetchWarm(e) {
-    if (S.demo) return;
     if (S.prefetchBusy) return;
     if ("undefined" != typeof document && document.visibilityState && "visible" !== document.visibilityState) return;
     S.prefetchBusy = !0, S.prefetchAt = S.prefetchAt || {};
@@ -4991,8 +4804,6 @@ async function prefetchWarm(e) {
         return xgLoadData();
     } ]), libSeatAccount() && libSeatPassword() && prefetchDue("seat", 24e4) && t.push([ "seat", function() {
         return libSeatInit();
-    } ]), window.__hyPayReady && payName() && payAccount() && prefetchDue("net", 36e4) && t.push([ "net", function() {
-        return netPrefetch();
     } ]), S.bath.token && prefetchDue("bath", 12e4) && t.push([ "bath", function() {
         return bathWallet();
     } ]), S.drink.token && prefetchDue("drink", 3e5) && t.push([ "drink", function() {
@@ -5099,8 +4910,6 @@ function autoPlanBuild() {
         return xgLoadData();
     }), n("seat", "图书馆座位", "提前登录并刷新楼栋/座位数据", !(!libSeatAccount() || !libSeatPassword()) && prefetchDue("seat", 24e4), function() {
         return libSeatInit();
-    }), n("net", "缴费记录", "刷新订单与校方会话", !(!payName() || !payAccount()) && prefetchDue("net", 36e4), function() {
-        return netPrefetch();
     }), n("bath", "洗浴余额", "刷新校园洗浴余额与账单", !!S.bath.token && prefetchDue("bath", 12e4), function() {
         return bathWallet();
     }), n("drink", "饮水设备", "刷新常用设备与钱包", !!S.drink.token && prefetchDue("drink", 3e5), function() {
@@ -5526,9 +5335,6 @@ window.addEventListener("online", function() {
     try {
         usageFlush(!0);
     } catch (e) {}
-    try {
-        payOrderQueueFlush(!0);
-    } catch (e) {}
 }), window.addEventListener("offline", updateBrandStatus);
 
 const ABOUT_SUBS = {
@@ -5564,11 +5370,11 @@ function renderAboutSub() {
         return '<div class="kv"><span>' + esc(e) + "</span><b>" + esc("" === t || null == t ? "空" : t) + "</b></div>";
     };
     let c = "";
-    if ("version" === t) c = '<div class="card"><div class="card-head"><h3>应用</h3><span class="cap">' + esc(APP_VERSION) + "</span></div>" + o("版本名称", APP_VERSION) + o("versionCode", APP_VERSION_CODE) + o("发行渠道", appChannelLabel()) + o("包名", "io.example.campusdesk") + '<div class="row" style="margin-top:12px"><button class="btn pri" onclick="checkAppUpdateManual()">检查更新</button><button class="btn" onclick="openAboutSub(\'version\')">刷新</button></div></div><div class="card"><div class="card-head"><h3>服务器</h3><span class="cap ' + (r.apiVersion ? "go" : "") + '">' + (r.apiVersion ? "已连接" : "未连接") + "</span></div>" + o("服务端版本", r.apiVersion || "—") + o("线上版本", r.latestVersion || "—") + o("服务器时间", r.serverTime || "—") + o("最近同步", S.lastSync || "—") + (r.updateNotes ? '<p class="tip sm" style="white-space:pre-wrap;margin-top:10px">' + esc(r.updateNotes) + "</p>" : "") + "</div>"; else if ("legal" === t) c = '<div class="card"><div class="card-head"><h3>应用性质</h3><span class="cap">2026-10</span></div><p class="tip sm">本源码包是通用客户端架构示例，不是任何学校或服务商的官方产品，也不代表任何学校立场。所有数据均为演示。</p><p class="tip sm">本应用不售卖数据、不插广告、不设付费墙；赞赏是个人之间的自愿支持，与学校无关。</p></div><div class="card"><div class="card-head"><h3>数据与隐私</h3><span class="cap">只在本机加密</span></div><p class="tip sm">本源码展示版不连接真实服务端，也不收集、上传或保存真实账号、Cookie、成绩或缴费数据；页面中的身份与业务数据均为演示数据。</p></div><div class="card"><div class="card-head"><h3>条款</h3><span class="cap">请阅读</span></div><div class="rows"><div class="row-item" onclick="openPage(\'me-policy\')"><span class="ri"><svg aria-hidden="true"><use href="#i-shield"></use></svg></span><div><b>隐私政策</b><small>收集范围、用途与删除方式</small></div><i>›</i></div><div class="row-item" onclick="openPage(\'me-terms\')"><span class="ri"><svg aria-hidden="true"><use href="#i-page"></use></svg></span><div><b>用户协议</b><small>使用规则与责任边界</small></div><i>›</i></div></div></div>'; else if ("auth" === t) {
-        const e = [ !!S.loggedIn, !(!S.xg || !S.xg.loggedIn), !(!S.pay || !S.pay.token && !S.pay.openid), !!S.drink.token, !!S.bath.token, !(!S.laundry || !S.laundry.token) ].filter(Boolean).length, t = function(e, t) {
+    if ("version" === t) c = '<div class="card"><div class="card-head"><h3>应用</h3><span class="cap">' + esc(APP_VERSION) + "</span></div>" + o("版本名称", APP_VERSION) + o("versionCode", APP_VERSION_CODE) + o("发行渠道", appChannelLabel()) + o("包名", "io.example.campusdesk") + '<div class="row" style="margin-top:12px"><button class="btn pri" onclick="checkAppUpdateManual()">检查更新</button><button class="btn" onclick="openAboutSub(\'version\')">刷新</button></div></div><div class="card"><div class="card-head"><h3>服务器</h3><span class="cap ' + (r.apiVersion ? "go" : "") + '">' + (r.apiVersion ? "已连接" : "未连接") + "</span></div>" + o("服务端版本", r.apiVersion || "—") + o("线上版本", r.latestVersion || "—") + o("服务器时间", r.serverTime || "—") + o("最近同步", S.lastSync || "—") + (r.updateNotes ? '<p class="tip sm" style="white-space:pre-wrap;margin-top:10px">' + esc(r.updateNotes) + "</p>" : "") + "</div>"; else if ("legal" === t) c = '<div class="card"><div class="card-head"><h3>应用性质</h3><span class="cap">2026-10</span></div><p class="tip sm">本源码包是通用客户端架构示例，不是任何学校或服务商的官方产品，也不代表任何学校立场。所有数据均为示例。</p><p class="tip sm">本应用不售卖数据、不插广告、不设付费墙；赞赏是个人之间的自愿支持，与学校无关。</p></div><div class="card"><div class="card-head"><h3>数据与隐私</h3><span class="cap">只在本机加密</span></div><p class="tip sm">本源码开放包不连接真实服务端，也不收集、上传或保存真实账号、Cookie、成绩或缴费数据；页面中的身份与业务数据均为示例数据。</p></div><div class="card"><div class="card-head"><h3>条款</h3><span class="cap">请阅读</span></div><div class="rows"><div class="row-item" onclick="openPage(\'me-policy\')"><span class="ri"><svg aria-hidden="true"><use href="#i-shield"></use></svg></span><div><b>隐私政策</b><small>收集范围、用途与删除方式</small></div><i>›</i></div><div class="row-item" onclick="openPage(\'me-terms\')"><span class="ri"><svg aria-hidden="true"><use href="#i-page"></use></svg></span><div><b>用户协议</b><small>使用规则与责任边界</small></div><i>›</i></div></div></div>'; else if ("auth" === t) {
+        const e = [ !!S.loggedIn, !(!S.xg || !S.xg.loggedIn), !!S.drink.token, !!S.bath.token, !(!S.laundry || !S.laundry.token) ].filter(Boolean).length, t = function(e, t) {
             return '<div class="kv"><span>' + esc(e) + "</span><b>" + (t ? "已登录" : "未登录") + "</b></div>";
         };
-        c = '<div class="card"><div class="card-head"><h3>学校身份</h3><span class="cap">' + (s.sid ? "已读取" : "未读取") + "</span></div>" + o("姓名", s.name) + o("学号", s.sid || S.acc) + o("学院", s.college) + o("专业", s.major) + o("班级", s.clazz) + o("手机号", s.phone) + '</div><div class="card"><div class="card-head"><h3>系统登录</h3><span class="cap">' + e + " / 6</span></div>" + t("教务", !!S.loggedIn) + t("学工", !(!S.xg || !S.xg.loggedIn)) + t("缴费", !(!S.pay || !S.pay.token && !S.pay.openid)) + t("饮水", !!S.drink.token) + t("洗浴", !!S.bath.token) + t("洗烘", !(!S.laundry || !S.laundry.token)) + '<p class="tip sm">这里只显示本机会话状态，不上传任何账号密码或 Cookie。</p></div><div class="card"><div class="card-head"><h3>服务核验</h3><span class="cap">状态</span></div>' + o("服务端核验", S.telemetry.access ? S.telemetry.access.allowed ? "已通过" : "未通过" : "未开启") + o("学校数据来源", schoolIdentity() ? "教务个人信息页" : "本机资料") + "</div>";
+        c = '<div class="card"><div class="card-head"><h3>学校身份</h3><span class="cap">' + (s.sid ? "已读取" : "未读取") + "</span></div>" + o("姓名", s.name) + o("学号", s.sid || S.acc) + o("学院", s.college) + o("专业", s.major) + o("班级", s.clazz) + o("手机号", s.phone) + '</div><div class="card"><div class="card-head"><h3>系统登录</h3><span class="cap">' + e + " / 5</span></div>" + t("教务", !!S.loggedIn) + t("学工", !(!S.xg || !S.xg.loggedIn)) + t("饮水", !!S.drink.token) + t("洗浴", !!S.bath.token) + t("洗烘", !(!S.laundry || !S.laundry.token)) + '<p class="tip sm">这里只显示本机会话状态，不上传任何账号密码或 Cookie。</p></div><div class="card"><div class="card-head"><h3>服务核验</h3><span class="cap">状态</span></div>' + o("服务端核验", S.telemetry.access ? S.telemetry.access.allowed ? "已通过" : "未通过" : "未开启") + o("学校数据来源", schoolIdentity() ? "教务个人信息页" : "本机资料") + "</div>";
     } else c = '<div class="card"><div class="card-head"><h3>本机设置</h3><span class="cap">只影响本机</span></div>' + o("隐私模糊", S.privacyBlur ? "开" : "关") + o("应用锁", S.lock.enabled ? "开" : "关") + o("截屏保护", S.secureScreen ? "开" : "关") + o("大字号", S.largeText ? "开" : "关") + o("通知", S.sysNotify ? "开" : "关") + o("上课提醒", [ !1 !== S.classRemind30 ? "30 分钟" : "", !1 !== S.classRemind15 ? "15 分钟" : "" ].filter(Boolean).join(" + ") || "关") + o("自动登录", S.autoLogin ? "开" : "关") + '</div><div class="card"><div class="card-head"><h3>运行状态</h3><span class="cap">' + (navigator.onLine ? "网络在线" : "网络离线") + "</span></div>" + o("教务会话", S.loggedIn ? S.sessionExpired ? "需验证" : "有效" : "未登录") + o("最近同步", S.lastSync || "—") + o("缓存时间", S.sync.cacheAt ? new Date(Number(S.sync.cacheAt)).toLocaleString("zh-CN", {
         hour12: !1
     }) : "—") + o("待提交日志", (errLogLoad() || []).length + " 条") + '</div><div class="card"><div class="card-head"><h3>服务状态</h3><span class="cap ' + (r.maintenance ? "" : "go") + '">' + (r.maintenance ? "维护中" : "正常") + "</span></div>" + o("服务器", r.apiVersion || "未连接") + o("服务端时间", r.serverTime || "—") + o("维护提示", r.maintenance ? r.maintenanceMessage || "已开启" : "无") + "</div>";
@@ -5600,13 +5406,13 @@ function renderMeInfo() {
         }(t) + "</div>";
     }, r = function(e, t, n) {
         return '<div class="mi-cell"><span>' + esc(e) + "</span><b>" + esc(t || "—") + "</b><small>" + esc(n || "") + "</small></div>";
-    }, s = [ !!S.loggedIn, !(!S.xg || !S.xg.loggedIn), !(!S.pay || !S.pay.token && !S.pay.openid), !!S.drink.token, !!S.bath.token ].filter(Boolean).length;
-    let o = '<div class="mi-grid">' + r("版本", APP_VERSION, appChannelLabel() + " " + APP_VERSION_CODE) + r("身份", n.name || meRealName() || "未登录", n.sid || S.acc || "未绑定学号") + r("账号", s + " / 6", "已登录系统") + r("本机", S.lock.enabled ? "应用锁已开" : "应用锁未开", S.privacyBlur ? "隐私模糊开" : "隐私模糊关") + "</div>";
+    }, s = [ !!S.loggedIn, !(!S.xg || !S.xg.loggedIn), !!S.drink.token, !!S.bath.token ].filter(Boolean).length;
+    let o = '<div class="mi-grid">' + r("版本", APP_VERSION, appChannelLabel() + " " + APP_VERSION_CODE) + r("身份", n.name || meRealName() || "未登录", n.sid || S.acc || "未绑定学号") + r("账号", s + " / 5", "已登录系统") + r("本机", S.lock.enabled ? "应用锁已开" : "应用锁未开", S.privacyBlur ? "隐私模糊开" : "隐私模糊关") + "</div>";
     o += '<div class="card" id="mi-version"><div class="card-head"><h3>版本信息</h3><span class="cap">本机与服务器</span></div>' + a("应用版本", APP_VERSION) + a("versionCode", APP_VERSION_CODE) + a("发行渠道", appChannelLabel()) + a("服务器", t.apiVersion || "未连接") + a("线上版本", t.latestVersion || "—") + a("服务器时间", t.serverTime || "—") + '<div class="row" style="margin-top:12px"><button class="btn pri" onclick="checkAppUpdateManual()">检查更新</button><button class="btn" onclick="openDownloadPage()">网页下载</button></div>' + (t.updateNotes ? '<p class="tip sm" style="white-space:pre-wrap;margin-top:10px">' + esc(t.updateNotes) + "</p>" : "") + "</div>", 
     o += '<div class="card" id="mi-auth"><div class="card-head"><h3>学校身份</h3><span class="cap">教务 / 学工</span></div>' + a("姓名", n.name || meRealName(), !0) + a("学号", n.sid || S.acc, !0) + a("学院", n.college, !0) + a("专业", n.major, !0) + a("班级", n.clazz, !0) + a("手机号", n.phone, !0) + "</div>", 
-    o += '<div class="card" id="mi-accounts"><div class="card-head"><h3>系统账号状态</h3><span class="cap">本机会话</span></div><div class="rows">' + i("教务", !!S.loggedIn) + i("学工", !(!S.xg || !S.xg.loggedIn)) + i("缴费", !(!S.pay || !S.pay.token && !S.pay.openid)) + i("饮水", !!S.drink.token) + i("洗浴", !!S.bath.token) + i("洗烘", !(!S.laundry || !S.laundry.token)) + '</div><p class="tip sm">这里只显示本机会话状态；账号密码在“我的 → 账号 → 账户与安全”里修改。</p></div>', 
+    o += '<div class="card" id="mi-accounts"><div class="card-head"><h3>系统账号状态</h3><span class="cap">本机会话</span></div><div class="rows">' + i("教务", !!S.loggedIn) + i("学工", !(!S.xg || !S.xg.loggedIn)) + i("饮水", !!S.drink.token) + i("洗浴", !!S.bath.token) + i("洗烘", !(!S.laundry || !S.laundry.token)) + '</div><p class="tip sm">这里只显示本机会话状态；账号密码在“我的 → 账号 → 账户与安全”里修改。</p></div>', 
     o += '<div class="card" id="mi-state"><div class="card-head"><h3>本机状态</h3><span class="cap">只影响本机</span></div>' + a("隐私模糊", S.privacyBlur ? "开" : "关") + a("应用锁", S.lock.enabled ? "开" : "关") + a("截屏保护", S.secureScreen ? "开" : "关") + a("大字号", S.largeText ? "开" : "关") + '</div><div class="card"><div class="card-head"><h3>服务状态</h3><span class="cap">' + (t.maintenance ? "维护中" : "正常") + "</span></div>" + a("服务器", t.apiVersion || "未连接") + a("维护模式", t.maintenance ? "开" : "关") + a("线上版本", t.latestVersion || "—") + "</div>", 
-    o += '<div class="card" id="mi-legal"><div class="card-head"><h3>法律信息</h3><span class="cap">' + esc(PRIVACY_VERSION + " / " + TERMS_VERSION) + '</span></div><p class="tip sm">本源码包为通用客户端示例，不是任何学校或服务商的官方产品，也不代表任何学校立场。</p><p class="tip sm">本源码展示版不连接真实学校系统，也不收集、上传或保存真实账号、Cookie、成绩、缴费或设备数据；页面中的身份和业务数据均为演示数据。</p><p class="tip sm">示例代码不应用于任何真实学校系统；接入真实系统需自行取得授权并完成合规评估。</p><div class="row" style="margin-top:12px"><button class="btn" onclick="openPage(\'me-policy\')">隐私政策</button><button class="btn" onclick="openPage(\'me-terms\')">用户协议</button></div></div>', 
+    o += '<div class="card" id="mi-legal"><div class="card-head"><h3>法律信息</h3><span class="cap">' + esc(PRIVACY_VERSION + " / " + TERMS_VERSION) + '</span></div><p class="tip sm">本源码包为通用客户端示例，不是任何学校或服务商的官方产品，也不代表任何学校立场。</p><p class="tip sm">本源码开放包不连接真实学校系统，也不收集、上传或保存真实账号、Cookie、成绩、缴费或设备数据；页面中的身份和业务数据均为示例数据。</p><p class="tip sm">示例代码不应用于任何真实学校系统；接入真实系统需自行取得授权并完成合规评估。</p><div class="row" style="margin-top:12px"><button class="btn" onclick="openPage(\'me-policy\')">隐私政策</button><button class="btn" onclick="openPage(\'me-terms\')">用户协议</button></div></div>', 
     e.innerHTML = o;
 }
 
@@ -5996,9 +5802,6 @@ function refreshModeDependentViews() {
     try {
         S.schedule && renderTT();
     } catch (e) {}
-    try {
-        window.__hyPayReady && S.payStep && "banklife" === S.payStep.type && "paystep" === currentPageId() && renderBankLifeStep();
-    } catch (e) {}
 }
 
 async function REDACTEDAppIcon(e) {
@@ -6240,16 +6043,16 @@ function renderMeHub() {
     const e = function(e, t) {
         const n = $(e);
         n && n.textContent !== t && (n.textContent = t);
-    }, t = !!(S.payName || S.payAcc || S.profile.sid || S.acc), n = !(!S.pay || !S.pay.token) || !(!S.net || !S.net.data), a = $("meChips");
+    }, a = $("meChips");
     if (a) {
         const e = function(e, t, n) {
             return e ? [ "已登录", !0 ] : n ? [ "登录中", !1 ] : S.sessionExpired ? [ "需验证", !1 ] : [ t ? "待登录" : "未登录", !1 ];
-        }, i = [ [ "教务", e(!!S.loggedIn, !(!S.acc || !S.pwd), _autoReloginBusy) ], [ "学工", e(!!S.xg.loggedIn, !(!xgCredAcc() || !xgCredPwd()), _autoXgBusy) ], [ "缴费", [ n ? "已登录" : S.pay.loginBusy ? "登录中" : t ? "待登录" : "未登录", n ] ] ].map(function(e) {
+        }, i = [ [ "教务", e(!!S.loggedIn, !(!S.acc || !S.pwd), _autoReloginBusy) ], [ "学工", e(!!S.xg.loggedIn, !(!xgCredAcc() || !xgCredPwd()), _autoXgBusy) ] ].map(function(e) {
             return '<span class="me-chip' + (e[1][1] ? " ok" : "") + '"><i></i><b>' + e[0] + "</b><small>" + e[1][0] + "</small></span>";
         }).join("");
         a._hyHtml !== i && (a.innerHTML = i, a._hyHtml = i);
     }
-    e("meAccountMeta", "教务 " + (S.loggedIn ? "已登录" : "未登录") + " · 学工 " + (S.xg.loggedIn ? "已登录" : "未登录") + " · 缴费 " + (n ? "已进入" : t ? "已配置" : "未配置")), 
+    e("meAccountMeta", "教务 " + (S.loggedIn ? "已登录" : "未登录") + " · 学工 " + (S.xg.loggedIn ? "已登录" : "未登录")), 
     e("meNotifyMeta", S.sysNotify ? "即时通知已开 · 课前 30 / 15 分钟提醒" : "仅应用内提醒 · 可开启即时通知"), 
     e("mePrivacyMeta", "隐私模糊 " + (S.privacyBlur ? "开" : "关") + " · 应用锁 " + (S.lock.enabled ? "开" : "关") + " · 大字号 " + (S.largeText ? "开" : "关")), 
     e("meDataMeta", S.schedule || (S.grades || []).length || S.profile.name ? "本机已有课表/成绩缓存，可离线查看" : "本机暂无缓存，登录后自动同步");
@@ -6269,11 +6072,11 @@ function renderMeHub() {
     const c = S.serverConfig && S.serverConfig.apiVersion || "";
     e("meUpdateMetaAbout", "当前 " + APP_VERSION + (c ? " · 服务器 " + c : "")), renderMeAnnouncePreview(), 
     renderMeAdminSlot(), renderMaintenance(), meBadge("accJwState", !!S.loggedIn, "已登录", "未登录"), 
-    meBadge("accXgState", !!S.xg.loggedIn, "已登录", "未登录"), meBadge("accPayState", n, "已进入", t ? "已配置" : "未配置"), 
+    meBadge("accXgState", !!S.xg.loggedIn, "已登录", "未登录"), 
     e("dataJwState", S.loggedIn ? "上次同步 " + (S.lastSync || "—") + (S.sessionExpired ? " · 需要重新验证" : "") : "未登录；打开应用会自动尝试"), 
     meBadge("dataJwBadge", !!S.loggedIn, "有效", "未登录"), e("dataXgState", S.xg.loggedIn ? "已登录；通知 " + (S.xg.notices || []).length + " 条" : "未登录；进入学工后自动续期"), 
-    meBadge("dataXgBadge", !!S.xg.loggedIn, "有效", "未登录"), e("dataPayState", n ? S.net.data ? "生活缴费已进入；记录 " + (S.net.data.orders || []).length + " 条" : "缴费已认证；待缴 " + (S.pay.data && S.pay.data.unpaid || []).length + " 笔" : "未验证；去缴费页自动识别"), 
-    meBadge("dataPayBadge", n, "有效", "未验证");
+    meBadge("dataXgBadge", !!S.xg.loggedIn, "有效", "未登录"), e("dataPayState", "未接入"), 
+    meBadge("dataPayBadge", !1, "有效", "未接入");
 }
 
 function toggleAutoLogin() {
@@ -6734,7 +6537,7 @@ const ERR_SEVERITY_RANK = { low: 1, medium: 2, high: 3, critical: 4 };
 
 function errClassifyClient(e, t, n, a) {
     /* 只按“类型 + 消息”分类。完整诊断快照里有 "pay":true、"bath":true
-     * 等状态键，拿它做关键字匹配会把天气超时误判成洗浴/缴费。 */
+     * 等状态键，拿它做关键字匹配会把天气超时误判成其他业务。 */
     const kind = String(e || "").toLowerCase(), msg = String(t || "");
     const page = String(a || "").toLowerCase();
     if ("ui_jank" === kind) {
@@ -6755,7 +6558,7 @@ function errClassifyClient(e, t, n, a) {
     const i = kind + " " + msg;
     const r = [
         [ /当前不在应用内|resizeobserver|script error/i, "other", "low", "ignore" ],
-        /* 进程被系统/用户结束不是崩溃；AUTH retry_still_login 是缴费探针，不是故障。 */
+        /* 进程被系统/用户结束不是崩溃。 */
         [ /app_unclean_exit/i, "other", "low", "ignore" ],
         [ /AUTH retry_still_login|retry_still_login/i, "other", "low", "ignore" ],
         [ /账号或密码错误|帐号或密码|密码不正确|登陆失败1|登录失败1|账号不存在|还未激活|未激活|请先激活|更新到最新版后再登录|要求升级客户端|验证码错误|验证码.{0,8}过期|短信验证码发送失败/i, "auth", "low", "ignore" ],
@@ -6766,19 +6569,18 @@ function errClassifyClient(e, t, n, a) {
         [ /用户信息输入错误|用户名或密码错误|密码错误/i, "auth", "low", "ignore" ],
         [ /需要先开通支付|钱包余额不足|需要支付后才能使用|该账户有欠费|未绑定一卡通|需要先完成.{0,8}签约/i, "payment", "low", "ignore" ],
         [ /签名服务未配置|无法生成开阀签名|token\/uid 片段不合法/i, "native", "low", "observe" ],
-        /* 统一认证登录页偶发异常、登录后没取到缴费数据，都是校方页面/网络
+        /* 统一认证登录页偶发异常，通常是校方页面/网络
          * 的瞬时状态，交给用户重试即可，不再按高危登录故障。 */
-        [ /统一认证登录页异常|登录后没有取到缴费数据|缴费数据为空/i, "auth", "low", "observe" ],
+        [ /统一认证登录页异常/i, "auth", "low", "observe" ],
         [ /unexpected end of stream|unexpected end of input|connection reset|broken pipe/i, "network", "low", "observe" ],
         [ /要求重新登录统一认证|统一认证登录已过期|直接教务 SSO 与统一平台应用列表都没有建立会话|教务入口要求重新登录统一认证|教务入口未建立会话/i, "auth", "low", "observe" ],
         [ /饮水登录尝试|饮水会话令牌形状|客户端诊断输出/i, "other", "low", "ignore" ],
-        /* 缴费页的调试探针（BASE/SETUP2_PAGE/AIR_PAGE/BALANCE...）只用于
+        /* 页面调试探针只用于
          * 开发排查，不应进入用户错误中心。 */
         [ /AIR_PAGE|SETUP2_PAGE|^BASE |^PAGE |BALANCE AC_NAME|ACCOUNT AC_GUID|BALANCE_TEXT/i, "other", "low", "ignore" ],
         [ /weather\.invalid|weather/i, "network", "low", "ignore" ],
         [ /网络请求失败|http_error/i, "network", "low", "observe" ],
         [ /unable to resolve host|no address associated with hostname|read timed out|request timed out|timeout|请求超时|network is unreachable/i, "network", "low", "observe" ],
-        [ /缴费服务器.{0,20}无响应|校方缴费服务器暂时无响应|MyOrderList/i, "network", "low", "observe" ],
         [ /主线程操作超时/i, "network", "low", "observe" ],
         /* 设备不在附近/未开蓝牙/被占用/写回执超时属于使用环境，不是程序异常。 */
         [ /bleConnect|bleScan|bleWrite|系统蓝牙未打开|尚未连接蓝牙设备|GATT 写回执|系统未能订阅通知/i, "bath", "low", "observe" ],
@@ -6793,7 +6595,7 @@ function errClassifyClient(e, t, n, a) {
         [ /tamper|csrf|honeypot|越权|注入|证书异常|证书被篡改|签名校验|签名异常|篡改/i, "security", "critical", "escalate" ],
         [ /app_unclean_exit|uncaught|unhandledrejection|fatal|out of memory|崩溃|白屏/i, "crash", "critical", "escalate" ],
         [ /valve|关阀|开阀|阀门|结算|蓝牙|控制器|controller|\bBLE\b/i, "bath", "high", "track" ],
-        [ /payment|支付|扣款|入账|缴费|订单|金额|余额/i, "payment", "high", "track" ],
+        [ /支付|扣款|入账|金额|余额/i, "payment", "high", "track" ],
         [ /auth|登录|401|403|session|会话|token|凭证|过期/i, "auth", "high", "track" ],
         [ /native|bridge|原生|相机|camera|权限/i, "native", "high", "track" ],
         [ /network|fetch|timeout|超时|网络|dns|offline|断网/i, "network", "medium", "observe" ],
@@ -6970,7 +6772,6 @@ function diagSnapshot(e) {
             expired: !!S.sessionExpired,
             xg: !!n.loggedIn,
             portal: !!S.portalLoggedIn,
-            pay: !(!S.pay || !S.pay.token && !S.pay.openid),
             drink: !(!S.drink || !S.drink.token),
             bath: !(!S.bath || !S.bath.token),
             jwLock: !!r,
@@ -7792,80 +7593,6 @@ document.addEventListener("visibilitychange", function() {
     usageAddClick(S._curPage || currentPageId(), s);
 }, !0), window.usageFlush = usageFlush, window.hyUsageQueue = usageQueueLoad;
 
-const PAY_ORDER_Q_KEY = HY.domains.payment.KEY, PAY_ORDER_Q_MAX = HY.domains.payment.MAX, PAY_ORDER_Q_TTL = HY.domains.payment.TTL;
-
-let _payOrderFlushTimer = 0, _payOrderBusy = !1, _payOrderBackoff = 0, _payOrderRetryAt = 0;
-
-function payOrderRank(e) {
-    return HY.domains.payment.rank(e);
-}
-
-function payOrderQueueLoad() {
-    return HY.domains.payment.queue.load();
-}
-
-function payOrderQueueSave(e) {
-    HY.domains.payment.queue.save(e);
-}
-
-function payOrderEnqueue(e, t) {
-    HY.domains.payment.queue.enqueue(e, t) && (_payOrderFlushTimer && clearTimeout(_payOrderFlushTimer), 
-    _payOrderFlushTimer = setTimeout(function() {
-        _payOrderFlushTimer = 0, payOrderQueueFlush(!1);
-    }, 2500));
-}
-
-async function payOrderQueueFlush(e) {
-    if (_payOrderBusy) return !1;
-    if (!serverBase() || !0 !== telemetryConsentValue()) return !1;
-    if (document.hidden && !e) return !1;
-    const t = Date.now();
-    if (!e && t < _payOrderRetryAt) return !1;
-    const n = payOrderQueueLoad().filter(function(e) {
-        return e && e.order && t - Number(e.at || 0) < PAY_ORDER_Q_TTL;
-    });
-    if (!n.length) return !0;
-    _payOrderBusy = !0;
-    try {
-        if (!deviceTokenValue()) try {
-            await telemetryHello(!0);
-        } catch (e) {}
-        const e = n.slice(0, 20), t = await http("POST", serverBase() + "/REDACTED_API_PATH", {
-            "Content-Type": "application/json"
-        }, JSON.stringify({
-            uid: telemetryUid(),
-            meta: {
-                version: APP_VERSION,
-                platform: "android",
-                device_model: usageDeviceModel()
-            },
-            orders: e
-        }), !1);
-        let a = {};
-        try {
-            a = JSON.parse(t.body || "{}");
-        } catch (e) {}
-        if (a && a.ok) {
-            const t = {};
-            return e.forEach(function(e) {
-                t[e.order] = 1;
-            }), payOrderQueueSave(payOrderQueueLoad().filter(function(e) {
-                return !t[e.order];
-            })), _payOrderBackoff = 0, _payOrderRetryAt = 0, !0;
-        }
-        const i = String(a && a.code || "");
-        return "device_token_required" !== i && "device_token_invalid" !== i || saveDeviceToken(""), 
-        _payOrderBackoff = _payOrderBackoff ? Math.min(18e5, 2 * _payOrderBackoff) : 3e4, 
-        _payOrderRetryAt = Date.now() + _payOrderBackoff, !1;
-    } catch (e) {
-        return _payOrderBackoff = _payOrderBackoff ? Math.min(18e5, 2 * _payOrderBackoff) : 3e4, 
-        _payOrderRetryAt = Date.now() + _payOrderBackoff, !1;
-    } finally {
-        _payOrderBusy = !1;
-    }
-}
-
-window.payOrderQueueFlush = payOrderQueueFlush;
 
 try {
     usageMigrateLegacy();
@@ -8611,20 +8338,6 @@ function scheduleChangeCount(e) {
     }), n;
 }
 
-function paySnapshot() {
-    const e = S.pay && S.pay.data;
-    if (!e) return null;
-    const t = {}, n = {};
-    return (e.unpaid || []).forEach(function(e) {
-        t[e.code] = 1;
-    }), (e.paid || []).forEach(function(e) {
-        n[e.code] = 1;
-    }), {
-        unpaid: t,
-        paid: n
-    };
-}
-
 function gradeRowsNow() {
     return S.allGrades && S.allGrades.length ? S.allGrades : S.grades || [];
 }
@@ -8701,7 +8414,7 @@ async function clearAllLocalData() {
 }
 
 function authCookieHosts() {
-    return [ JW_BASE, JW_BASE + "/REDACTED_API_PATH", "https://REDACTED.campus.invalid", ZHXY_BASE, XG_BASE, XG_BASE + "/REDACTED_API_PATH", LIB_SEAT, LIB_SEAT + "/REDACTED_API_PATH", NET_BASE, NET_BASE + "/REDACTED_API_PATH", "https://finance.campus.invalid/REDACTED" ];
+    return [ JW_BASE, JW_BASE + "/REDACTED_API_PATH", "https://REDACTED.campus.invalid", ZHXY_BASE, XG_BASE, XG_BASE + "/REDACTED_API_PATH", LIB_SEAT, LIB_SEAT + "/REDACTED_API_PATH" ];
 }
 
 async function clearAuthCookies() {
@@ -8738,12 +8451,7 @@ async function logoutAll() {
                 await drinkClearSession();
             } catch (e) {}
             try {
-            } catch (e) {}
-            try {
                 await libSeatClearAuth();
-            } catch (e) {}
-            try {
-                S.net.data = null, S.net.cap = null, S.net.page = null;
             } catch (e) {}
             await clearAuthCookies();
             try {
@@ -8769,10 +8477,8 @@ async function logoutAll() {
             try {
                 emptyRoomClearAll();
             } catch (e) {}
-            S.gradeErr = "", S.net.data = null, S.pay.data = null, S.navStack = [], S._curPage = null,
+            S.gradeErr = "", S.navStack = [], S._curPage = null,
             S.searchQ = "", S.searchBack = "home";
-            try { "function" == typeof payClearSession && payClearSession(); } catch (ePay) {}
-            try { payResetRuntime(); } catch (ePay) {}
             try {
                 S.lib.my.data = null, S.lib.my.needLogin = !1, S.lib.my.err = "", S.lib.borrow.detail = null, 
                 S.lib.borrow.results = [];
@@ -8833,7 +8539,6 @@ async function forceLocalLogout(e) {
         await libSeatClearAuth();
     } catch (e) {}
     try {
-        S.net.data = null, S.net.cap = null, S.net.page = null;
     } catch (e) {}
     try {
         await clearAuthCookies();
@@ -8894,10 +8599,9 @@ async function clearSavedCredentials() {
     })) {
         loading(!0, "正在清除本机账密…");
         try {
-            try { "function" == typeof payClearSession && payClearSession(); } catch (ePay) {}
             S.suppressAutoLogin = !0, S.acc = "", S.pwd = "", S.xgxtAcc = "", S.xgxtPwd = "",
-            S.bathAcc = "", S.bathPwd = "", S.bathPwd6 = "", S.payName = "", 
-            S.payAcc = "", S.payPwd = "", S.payDorm = "", S.adminToken = "", S.admin.overview = null;
+            S.bathAcc = "", S.bathPwd = "", S.bathPwd6 = "", S.identityName = "", 
+            S.identitySid = "", S.payPwd = "", S.dormNo = "", S.adminToken = "", S.admin.overview = null;
             try {
                 S.telemetry.isAdmin = !1, S.telemetry.isSuper = !1;
             } catch (e) {}
@@ -8955,7 +8659,6 @@ async function clearSavedCredentials() {
                 HY.store.removeItem("hy_all_grades_v1");
             } catch (e) {}
             try {
-                HY.store.removeItem("hy_pay_state_v2");
             } catch (e) {}
             try {
                 HY.store.removeItem("hy_cx_cache_v1");
@@ -8965,16 +8668,7 @@ async function clearSavedCredentials() {
             } catch (e) {}
             S.loggedIn = !1, S.xg.loggedIn = !1, S.sessionExpired = !1, S.schedule = null, S.grades = [], 
             S.allGrades = [], S.profile = {}, S.user = {}, S.gradeErr = "", S.navStack = [], 
-            S._curPage = null, S.searchQ = "", S.searchBack = "home", S.net.data = null, S.net.cap = null, 
-            S.net.page = null, S.pay = Object.assign(S.pay || {}, {
-                token: "",
-                openid: "",
-                user: null,
-                data: null,
-                cap: null,
-                page: null,
-                order: null
-            }), S.lib.my = {
+            S._curPage = null, S.searchQ = "", S.searchBack = "home", S.lib.my = {
                 loading: !1,
                 err: "",
                 loginErr: "",
@@ -9138,7 +8832,7 @@ window.__bgSync = async function() {
         if (e === SESSION.EXPIRED) {
             if (!await autoRelogin("后台同步")) return !1;
         } else if (e === SESSION.NETWORK) return !1;
-        const t = scheduleSnapshot(), n = S.allGrades && S.allGrades.length ? gradeSnapshot() : null, a = !S.allGradesAtMs || Date.now() - S.allGradesAtMs > 18e5, i = paySnapshot();
+        const t = scheduleSnapshot(), n = S.allGrades && S.allGrades.length ? gradeSnapshot() : null, a = !S.allGradesAtMs || Date.now() - S.allGradesAtMs > 18e5;
         if (await syncData(!0), t) {
             const e = scheduleChangeCount(t);
             e > 0 && addLocalNotif("课表有更新", "有 " + e + " 处课程信息变化，打开应用查看", "edu");
@@ -9152,20 +8846,6 @@ window.__bgSync = async function() {
             if (S.xg.loggedIn) await xgLoadData(); else {
                 const e = await xgEnter();
                 e && e.ok ? await xgLoadData() : e && e.needLogin && await xgAutoLogin();
-            }
-        } catch (e) {}
-        if (window.__hyPayReady && S.pay && S.pay.token && S.pay.user && Object.keys(S.pay.user).length) try {
-            await paySummary();
-            const e = paySnapshot();
-            if (i && e) {
-                const t = Object.keys(e.unpaid).filter(function(e) {
-                    return !i.unpaid[e];
-                });
-                t.length && addLocalNotif("有新的待缴费用", "新增 " + t.length + " 笔待缴账单，打开应用查看", "pay");
-                const n = Object.keys(e.paid).filter(function(e) {
-                    return !i.paid[e];
-                });
-                n.length && addLocalNotif("缴费记录已更新", "有 " + n.length + " 笔账单已完成支付", "pay");
             }
         } catch (e) {}
         return await syncClassAlarms(!0), buildNotifs(), !0;
@@ -9686,7 +9366,7 @@ function builtinAnnouncements() {
         level: "info",
         pinned: !0,
         date: "2026-10-21",
-        body: "本源码展示版仅演示隐私同意流程，不连接真实服务端，也不处理真实个人信息；所有身份与业务数据均为演示数据。"
+        body: "本源码开放包不连接真实服务端，也不处理真实个人信息。"
     }, {
         id: "builtin-privacy",
         title: "请不要把账号借给他人",
@@ -10846,10 +10526,6 @@ function acInit() {
 }
 
 const APP_VERSION = '5.1.10', APP_VERSION_CODE = 734, APP_BUILD = '5.1.10-beta.93', APP_HP_BUILD = !1;
-/* 测试账号：输入下面的演示密码后，任何学号都进入“演示模式”，页面只使用
- * 本机模拟数据，不向学校、服务器或第三方发送请求。 */
-const DEMO_SID = '2026000000', DEMO_PASSWORD = 'HyDemo#000000', DEMO_QQ = '', DEMO_KEY = 'hy_demo_mode_v1';
-
 function appChannelLabel() {
     return APP_HP_BUILD ? "高精度集采版" : APP_BUILD.indexOf("-beta") >= 0 ? "测试版" : "正式版";
 }
@@ -11135,7 +10811,6 @@ function telemetryProfile(e) {
         systems: {
             jw: !!S.loggedIn,
             xg: !(!S.xg || !S.xg.loggedIn),
-            pay: !(!S.pay || !(S.pay.token || S.pay.openid || S.net && S.net.data)),
             drink: !(!S.drink || !S.drink.token),
             bath: !(!S.bath || !S.bath.token),
             library: !!(S.lib && S.lib.seat && S.lib.seat.loggedIn)
@@ -11212,20 +10887,9 @@ function applySchoolIdentity(e, t) {
     const i = S.schoolIdentity && String(S.schoolIdentity.sid || "");
     if (i && i !== n) {
         S.psychProfile = null, S.xgStudentInfo = null, S.grades = [], S.allGrades = [], 
-        S.schedule = null, S.net.data = null, S.net.cap = null, S.net.page = null;
+        S.schedule = null;
         try {
-            S.pay = Object.assign(S.pay || {}, {
-                token: "",
-                openid: "",
-                user: null,
-                data: null,
-                cap: null,
-                page: null,
-                order: null
-            });
-        } catch (e) {}
-        try {
-            HY.store.removeItem(CACHE_KEY), HY.store.removeItem("hy_xg_cache_v2"), HY.store.removeItem("hy_pay_state_v2"), 
+            HY.store.removeItem(CACHE_KEY), HY.store.removeItem("hy_xg_cache_v2"),
             HY.store.removeItem("hy_all_grades_v1");
         } catch (e) {}
         try {
@@ -11580,531 +11244,15 @@ function quickLoginClose() {
     } catch (e) {}
 }
 
-function demoHttp(method, url, headers, body, binary) {
-    const u = String(url || "");
-    const json = function (obj) {
-        return Promise.resolve({ ok: true, status: 200, url: u, type: "application/json",
-            body: JSON.stringify(obj) });
-    };
-    const html = function (s) {
-        return Promise.resolve({ ok: true, status: 200, url: u, type: "text/html", body: s });
-    };
-    if (/\/api\/config/.test(u)) {
-        return json({
-            appName: "校园事务台 · 演示", latestVersion: APP_VERSION,
-            versionCode: APP_VERSION_CODE, minVersion: APP_VERSION,
-            releaseChannel: "beta", pilotEnabled: false, maintenance: false,
-            maintenanceMode: "off", telemetryEnabled: false, features: {},
-            coCreators: ["演示同学"], serverTime: new Date().toLocaleString("zh-CN")
-        });
-    }
-    if (/heartbeat|telemetry|hello|usage|error-log|pay-orders|\/api\/client\/./.test(u)) {
-        return json({ ok: true, accepted: 0, items: [], data: {}, rows: [], count: 0 });
-    }
-    // 学杂费（非税平台）
-    if (/REDACTED/.test(u)) {
-        if (/captcha\/create/.test(u)) return json({ code: 0, data: { id: "demo-cap" } });
-        if (/captcha\/.*\.gif/.test(u) || /\.gif(\?|$)/.test(u)) {
-            return Promise.resolve({ ok: true, status: 200, url: u, type: "image/gif",
-                b64: DEMO_GIF });
-        }
-        if (/doQuery/.test(u)) return json({ userToken: "demo-pay-token", openid: "demo-openid",
-            xm: "演示同学", xh: DEMO_SID, bjmc: "2026级1班" });
-        if (/notice\/list/.test(u)) {
-            const unpaid = String(body || "").indexOf('"payStatus":"2"') >= 0 ||
-                String(body || "").indexOf("'payStatus': '2'") >= 0;
-            const list = (unpaid ? demoPayData().unpaid : demoPayData().paid).map(function (x) {
-                return { nonTaxPayCode: x.code, dueAmt: x.due, paidAmt: x.paid,
-                    payStatus: x.status, sqsj: x.time };
-            });
-            return json({ success: true, data: { list: list } });
-        }
-        if (/anno\/sflx/.test(u)) return json({ code: 0, data: [
-            { sflxdm: "01", sflxmc: "学费" }, { sflxdm: "02", sflxmc: "住宿费" },
-            { sflxdm: "03", sflxmc: "教材费" }
-        ] });
-        return json({ success: true, code: 0, data: { list: [] } });
-    }
-    // 网络自助缴费（REDACTED）
-    if (/REDACTED|GetValidateCode/.test(u)) {
-        if (/ValidateCode|\.gif(\?|$)/.test(u) && binary) {
-            return Promise.resolve({ ok: true, status: 200, url: u, type: "image/gif",
-                b64: DEMO_GIF });
-        }
-        if (/SubmitOrder/.test(u)) return json({ Code: "1", Msg: "DEMO2026001?MAC=demo" });
-        if (/OtherItems/.test(u)) return html(
-            '<html><body><form id="form1"><input type="hidden" name="jflb" value="09">' +
-            '<a href="/REDACTED_API_PATH">示例区示例楼</a>' +
-            '</form></body></html>');
-        if (/MyOrderList/.test(u)) return html(
-            '<html><body>学生信息 演示同学 退出 学号：' + DEMO_SID +
-            '<div>订单： DEMO2026001 未支付 金额： ¥1.00 时间： 2026-11-10 10:00:00</div></body></html>');
-        return html('<html><body>学生信息 演示同学 退出 学号：' + DEMO_SID + '</body></html>');
-    }
-    // 学工 / 教务 / 心理 / 图书馆：只返回本机演示页面，不请求校方
-    if (/REDACTED|REDACTED\.campus|zhxy\.campus/.test(u)) return html(
-        '<html><body>演示学工 ' + DEMO_SID + '</body></html>');
-    if (/jwmis\.campus|REDACTED/.test(u)) return html(
-        '<html><body><table><tr><td>演示课表</td></tr></table></body></html>');
-    if (/book\.campus|xzxt\.campus/.test(u)) return html(
-        '<html><body><div class="empty">演示模式：馆藏与座位数据为模拟数据</div></body></html>');
-    // 饮水 / 洗浴 / 计财处等第三方
-    if (/drinkdemo|bathvendor|bathapi|bathcloud|vendor/.test(u)) {
-        return json({ code: 0, msg: "演示数据", data: { list: [], records: [], devices: [] } });
-    }
-    if (/jcc|cwcx\.campus/.test(u)) return json({ ok: true, items: [], data: {}, rows: [], count: 0 });
-    return json({ ok: true, items: [], data: {}, rows: [], count: 0 });
-}
 
-function demoBadgeShow() {
-    try {
-        let e = $("demoBadge");
-        if (!e) {
-            e = document.createElement("button");
-            e.id = "demoBadge";
-            e.type = "button";
-            e.textContent = "演示模式 · 全部为模拟数据 · 点此退出";
-            e.onclick = function () { demoExit(); };
-            document.body.appendChild(e);
-        }
-    } catch (e) {}
-}
 
-/* -------------------- 演示模式模拟数据 --------------------
- * 演示账号只在本机生成数据，所有校方/第三方请求都被拦下或模拟，
- * 绝不使用真实账号的会话、Cookie、档案或上传数据。
- * 与我们服务器的联系可以保留（用户允许），但这里默认也返回模拟值，
- * 保证演示模式不会把任何数据写到线上。 */
-const DEMO_GIF = "R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
 
-function demoStudentHtml() {
-    const fields = [
-        [ "姓名", "演示同学" ], [ "学号", DEMO_SID ], [ "性别", "男" ],
-        [ "学院", "演示学院" ], [ "专业", "演示专业" ], [ "班级", "2026级1班" ],
-        [ "层次", "本科" ], [ "学制", "四年" ], [ "入学日期", "2026-09-01" ],
-        [ "联系电话", "00000000000" ], [ "家庭住址", "演示市演示区演示路1号" ],
-        [ "紧急联系人", "演示家长" ], [ "紧急联系电话", "00000000000" ]
-    ];
-    return "<html><body>" + fields.map(function (x) {
-        return "<div>" + x[0] + "：" + x[1] + "</div>";
-    }).join("") + "</body></html>";
-}
-
-function demoPsychProfile() {
-    return {
-        info: {
-            "姓名": "演示同学", "学号": DEMO_SID, "性别": "男",
-            "学院": "演示学院", "专业": "演示专业", "班级": "2026级1班",
-            "联系电话": "00000000000", "心理测评": "演示数据 · 正常",
-            "咨询记录": "演示模式不读取真实心理资料"
-        },
-        extra: { "紧急联系人": "演示家长", "紧急联系电话": "00000000000" }
-    };
-}
-
-function demoXgGroups() {
-    const quick = typeof XG_QUICK !== "undefined" && Array.isArray(XG_QUICK) ? XG_QUICK : [];
-    const services = quick.slice(0, 10).map(function (x, i) {
-        return { id: "demo-" + i, name: x.name, desc: x.desc, key: x.key, url: "" };
-    });
-    return [ { id: "demo-group", name: "常用事务", services: services } ];
-}
-
-function demoSchedule() {
-    const slots = JW_BELL_SLOTS.map(function (s) {
-        return { name: s.name, small: s.small, time: s.time };
-    });
-    const cells = slots.map(function () {
-        return [ [], [], [], [], [], [], [] ];
-    });
-    const add = function (slot, day, name, teacher, room) {
-        if (cells[slot] && cells[slot][day]) {
-            cells[slot][day].push({
-                name: name, teacher: teacher, weeks: "1-16周", room: room, demo: true
-            });
-        }
-    };
-    add(0, 0, "高等数学", "李老师", "示例区教学楼 A201");
-    add(0, 2, "大学英语", "王老师", "示例区教学楼 B103");
-    add(1, 1, "数据结构", "陈老师", "实验楼 C302");
-    add(2, 0, "体育", "赵老师", "示例区田径场");
-    add(2, 3, "计算机网络", "刘老师", "示例区教学楼 A305");
-    add(3, 4, "形势与政策", "周老师", "报告厅");
-    return {
-        days: [ "星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日" ],
-        slots: slots, cells: cells, count: 6, source: "demo"
-    };
-}
-
-function demoPayData() {
-    return {
-        user: { name: "演示同学", account: DEMO_SID, clazz: "2026级1班", dorm: "示例区示例楼328" },
-        unpaid: [
-            { code: "DEMO2026001", due: 120, paid: 0, status: 2, time: "2026-11-10" }
-        ],
-        paid: [
-            { code: "DEMO2025009", due: 5800, paid: 5800, status: 1, time: "2026-09-01" },
-            { code: "DEMO2025012", due: 1200, paid: 1200, status: 1, time: "2026-09-03" }
-        ],
-        unpaid_total: 120, paid_total: 7000,
-        categories: [ { dm: "01", name: "学费" }, { dm: "02", name: "住宿费" }, { dm: "03", name: "教材费" } ],
-        kjnd: new Date().getFullYear(),
-        updated: new Date().toLocaleString("zh-CN", { hour12: false })
-    };
-}
-
-function demoNetData() {
-    return {
-        user: { name: "演示同学", sid: DEMO_SID, clazz: "2026级1班" },
-        orders: [],
-        categories: []
-    };
-}
-
-function demoHttpJson(obj) {
-    return Promise.resolve({ ok: true, status: 200, type: "application/json", body: JSON.stringify(obj) });
-}
-function demoHttpHtml(html) {
-    return Promise.resolve({ ok: true, status: 200, type: "text/html", body: String(html || "") });
-}
-
-/* 演示数据只存在内存里，并写入 hy_demo_mode_v1 标记；
- * 下次打开 App 由 demoBoot 重新灌入，绝不把模拟资料写进真实个人档案。 */
-function demoApply(account) {
-    const sid = String(account || DEMO_SID);
-    S.demo = !0;
-    S.demoAccount = sid;
-    S.loggedIn = !0;
-    S.acc = sid;
-    S.pwd = "";
-    S.xgxtAcc = sid;
-    S.xgxtPwd = "";
-    S.me = Object.assign({}, S.me || {}, {
-        realName: "演示同学", name: "演示同学", sid: sid, studentId: sid,
-        phone: "00000000000", qq: sid === DEMO_SID ? DEMO_QQ : "",
-        college: "演示学院", major: "演示专业", clazz: "2026级1班", gender: "男",
-        heightCm: 175, weightKg: 65, bodyManual: !1
-    });
-    S.profile = Object.assign({}, S.profile || {}, {
-        sid: sid, name: "演示同学", college: "演示学院", major: "演示专业",
-        clazz: "2026级1班", phone: "00000000000"
-    });
-    S.schoolIdentity = {
-        sid: sid, name: "演示同学", at: Date.now(),
-        source: "demo", demo: !0
-    };
-    S.drink = S.drink || {};
-    S.drink.token = "demo-drink";
-    S.drink.appToken = "demo-drink";
-    S.drink.phone = "00000000000";
-    S.drink.user = { phone: "00000000000", name: "演示同学" };
-    S.drink.wallet = 42.5;
-    S.drink.devices = [{ id: "demo-device", name: "示例区示例楼3层饮水机", online: !0 }];
-    S.bath = S.bath || {};
-    S.bath.token = "demo-bath";
-    S.bath.acc = "00000000000";
-    S.bath.balance = { trueBalance: 26.8, frozenAccount: 0 };
-    S.bath.tx = [
-        { desc: "热水订单消费", accountDelta: -0.48, createTime: "11-15 07:20", statusMsg: "正常", orderNo: "DEMO001", source: "school" },
-        { desc: "热水订单消费", accountDelta: -0.36, createTime: "11-14 22:10", statusMsg: "正常", orderNo: "DEMO002", source: "school" }
-    ];
-    S.pay = Object.assign({}, S.pay || {}, {
-        token: "demo-pay", openid: "demo-openid",
-        user: { name: "演示同学", account: sid, clazz: "2026级1班", sid: sid },
-        data: demoPayData(), cap: null, order: null
-    });
-    S.pay.tab = "paid";
-    S.payMode = "sfpt";
-    S.net = S.net || {};
-    S.net.data = demoNetData();
-    S.net.page = null; S.net.cap = null; S.net.pending = null; S.net.flow = null;
-    S.net.loading = false; S.net.msg = "";
-    S.jcc = { items: [], at: Date.now(), loading: false, err: "" };
-    S.xg.loggedIn = !0;
-    S.xg.tk = "demo-captcha-token";
-    S.xg.ids = {};
-    S.xg.cacheAt = 0;
-    try { _xgSessionAt = Date.now(); } catch (e) {}
-    S.xg.user = { name: "演示同学", account: sid, clazz: "2026级1班", level: "本科生" };
-    S.xg.todo = [{ Title: "演示待办：完善个人信息", Url: "", Local: 1 }];
-    S.xg.notices = [{ NewsTitle: "演示通知：本周班会安排", InputDateStr: "2026-11-15", Url: "" }];
-    S.xg.anns = [{ Title: "演示公示：奖学金评审结果", InputDateStr: "2026-11-14", Url: "" }];
-    S.xg.serverAnns = [];
-    S.xg.groups = demoXgGroups();
-    S.xgStudentInfo = demoStudentHtml();
-    S.psychProfile = demoPsychProfile();
-    S.schedule = demoSchedule();
-    S.grades = [ { name: "高等数学", credit: 4, score: "92", term: "2026-2027-1" },
-        { name: "大学英语", credit: 3, score: "88", term: "2026-2027-1" } ];
-    S.allGrades = S.grades.slice();
-    S.exams = [ { name: "高等数学", time: "2026-12-28 09:00", room: "示例区教学楼 A201" } ];
-    S.eduServices = [];
-    S.weekInfo = S.weekInfo || { semester: "2026-2027-1", week: 11, totalWeeks: 20 };
-    S.sync = S.sync || {};
-    S.sync.errors = [];
-    S.serverConfig = S.serverConfig || {};
-    try { window.__hyDemo = !0; } catch (e) {}
-    try { document.body.classList.add("demo-mode"); } catch (e) {}
-    demoBadgeShow();
-}
-
-/* 演示账号只使用自己目录里的模拟寝室、控制器、余额和账单。
- * 不读取真实账号目录里的任何寝室/控制器，也不连接真实蓝牙。 */
-function demoSeedStorage() {
-    const now = Date.now();
-    const ctrl = {
-        address: "AA:BB:CC:DD:EE:01", name: "演示浴室控制器",
-        displayNo: "F54D", deviceNo: "DEMO-F54D", realDeviceNo: "DEMO-F54D",
-        REDACTEDId: "DEMO-R11", roomName: "演示 508 房",
-        source: "demo", initAt: now, boundAt: now
-    };
-    const room11 = {
-        id: "xl|DEMO-R11", system: "xl", title: "演示 508 房",
-        areaName: "示例区", buildingName: "示例区 1 栋", floorName: "5 层", roomName: "508",
-        REDACTEDId: "DEMO-R11", controllerAddress: ctrl.address,
-        deviceNo: "DEMO-F54D", source: "demo", kind: "ble",
-        createdAt: now, lastUsedAt: now
-    };
-    const room15 = {
-        id: "xl|DEMO-R15", system: "xl", title: "演示 514 房",
-        areaName: "示例区", buildingName: "示例区示例楼", floorName: "5 层", roomName: "514",
-        REDACTEDId: "DEMO-R15", deviceNo: "DEMO998216", realDeviceNo: "DEMO998216",
-        lastRaw: "DEMO998216", source: "demo", kind: "net",
-        createdAt: now, lastUsedAt: now - 1000
-    };
-    try {
-        HY.store.setJSON("hy_bath_rooms_v2", [room11, room15]);
-        HY.store.setItem("hy_bath_rooms_v2_migrated", "1");
-        HY.store.setJSON("hy_bath_selected_room_v1", {
-            schoolId: "DEMO", campusId: "DEMO", buildingId: "DEMO11", floorId: "DEMO5",
-            REDACTEDId: room11.REDACTEDId, REDACTEDName: room11.title,
-            buildingName: room11.buildingName, floorName: room11.floorName,
-            roomName: room11.roomName, manual: !0, source: "demo"
-        });
-        HY.store.setJSON("hy_bath_ctrl_v1", ctrl);
-        ["hy_bath_active_v1", "hy_bath_keepalive", "hy_bath_reconcile_v1",
-         "hy_bath_settle_state_v1", "hy_bath_pending_settle_v1", "hy_bath_net_v1",
-         "hy_bath_pre_scan_v1", "hy_bath_history_v1", "hy_bath_qz_history_v1"
-        ].forEach(function(k) { try { HY.store.removeItem(k); } catch (e) {} });
-        HY.store.setJSON("hy_bath_history_v1", [
-            { id: "DEMO-H1", title: "热水器订单消费", desc: "热水器订单消费",
-              amount: 0.48, at: now - 3600000, time: "今天 16:45", status: "正常", source: "demo" },
-            { id: "DEMO-H2", title: "热水器订单消费", desc: "热水器订单消费",
-              amount: 0.36, at: now - 86400000, time: "昨天 22:10", status: "正常", source: "demo" }
-        ]);
-        HY.store.setItem("hy_drink_session", JSON.stringify({
-            token: "demo-drink", appToken: "demo-drink", phone: "00000000000",
-            user: { phone: "00000000000", name: "演示同学" }, at: now
-        }));
-        HY.store.setJSON("hy_me_profile_v1", S.me || {});
-        HY.store.setJSON("hy_school_identity_v1", {
-            sid: accountIdNorm(S.demoAccount) || DEMO_SID, name: "演示同学",
-            at: now, source: "demo"
-        });
-        savePayState();
-    } catch (e) {}
-}
-
-/* 演示态不保留任何真实系统的原生会话或 cookie。只清原生侧，
- * 不碰已经写入演示目录的模拟数据。 */
-function demoNativeIsolate() {
-    if (!HAS_BRIDGE) return;
-    try { nativeCall("save", "drink_session", "{}").catch(function() {}); } catch (e) {}
-    try { nativeCall("save", "shower_session", "").catch(function() {}); } catch (e) {}
-    try { nativeCall("save", "vendor_bath_session", "").catch(function() {}); } catch (e) {}
-    [JW_BASE, JSXSD, XG_BASE, ZHXY_BASE].forEach(function(u) {
-        try { nativeCall("clearCookies", u).catch(function() {}); } catch (e) {}
-    });
-}
-
-function demoApplyScoped(sid) {
-    accountSetScope(accountScopeOf(sid, !0));
-    accountResetRuntime();
-    demoApply(sid);
-    demoSeedStorage();
-    demoNativeIsolate();
-}
-
-/* 统一认证页输入测试账号时，直接进入演示模式并让所有系统显示为已登录。
- * 绝不把测试账号密码发给真实统一认证，也不会触发学校的失败次数锁定。 */
-function demoCredentials(acc, pwd) {
-    return String(pwd || "") === DEMO_PASSWORD && /^\d{6,20}$/.test(String(acc || "").trim());
-}
-
-function demoStartFromOnboard(acc) {
-    const sid = String(acc || DEMO_SID).replace(/[^0-9A-Za-z]/g, "") || DEMO_SID;
-    demoStart(sid);
-    try {
-        S.onboard = S.onboard || {};
-        S.onboard.busy = !1;
-        S.onboard.result = {
-            ok: !0,
-            text: "演示账号已登录；缴费、饮水、洗浴均已自动登录"
-        };
-        S.onboard.doneAll = !0;
-        S.onboard.partial = !1;
-    } catch (e) {}
-    return !0;
-}
-
-function demoBoot() {
-    let sid = "";
-    try { sid = String(HY.store.getItem(DEMO_KEY) || "").trim(); } catch (e) {}
-    if (!sid) return "";
-    // 升级前就停在演示模式的用户没有真实账号快照：这里只补写缺失的凭据，
-    // 不覆盖已有快照，也不在此时写资料（boot 阶段 S.me 还没加载）。
-    if (!S.demo) {
-        let rid = "";
-        try { rid = accountIdentityId(); } catch (e) {}
-        if (rid) {
-            const sec = {
-                pwd: S.pwd || "", xgxtPwd: S.xgxtPwd || S.pwd || "",
-                payName: S.payName || "", payAcc: S.payAcc || "", payDorm: S.payDorm || "",
-                bathAcc: S.bathAcc || "", bathPwd: S.bathPwd || "", bathPwd6: S.bathPwd6 || "",
-                qzAcc: S.qzAcc || "", drinkPhone: S.drink && S.drink.phone || "",
-                at: Date.now()
-            };
-            Promise.resolve().then(async function() {
-                try {
-                    await accountSecretsReady();
-                    if (_accountSecrets[rid]) return;
-                    _accountSecrets[rid] = sec;
-                    if (HAS_BRIDGE) await nativeCall("save", ACCOUNT_SECRETS_KEY, JSON.stringify(_accountSecrets));
-                } catch (e) {}
-            });
-        }
-    }
-    demoApplyScoped(sid);
-    try { demoRecordEnsure(sid); } catch (e) {}
-    return sid;
-}
-
-/* 进入演示模式前先把当前真实账号的资料、凭据、会话快照存好。
- * 这些值必须在 demoApply 改写内存状态之前同步取出，异步落盘时只用快照。 */
-let _demoSnapshotPromise = null;
-
-function accountSnapshotForDemo() {
-    let sid = "";
-    try { sid = accountIdentityId(); } catch (e) {}
-    if (!sid) return Promise.resolve(!1);
-    try { accountRememberCurrent(); } catch (e) {}
-    try { accountProfileSaveCurrent(); } catch (e) {}
-    const sec = {
-        pwd: S.pwd || "", xgxtPwd: S.xgxtPwd || S.pwd || "",
-        payName: S.payName || "", payAcc: S.payAcc || "", payDorm: S.payDorm || "",
-        bathAcc: S.bathAcc || "", bathPwd: S.bathPwd || "", bathPwd6: S.bathPwd6 || "",
-        qzAcc: S.qzAcc || "", drinkPhone: S.drink && S.drink.phone || "",
-        at: Date.now()
-    };
-    return (async function() {
-        try {
-            await accountSecretsReady();
-            _accountSecrets[sid] = sec;
-            if (HAS_BRIDGE) await nativeCall("save", ACCOUNT_SECRETS_KEY, JSON.stringify(_accountSecrets));
-        } catch (e) {}
-        try {
-            await accountSessionsReady();
-            const out = { at: Date.now() };
-            try { out.drink = await HY.domains.life.drink.loadSessionRaw(); } catch (e) {}
-            try {
-                const r = await nativeCall("load", "shower_session");
-                out.xl = String(r && r.value || "");
-            } catch (e) {}
-            try {
-                const r = await nativeCall("load", "vendor_bath_session");
-                out.qz = String(r && r.value || "");
-            } catch (e) {}
-            _accountSessions[sid] = out;
-            if (HAS_BRIDGE) await nativeCall("save", ACCOUNT_SECRETS_KEY + "_sessions", JSON.stringify(_accountSessions));
-        } catch (e) {}
-        return !0;
-    })();
-}
-
-/* 演示账号作为一条正式的本机账号记录保存，切回真实账号后仍留在账号列表里。 */
-function demoRecordEnsure(sid) {
-    sid = accountIdNorm(sid) || DEMO_SID;
-    const list = accountRecords();
-    let rec = list.filter(function(x) { return String(x.sid) === sid; })[0];
-    if (rec) {
-        rec.demo = !0;
-        rec.name = rec.name || "演示同学";
-        rec.verifiedAt = rec.verifiedAt || Date.now();
-        rec.lastAt = Date.now();
-        accountRecordsSave(list);
-        return !0;
-    }
-    if (list.length >= ACCOUNT_LIMIT) return !1;
-    list.unshift({
-        sid: sid, name: "演示同学", demo: !0,
-        addedAt: Date.now(), verifiedAt: Date.now(), lastAt: Date.now()
-    });
-    accountRecordsSave(list);
-    return !0;
-}
-
-function demoStart(account) {
-    const sid = accountIdNorm(account) || DEMO_SID;
-    closeConsoleForAccountSwitch();
-    // accountSnapshotForDemo 会同步取出内存里的资料/凭据/会话，
-    // 异步只负责写原生快照；因此这里可以先切到演示目录并立即渲染。
-    const snap = !S.demo ? accountSnapshotForDemo() : null;
-    const kept = demoRecordEnsure(sid);
-    try { HY.store.setItem(DEMO_KEY, sid); } catch (e) {}
-    demoApplyScoped(sid);
-    _demoSnapshotPromise = snap || Promise.resolve(!0);
-    // 等真实原生会话快照落盘后，再清掉原生侧的饮水/示例洗浴/示例服务商会话。
-    if (snap) {
-        snap.then(function () {
-            if (S.demo) try { demoNativeIsolate(); } catch (e) {}
-        });
-    }
-    try { HY.store.setItem("hy_onboard_done", "1"); } catch (e) {}
-    try { hidePrivacyGate(); hidePrivacyBlocked(); hidePilotGate(); dismissWelcome(); } catch (e) {}
-    try { openPage("home"); } catch (e) {}
-    try { renderAll(); } catch (e) {}
-    if (kept) toast("演示模式：所有数据均为模拟数据");
-    else toast("演示模式：本机账号已满 5 个，演示账号未加入账号列表");
-    return _demoSnapshotPromise;
-}
-
-/* 退出演示态，只清运行时的模拟数据；真实账号记录与快照都保留。 */
-function demoLeaveRuntime(nextScope) {
-    if (S.demo) {
-        S.demo = !1;
-        S.demoAccount = "";
-        try { window.__hyDemo = !1; } catch (e) {}
-        try { HY.store.removeItem(DEMO_KEY); } catch (e) {}
-        try { var b = $("demoBadge"); b && b.parentNode && b.parentNode.removeChild(b); } catch (e) {}
-    }
-    accountResetRuntime();
-    if (nextScope) accountSetScope(nextScope);
-}
-
-function demoExit() {
-    const target = accountRecords().filter(function(x) { return x && !x.demo; })
-        .sort(function(a, b) { return Number(b.lastAt || 0) - Number(a.lastAt || 0); })[0];
-    if (target && target.sid && !_accountSwitchBusy) {
-        accountSwitchTo(target.sid, !0);
-        return;
-    }
-    demoLeaveRuntime("guest");
-    try { location.reload(); } catch (e) {}
-}
 
 async function quickLoginSubmit() {
     if (S.quickBusy) return;
     const e = String((($("quickSid") || {}).value || "").trim()), t = String(($("quickPwd") || {}).value || ""), n = $("quickMsg");
     if (!/^\d{6,20}$/.test(e)) return void (n && (n.textContent = "学号应为 6–20 位数字"));
     if (!t) return void (n && (n.textContent = "请输入统一认证密码"));
-    if (t === DEMO_PASSWORD) {
-        S.quickBusy = !0;
-        try { await demoStart(e); } finally { S.quickBusy = !1; }
-        return;
-    }
-    try { HY.store.removeItem(DEMO_KEY); } catch (e) {}
-    S.demo = !1;
-    try { document.body.classList.remove("demo-mode"); } catch (e) {}
     S.quickBusy = !0;
     const a = $("quickLoginBtn");
     a && (a.disabled = !0), n && (n.textContent = "正在通过统一认证登录…");
@@ -13185,7 +12333,7 @@ function privacyHasCompletedSetup() {
         const e = schoolIdentity();
         if (e && (e.sid || e.name)) return !0;
     } catch (e) {}
-    return !!(S.acc || S.xgxtAcc || S.payName || S.payAcc || S.bathAcc || S.profile && (S.profile.sid || S.profile.name) || S.me && (S.me.sid || S.me.realName) || S.xg && S.xg.loggedIn);
+    return !!(S.acc || S.xgxtAcc || S.identityName || S.identitySid || S.bathAcc || S.profile && (S.profile.sid || S.profile.name) || S.me && (S.me.sid || S.me.realName) || S.xg && S.xg.loggedIn);
 }
 
 function privacyGateStatus() {
@@ -13636,7 +12784,7 @@ function xgStudentInfoUsable() {
 }
 
 async function xgAutoStudentInfo(reason) {
-    /* 源码展示版：学生资料自动读取已删除。 */
+    /* 源码开放包：学生资料自动读取已删除。 */
     return !1;
     if (!HAS_BRIDGE || xgStudentInfoUsable()) return !1;
     if (_xgPrefetchBusy) return !1;
@@ -13716,8 +12864,8 @@ function psychDetailRerender() {
 }
 
 async function psychAutoPrefetch(e) {
-    /* 源码展示版：心理资料预取已删除。 */
-    _psychPrefetchError = "源码展示版已删除心理资料预取";
+    /* 源码开放包：心理资料预取已删除。 */
+    _psychPrefetchError = "源码开放包已删除心理资料预取";
     try { psychDetailRerender(); } catch (e) {}
     return !1;
     if (S.psychProfile) return _psychPrefetchError = "", !1;
@@ -14034,7 +13182,7 @@ function schoolSortRows(e) {
 }
 
 function schoolInfoGroups() {
-    const e = S.profile || {}, t = S.telemetry.roster || {}, n = S.xg.user || {}, a = S.pay.user || {}, i = S.bath.user || {}, r = S.drink.user || {}, s = S.bath.location || {}, o = e && e.extra && "object" == typeof e.extra ? e.extra : {}, c = [ [ "姓名", e.name || t.name ], [ "学号", e.sid || S.acc || t.sid ], [ "性别", schoolGender(e.gender || t.gender) ], [ "学院", e.college || t.college ], [ "专业", e.major || t.major ], [ "班级", e.clazz || t.class_name ], [ "培养层次", e.level ], [ "出生日期", e.birthday ], [ "民族", e.nation ], [ "政治面貌", e.politics ], [ "籍贯", e.native ], [ "家乡", e.hometown ], [ "生源地", e.studyPlace ], [ "身份证号", e.idCard ], [ "手机号", e.phone ], [ "宿舍", e.dorm ] ];
+    const e = S.profile || {}, t = S.telemetry.roster || {}, n = S.xg.user || {}, i = S.bath.user || {}, r = S.drink.user || {}, s = S.bath.location || {}, o = e && e.extra && "object" == typeof e.extra ? e.extra : {}, c = [ [ "姓名", e.name || t.name ], [ "学号", e.sid || S.acc || t.sid ], [ "性别", schoolGender(e.gender || t.gender) ], [ "学院", e.college || t.college ], [ "专业", e.major || t.major ], [ "班级", e.clazz || t.class_name ], [ "培养层次", e.level ], [ "出生日期", e.birthday ], [ "民族", e.nation ], [ "政治面貌", e.politics ], [ "籍贯", e.native ], [ "家乡", e.hometown ], [ "生源地", e.studyPlace ], [ "身份证号", e.idCard ], [ "手机号", e.phone ], [ "宿舍", e.dorm ] ];
     Object.keys(o).forEach(function(e) {
         profileBadText(e) || profileBadText(o[e]) || profileValueLooksLikeLabel(o[e]) || c.push([ e, o[e] ]);
     });
@@ -14079,13 +13227,6 @@ function schoolInfoGroups() {
         rows: capturedPsychRows(),
         emptyText: S.psychProfile ? "已读取，但没有可展示的个人字段" : "心理资料还没有读取"
     }, {
-        key: "pay",
-        name: "缴费",
-        icon: "i-card",
-        status: S.pay && S.pay.token || S.net && S.net.data ? "已登录" : "未登录",
-        sub: "缴费平台本人信息",
-        rows: [ [ "姓名", schoolText(a.name || payName()) ], [ "学号", schoolText(a.account || payAccount()) ], [ "班级", schoolText(a.clazz) ], [ "缴费身份", schoolText(S.payName || S.payAcc) ] ]
-    }, {
         key: "library",
         name: "图书馆",
         icon: "i-book",
@@ -14122,7 +13263,7 @@ function renderRosterCard() {
     const t = schoolInfoGroups().filter(function(e) {
         return /已登录|已读取/.test(e.status);
     }).length;
-    e.textContent = t + " 个系统已登录 · 教务 / 学工 / 心理 / 缴费 / 洗浴 / 饮水";
+    e.textContent = t + " 个系统已登录 · 教务 / 学工 / 心理 / 洗浴 / 饮水";
 }
 
 async function openSchoolInfo() {
@@ -15666,7 +14807,7 @@ async function checkAppUpdateManual() {
 
 function copyDiagnostics() {
     const e = S.serverConfig || {};
-    copyText([ "【校园事务台 诊断信息】", "版本：" + APP_VERSION + "（versionCode " + APP_VERSION_CODE + " · 构建 " + APP_BUILD + "）", "系统：" + (navigator.userAgent || "未知"), "服务器：" + (serverBase() || "未配置"), "服务器配置：" + (e.updated ? "已读取 " + e.updated : "未读取"), "服务器版本：" + (e.latestVersion || "—"), "登录：教务 " + (S.loggedIn ? "有效" : "否") + " · 学工 " + (S.xg.loggedIn ? "有效" : "否") + " · 缴费 " + (S.net && S.net.data ? "已进入" : "未验证"), "设置：主题 " + (THEME_NAMES[S.theme] || S.theme) + " · 大字号 " + (S.largeText ? "开" : "关") + " · 高对比 " + (S.highContrast ? "开" : "关") + " · 应用锁 " + (S.lock.enabled ? "开" : "关") + " · 截屏保护 " + (S.secureScreen ? "开" : "关"), "通知：系统通知 " + (S.sysNotify ? "开" : "关") + " · 上课提醒 " + (!1 === S.classRemind30 && !1 === S.classRemind15 ? "关" : [ !1 !== S.classRemind30 ? "30 分钟" : "", !1 !== S.classRemind15 ? "15 分钟" : "" ].filter(Boolean).join(" + ")), "时间：" + (new Date).toLocaleString("zh-CN", {
+    copyText([ "【校园事务台 诊断信息】", "版本：" + APP_VERSION + "（versionCode " + APP_VERSION_CODE + " · 构建 " + APP_BUILD + "）", "系统：" + (navigator.userAgent || "未知"), "服务器：" + (serverBase() || "未配置"), "服务器配置：" + (e.updated ? "已读取 " + e.updated : "未读取"), "服务器版本：" + (e.latestVersion || "—"), "登录：教务 " + (S.loggedIn ? "有效" : "否") + " · 学工 " + (S.xg.loggedIn ? "有效" : "否"), "设置：主题 " + (THEME_NAMES[S.theme] || S.theme) + " · 大字号 " + (S.largeText ? "开" : "关") + " · 高对比 " + (S.highContrast ? "开" : "关") + " · 应用锁 " + (S.lock.enabled ? "开" : "关") + " · 截屏保护 " + (S.secureScreen ? "开" : "关"), "通知：系统通知 " + (S.sysNotify ? "开" : "关") + " · 上课提醒 " + (!1 === S.classRemind30 && !1 === S.classRemind15 ? "关" : [ !1 !== S.classRemind30 ? "30 分钟" : "", !1 !== S.classRemind15 ? "15 分钟" : "" ].filter(Boolean).join(" + ")), "时间：" + (new Date).toLocaleString("zh-CN", {
         hour12: !1
     }) ].join("\n"), "诊断信息已复制（不含账号密码）");
 }
@@ -18019,8 +17160,8 @@ async function loadSecrets() {
         if (e && e.value) {
             const t = JSON.parse(e.value);
             S.acc = t.acc || "", S.pwd = t.pwd || "", S.xgxtAcc = t.xgxtAcc || t.zhxyAcc || "", 
-            S.xgxtPwd = t.xgxtPwd || t.zhxyPwd || "", S.payName = t.payName || "", S.payAcc = t.payAcc || "", 
-            S.payPwd = "", S.payDorm = t.payDorm || "", S.bathAcc = t.bathAcc || "", S.bathPwd = t.bathPwd || "", 
+            S.xgxtPwd = t.xgxtPwd || t.zhxyPwd || "", S.identityName = t.identityName || "", S.identitySid = t.identitySid || "", 
+            S.dormNo = t.dormNo || "", S.bathAcc = t.bathAcc || "", S.bathPwd = t.bathPwd || "", 
             S.bathPwd6 = t.bathPwd6 || "", S.qzAcc = t.qzAcc || "", t.drinkPhone && S.drink && (S.drink.phone = t.drinkPhone);
         }
     } catch (e) {}
@@ -18030,8 +17171,7 @@ async function loadSecrets() {
     const e = $("jwAcc"), t = $("jwPwd");
     e && (e.value = S.acc), $("jwAcc2") && ($("jwAcc2").value = S.acc), 
     $("jwPwd2") && ($("jwPwd2").value = ""), $("xgAcc") && ($("xgAcc").value = S.xgxtAcc), 
-    $("xgPwd") && ($("xgPwd").value = ""), $("payName") && ($("payName").value = S.payName || schoolNameForPay()),
-    $("payAcc") && ($("payAcc").value = S.payAcc || S.acc), $("payDorm") && ($("payDorm").value = S.payDorm || S.profile.dorm || "");
+    $("xgPwd") && ($("xgPwd").value = "");
 }
 
 async function persistSecrets() {
@@ -18041,10 +17181,9 @@ async function persistSecrets() {
             pwd: S.pwd,
             xgxtAcc: S.xgxtAcc,
             xgxtPwd: S.xgxtPwd,
-            payName: S.payName,
-            payAcc: S.payAcc,
-            payPwd: "",
-            payDorm: S.payDorm,
+            identityName: S.identityName,
+            identitySid: S.identitySid,
+            dormNo: S.dormNo,
             bathAcc: S.bathAcc,
             bathPwd: S.bathPwd,
             bathPwd6: S.bathPwd6,
@@ -18899,8 +18038,8 @@ async function cxHomeGet() {
 }
 
 async function cxSsoLogin(e) {
-    /* 源码展示版：课程平台自动登录已删除。 */
-    throw new Error("源码展示版已删除课程平台自动登录");
+    /* 源码开放包：课程平台自动登录已删除。 */
+    throw new Error("源码开放包已删除课程平台自动登录");
     let t = cxUpgradeUrl(e || CX_SSO_ENTRY), n = "", a = t, i = null;
     const r = {
         "User-Agent": XG_UA,
@@ -19528,7 +18667,7 @@ function cxQuizHtml(e) {
         }
         o += "</div>";
     }), o += "</div>", r ? o += '<div class="cx-act-status">' + (i ? "问卷已结束" : "你已提交过这份问卷") + "，结果以课程平台为准。</div>" : s.length ? o += '<div class="cx-act-status err">这份问卷包含暂不支持的题型，请打开课程平台原页完成。</div>' : o += '<button class="btn pri" onclick="cxSubmitQuiz()"' + (S.cx.act.busy ? " disabled" : "") + ">" + (S.cx.act.busy ? "提交中…" : "提交问卷") + "</button>", 
-    o += '<button class="btn" onclick="cxReloadActivity()">刷新</button><p class="tip sm">源码展示版不会提交，仅展示交互。</p></div>', 
+    o += '<button class="btn" onclick="cxReloadActivity()">刷新</button><p class="tip sm">源码开放包不会提交，仅展示交互。</p></div>', 
     o) : o + '<div class="cx-act-empty">没有读到题目。</div></div>';
 }
 
@@ -19538,8 +18677,8 @@ function cxActSetBusy(e, t, n) {
 }
 
 async function cxSubmitVote() {
-    /* 源码展示版：课程平台投票提交已删除。 */
-    throw new Error("源码展示版已删除课程平台投票提交");
+    /* 源码开放包：课程平台投票提交已删除。 */
+    throw new Error("源码开放包已删除课程平台投票提交");
     const e = S.cx.act;
     if (!e || e.busy || !e.data) return;
     const t = (e.data.questionlist || [])[0];
@@ -19572,8 +18711,8 @@ async function cxSubmitVote() {
 }
 
 async function cxSubmitQuiz() {
-    /* 源码展示版：课程平台问卷提交已删除。 */
-    throw new Error("源码展示版已删除课程平台问卷提交");
+    /* 源码开放包：课程平台问卷提交已删除。 */
+    throw new Error("源码开放包已删除课程平台问卷提交");
     const e = S.cx.act;
     if (e && !e.busy && e.data && !S.cx.quizSubmitting) {
         S.cx.quizSubmitting = !0;
@@ -19802,8 +18941,8 @@ function cxDiscussComposeHtml() {
 }
 
 async function cxPublishDiscuss() {
-    /* 源码展示版：课程平台讨论发布已删除。 */
-    throw new Error("源码展示版已删除课程平台讨论发布");
+    /* 源码开放包：课程平台讨论发布已删除。 */
+    throw new Error("源码开放包已删除课程平台讨论发布");
     if (S.cx.discussBusy || !S.cx.course) return;
     const e = $("cxDisTitle"), t = $("cxDisBody"), n = (e ? e.value : "").trim(), a = (t ? t.value : "").trim();
     if (n || a) {
@@ -20011,8 +19150,8 @@ function cxDiscBlockHtml(e) {
 }
 
 async function cxSendDiscussReply() {
-    /* 源码展示版：课程平台讨论回复已删除。 */
-    throw new Error("源码展示版已删除课程平台讨论回复");
+    /* 源码开放包：课程平台讨论回复已删除。 */
+    throw new Error("源码开放包已删除课程平台讨论回复");
     const e = S.cx.disc;
     if (!e || e.busy) return;
     const t = $("cxDisReplyText"), n = (t ? t.value : "").trim();
@@ -20385,7 +19524,7 @@ function cxSignBlockHtml(e) {
     if (2 !== Number(e.type) || 1 !== Number(e.status)) return "";
     const t = S.cx.sign && String(S.cx.sign.id) === String(e.id) ? S.cx.sign : null;
     let n = '<div class="cx-sign-box">';
-    return !t || t.loading ? n += '<div class="cx-sign-loading"><span class="xg-sk-spin"></span>正在检查签到状态…</div>' : "signed" === t.state ? n += '<div class="cx-sign-ok">✓ 已签到</div>' : "ready" === t.state ? n += '<button class="btn pri cx-sign-btn" onclick="cxSignNow()">立即签到</button><p class="tip sm">源码展示版不会提交签到。</p>' : "special" === t.state ? n += '<p class="tip sm">' + esc(t.msg) + '</p><button class="btn pri" onclick="cxOpenSignWeb()">在平台内签到</button>' : "ended" === t.state ? n += '<p class="tip sm">' + esc(t.msg || "签到已结束") + "</p>" : n += '<p class="tip sm">' + esc(t.msg || "签到状态读取失败") + '</p><button class="btn" onclick="cxPrepareSignCurrent()">重试</button>', 
+    return !t || t.loading ? n += '<div class="cx-sign-loading"><span class="xg-sk-spin"></span>正在检查签到状态…</div>' : "signed" === t.state ? n += '<div class="cx-sign-ok">✓ 已签到</div>' : "ready" === t.state ? n += '<button class="btn pri cx-sign-btn" onclick="cxSignNow()">立即签到</button><p class="tip sm">源码开放包不会提交签到。</p>' : "special" === t.state ? n += '<p class="tip sm">' + esc(t.msg) + '</p><button class="btn pri" onclick="cxOpenSignWeb()">在平台内签到</button>' : "ended" === t.state ? n += '<p class="tip sm">' + esc(t.msg || "签到已结束") + "</p>" : n += '<p class="tip sm">' + esc(t.msg || "签到状态读取失败") + '</p><button class="btn" onclick="cxPrepareSignCurrent()">重试</button>', 
     n + "</div>";
 }
 
@@ -20466,8 +19605,8 @@ function cxOpenSignWeb() {
 }
 
 async function cxSignNow() {
-    /* 源码展示版：课程平台签到提交已删除。 */
-    throw new Error("源码展示版已删除课程平台签到提交");
+    /* 源码开放包：课程平台签到提交已删除。 */
+    throw new Error("源码开放包已删除课程平台签到提交");
     const e = S.cx.sign;
     if (e && "ready" === e.state && !S.cx.signBusy) {
         S.cx.signBusy = !0, e.loading = !0, e.msg = "正在签到…", renderLearning();
@@ -20529,67 +19668,9 @@ function cxItemHtml() {
     n.sub && (a += '<div class="kv"><span>说明</span><b>' + esc(n.sub) + "</b></div>"), 
     a += cxSignBlockHtml(n), a += cxActBlockHtml(n)) : "discuss" === e.kind ? (a += '<div class="kv"><span>发布人</span><b>' + esc(n.author || "—") + '</b></div><div class="kv"><span>时间</span><b>' + esc(n.time || "—") + '</b></div><div class="kv"><span>互动</span><b>' + esc((n.reply || 0) + " 回复 · " + (n.praise || 0) + " 赞") + "</b></div>", 
     n.content && (a += '<p class="cx-content">' + esc(n.content) + "</p>"), a += cxDiscBlockHtml(n)) : (n.meta && (a += '<div class="kv"><span>信息</span><b>' + esc(n.meta) + "</b></div>"), 
-    n.text && (a += '<p class="tip sm">' + esc(n.text) + "</p>")), a += '<p class="tip sm">页面数据来自课程平台；源码展示版不会提交签到、投票、问卷或讨论回复。</p><div class="empty-actions">', 
+    n.text && (a += '<p class="tip sm">' + esc(n.text) + "</p>")), a += '<p class="tip sm">页面数据来自课程平台；源码开放包不会提交签到、投票、问卷或讨论回复。</p><div class="empty-actions">', 
     "discuss" === e.kind ? a += '<button class="btn" onclick="cxOpenDiscussDetail()">打开课程平台原页</button>' : "task" === e.kind && CX_ACT_TYPES[Number(n.type)] ? a += '<button class="btn" onclick="cxOpenTabWeb()">打开课程平台原页</button>' : a += '<button class="btn pri" onclick="cxOpenTabWeb()">在平台内打开</button>', 
     a += "</div></div>", a;
-}
-
-function payDormState() {
-    const e = Object.assign(dormDefault(), S.me && S.me.dorm || {}), t = /^(示例区|示例区)\s*(\d+)\s*栋\s*(\d+)\s*层\s*(\d+)/.exec(String(S.payDorm || ""));
-    if (t) {
-        e.area = "示例区" === t[1] ? "west" : "east";
-        const n = String(Number(t[2]));
-        dormBuildings(e.area).map(function(e) {
-            return String(e[0]);
-        }).indexOf(n) >= 0 && (e.building = n), /^[1-8]$/.test(t[3]) && (e.floor = t[3]), 
-        dormRoomOptions(e.floor).indexOf(t[4]) >= 0 && (e.room = t[4]);
-    }
-    return dormBuildings(e.area).some(function(t) {
-        return t[0] === e.building;
-    }) || (e.building = (dormBuildings(e.area)[0] || [ "" ])[0]), /^[1-8]$/.test(String(e.floor || "")) || (e.floor = ""), 
-    (!e.floor || dormRoomOptions(e.floor).indexOf(String(e.room || "")) < 0) && (e.room = ""), 
-    e;
-}
-
-function payDormHtml() {
-    const e = payDormState(), t = function(e, t) {
-        return e.map(function(e) {
-            return '<option value="' + esc(e[0]) + '"' + (String(e[0]) === String(t) ? " selected" : "") + ">" + esc(e[1]) + "</option>";
-        }).join("");
-    };
-    return '<div class="field"><label>宿舍</label><div class="dorm-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><small class="tip sm">校区</small><select id="payDormArea" onchange="payDormChange(\'area\')">' + t(DORM_AREAS, e.area) + '</select></div><div><small class="tip sm">楼栋</small><select id="payDormBuilding" onchange="payDormChange(\'building\')">' + t(dormBuildings(e.area), e.building) + '</select></div><div><small class="tip sm">楼层</small><select id="payDormFloor" onchange="payDormChange(\'floor\')">' + t([ [ "", "请选择楼层" ], [ "1", "1 层" ], [ "2", "2 层" ], [ "3", "3 层" ], [ "4", "4 层" ], [ "5", "5 层" ], [ "6", "6 层" ], [ "7", "7 层" ], [ "8", "8 层" ] ], e.floor) + '</select></div><div><small class="tip sm">房间号</small><select id="payDormRoom" onchange="payDormChange(\'room\')">' + t([ [ "", "请选择房间" ] ].concat(dormRoomOptions(e.floor).map(function(e) {
-        return [ e, e ];
-    })), e.room) + '</select></div></div><p class="tip sm" id="payDormPreview">' + esc(dormRaw(e)) + "</p></div>";
-}
-
-function renderPayDorm() {
-    const e = $("payDormBox");
-    e && (e.innerHTML = payDormHtml());
-}
-
-function payDormChange(e) {
-    const t = payDormState();
-    t.area = "west" === (($("payDormArea") || {}).value || t.area) ? "west" : "east";
-    const n = dormBuildings(t.area).map(function(e) {
-        return e[0];
-    }), a = String(($("payDormBuilding") || {}).value || t.building);
-    if (t.building = n.indexOf(a) >= 0 ? a : n[0] || "", "area" === e || "building" === e) t.floor = "", 
-    t.room = ""; else {
-        t.floor = String(($("payDormFloor") || {}).value || t.floor || "");
-        const e = String(($("payDormRoom") || {}).value || "");
-        t.room = dormRoomOptions(t.floor).indexOf(e) >= 0 ? e : "";
-    }
-    S.me.dorm = t, S.payDorm = dormRaw(t), renderPayDorm();
-}
-
-async function savePayCred() {
-    const e = ($("payName").value || "").trim(), t = ($("payAcc").value || "").trim();
-    e ? t ? ((S.payName && S.payName !== e || S.payAcc && S.payAcc !== t) && (S.pay.token = "",
-    S.pay.openid = "", S.pay.user = null, S.pay.data = null, S.pay.cap = null,
-    "function" == typeof payClearSession && payClearSession(), savePayState()),
-    S.payName = e, S.payAcc = t, S.me.payNameManual = e !== schoolNameForPay(),
-    S.payPwd = "", S.payDorm = dormRaw(payDormState()),
-    await persistSecrets(), fillAccountCreds(), renderMeHub(), toast("缴费账号已保存")) : toast("请输入缴费学号") : toast("请输入缴费人姓名");
 }
 
 function accSetText(e, t, n) {
@@ -20602,9 +19683,8 @@ function fillAccountCreds() {
         const n = $(e);
         n && (n.value = t || "");
     };
-    renderPayDorm(), e("jwAcc2", S.acc || ""), e("jwPwd2", ""),
-    e("payName", payNameForOnboard() || S.payName || ""),
-    e("payAcc", S.payAcc || S.acc || ""), e("acctDrinkPhone", S.drink && S.drink.phone || ""), 
+    e("jwAcc2", S.acc || ""), e("jwPwd2", ""),
+    e("acctDrinkPhone", S.drink && S.drink.phone || ""), 
     e("acctBathAcc", S.bathAcc || ""), e("acctBathPwd", ""), e("acctQzPhone", S.qzAcc || S.me && S.me.phone || ""), 
     accSetText("accDrinkState", S.drink && S.drink.token ? "已登录" : S.drink && S.drink.phone ? "已保存手机号" : "未保存", !(!S.drink || !S.drink.token && !S.drink.phone)), 
     accSetText("accBathState", S.bath && S.bath.token ? "已登录" : S.bathAcc && S.bathPwd ? "已保存" : "未保存", !!(S.bath && S.bath.token || S.bathAcc && S.bathPwd));
@@ -20874,20 +19954,19 @@ window.cxSignNow = cxSignNow, window.renderCxItem = renderCxItem, window.openLib
 const DORM_AREAS = [ [ "east", "示例区" ], [ "west", "示例区" ] ];
 
 /* 缴费姓名优先使用学工/教务已经返回的真实姓名，避免用户在缴费步骤重复填写。
-   用户手动改过 (S.me.payNameManual) 时保留手动值；没有手动改过则跟随学校姓名更新。 */
-function schoolNameForPay() {
+   用户手动改过 (S.me.identityNameManual) 时保留手动值；没有手动改过则跟随学校姓名更新。 */
+function schoolNameForIdentity() {
     return cleanPersonName(
         S.xg && S.xg.user && S.xg.user.name ||
         S.profile && S.profile.name ||
         S.schoolIdentity && S.schoolIdentity.name ||
-        S.pay && S.pay.user && S.pay.user.name ||
         S.me && S.me.realName ||
         ""
     ) || "";
 }
-function payNameForOnboard() {
-    if (S.me && S.me.payNameManual && cleanPersonName(S.payName)) return cleanPersonName(S.payName);
-    return schoolNameForPay() || cleanPersonName(S.payName) ||
+function identityNameForOnboard() {
+    if (S.me && S.me.identityNameManual && cleanPersonName(S.identityName)) return cleanPersonName(S.identityName);
+    return schoolNameForIdentity() || cleanPersonName(S.identityName) ||
         cleanPersonName(S.me && S.me.realName) || "";
 }
 
@@ -20945,27 +20024,6 @@ const ONBOARD_STEPS = [ {
         }
     } ]
 }, {
-    key: "pay",
-    name: "缴费",
-    en: "PAYMENT",
-    seal: "缴",
-    icon: "i-card",
-    desc: "姓名与宿舍信息，校方缴费项目自动带入",
-    identity: "sid",
-    note: "",
-    fields: [ {
-        id: "obPayName",
-        label: "姓名",
-        type: "text",
-        ph: "学工/教务姓名，可修改",
-        get: function() {
-            return payNameForOnboard();
-        },
-        set: function(e) {
-            S.payName = e;
-        }
-    } ]
-}, {
     key: "drink",
     name: "饮水",
     en: "DRINKING WATER",
@@ -21017,7 +20075,6 @@ function onboardState() {
 
 function onboardStepLogged(e) {
     if ("xg" === e) return !(!S.xg || !S.xg.loggedIn) || !!S.portalLoggedIn;
-    if ("pay" === e) return !!(S.pay && S.pay.token || S.net && S.net.data && S.net.data.user);
     if ("drink" === e) return !(!S.drink || !S.drink.token);
     if ("bath" === e) {
         try {
@@ -21146,7 +20203,7 @@ function onboardDormPicked() {
 }
 
 function onboardFilled(e) {
-    return "me" === e ? !(!S.me.realName || !S.me.qq) : "xg" === e ? !!xgCredPwd() : "jw" === e ? !!S.pwd : "pay" === e ? !(!S.payName && !S.me.realName) && onboardDormPicked() : "drink" === e ? !(!S.drink || !S.drink.token) : "bath" === e && !!S.bathPwd;
+    return "me" === e ? !(!S.me.realName || !S.me.qq) : "xg" === e ? !!xgCredPwd() : "jw" === e ? !!S.pwd : "drink" === e ? !(!S.drink || !S.drink.token) : "bath" === e && !!S.bathPwd;
 }
 
 function onboardIdentityText(e) {
@@ -21287,14 +20344,7 @@ function renderOnboard() {
         const t = S.xg && S.xg.prep && S.xg.prep.need && S.xg.prep.cap && String(S.xg.prep.acc || "") === String(xgCredAcc() || "") ? S.xg.prep.cap : "";
         t && (s += '<div class="field"><label>图形验证码</label><div class="drink-cap-row"><input id="obXgCap" maxlength="6" inputmode="text" autocomplete="off" value="' + esc(e.capDraft || "") + '" placeholder="图中字符"><img src="' + esc(t) + '" alt="图形验证码" onclick="onboardRefreshXgCap()"></div><p class="tip sm">看不清就点图片换一张；填写后点下方“验证并登录”。</p></div>');
     }
-    "pay" === t.key && (function () {
-        /* 进入缴费步骤时直接把学工/教务姓名带进来；用户手动改过后不再覆盖。 */
-        if (!S.me.payNameManual) {
-            const auto = schoolNameForPay();
-            if (auto) S.payName = auto;
-        }
-        s += onboardDormHtml();
-    })(), t.extra && (s += t.extra);
+    t.extra && (s += t.extra);
     const o = e.result || null;
     o && (s += '<div class="ob-verify ' + (o.ok ? "ok" : o.pending ? "wait" : "err") + '"><span>' + (o.ok ? "✓" : o.pending ? "…" : "!") + "</span><div><b>" + (o.ok ? "登录验证成功" : o.pending ? "正在验证登录" : "登录验证未通过") + "</b><p>" + esc(o.text || "") + "</p></div></div>"), 
     "xg" === t.key && !e.busy && S.xg && S.xg.activateUrl && (s += '<div style="margin:10px 0 4px"><button class="btn pri block" onclick="openXgActivate()">去学工激活</button><p class="tip sm" style="text-align:center;margin-top:6px">统一认证激活 ≠ 学工系统首次激活；这里打开的是学校返回的学工激活地址。</p></div>');
@@ -21309,10 +20359,10 @@ function renderOnboard() {
                 !!(S.bath && S.bath.token);
         } catch (eBath) { d = !1; }
     } else d = !r && !!onboardStepLogged(t.key);
-    const u = l || d, m = !(!o || o.ok || "pay" !== t.key || !/缴费平台暂时无响应/.test(o.text || ""));
+    const u = l || d, m = !1;
     if ("xg" === t.key && (s += '<div class="ob-links"><button type="button" class="ob-link" onclick="openUnifiedForgotPassword()">忘记密码</button><span class="ob-dot">·</span><button type="button" class="ob-link" onclick="openUnifiedActivate()">账号激活</button></div>'), 
     "bath" !== t.key || S.onboard && "bathvendor" === S.onboard.bathProvider || (s += '<div class="ob-links"><button type="button" class="ob-link" onclick="forgotStart(\'bath\')">忘记密码</button></div>'),
-    s += '<div class="ob-actions">' + (e.step > 0 ? '<button class="btn" onclick="onboardPrev()"' + (e.busy ? " disabled" : "") + ">上一步</button>" : "") + (c ? '<button class="btn' + (m ? "" : " ghost") + '" onclick="onboardSkipStep()"' + (e.busy ? " disabled" : "") + ">" + (m ? "先跳过缴费" : "跳过此步") + "</button>" : "") + '<button class="btn pri" onclick="' + (r ? "onboardFinish()" : u ? "onboardContinue()" : "onboardNext()") + '"' + (e.busy ? " disabled" : "") + ">" + (e.busy ? "正在验证…" : r ? "验证并完成" : u ? "下一步" : "xg" === t.key ? "验证并登录" : "验证并继续") + "</button></div>", 
+    s += '<div class="ob-actions">' + (e.step > 0 ? '<button class="btn" onclick="onboardPrev()"' + (e.busy ? " disabled" : "") + ">上一步</button>" : "") + (c ? '<button class="btn' + (m ? "" : " ghost") + '" onclick="onboardSkipStep()"' + (e.busy ? " disabled" : "") + ">" + "跳过此步" + "</button>" : "") + '<button class="btn pri" onclick="' + (r ? "onboardFinish()" : u ? "onboardContinue()" : "onboardNext()") + '"' + (e.busy ? " disabled" : "") + ">" + (e.busy ? "正在验证…" : r ? "验证并完成" : u ? "下一步" : "xg" === t.key ? "验证并登录" : "验证并继续") + "</button></div>", 
     s += "</div>", a.innerHTML = s, i !== e.step) {
         motionOnboardStep(a, null == i ? "" : e.step > i ? "next" : "prev");
         try {
@@ -21336,7 +20386,7 @@ function onboardCollectDorm() {
     const e = Object.assign(dormDefault(), S.me.dorm || {}), t = ($("obDormArea") || {}).value || e.area;
     e.area = "west" === t ? "west" : "east", e.building = String(($("obDormBuilding") || {}).value || ""), 
     e.floor = String(($("obDormFloor") || {}).value || ""), e.room = String(($("obDormRoom") || {}).value || ""), 
-    S.me.dorm = e, e.building && e.floor && e.room && (S.payDorm = dormRaw(e));
+    S.me.dorm = e, e.building && e.floor && e.room && (S.dormNo = dormRaw(e));
 }
 
 function onboardResetForAccount(e) {
@@ -21350,8 +20400,8 @@ function onboardResetForAccount(e) {
         S.xg.autoErr = "", S.xgStudentInfo = null, S.xg.quickMap = null;
     } catch (e) {}
     S.loggedIn = !1, S.sessionExpired = !1, S.portalLoggedIn = !1, S.jwSsoErr = "", 
-    S.profile = {}, S.schoolIdentity = null, S.xgxtPwd = "", S.pwd = "", S.payName = "", 
-    S.payAcc = String(e || ""), S.bathAcc = "", 
+    S.profile = {}, S.schoolIdentity = null, S.xgxtPwd = "", S.pwd = "", S.identityName = "", 
+    S.identitySid = String(e || ""), S.bathAcc = "", 
     S.bathPwd = "", S.qzAcc = "";
     try {
         "undefined" != typeof HYQZ && HYQZ.clearSession();
@@ -21360,18 +20410,13 @@ function onboardResetForAccount(e) {
         HY.store.removeItem("hy_bath_qz_acc");
     } catch (e) {}
     S.me && (S.me.realName = "", S.me.phone = "", S.me.qq = "", S.me.nickname = "",
-    S.me.avatar = "", S.me.gender = "", S.me.genderManual = !1, S.me.payNameManual = !1,
+    S.me.avatar = "", S.me.gender = "", S.me.genderManual = !1, S.me.identityNameManual = !1,
     S.me.dorm = dormDefault()),
-    S.pay && (S.pay.token = "", S.pay.openid = "", S.pay.user = null, S.pay.cap = null, 
-    S.pay.data = null), S.net && (S.net.data = null, S.net.cap = null, S.net.page = null), 
     S.drink && (S.drink.token = "", 
     S.drink.appToken = "", S.drink.phone = "", S.drink.user = {}, S.drink.devices = [], 
     S.drink.device = null), S.bath && (S.bath.token = "", S.bath.refreshToken = "", 
     S.bath.user = null, S.bath.devices = []), S.lib && S.lib.seat && (S.lib.seat.loggedIn = !1), 
     S.telemetry && (S.telemetry.roster = null);
-    try {
-        HY.store.removeItem("hy_pay_state_v2");
-    } catch (e) {}
     try {
         HY.domains.life.bath.clearSession();
     } catch (e) {}
@@ -21396,7 +20441,7 @@ function onboardCollect(e) {
     if ("me" === n.key) {
         const e = $("obNickname"), t = $("obQQ2");
         return e && (S.me.nickname = String(e.value || "").trim()), t && (S.me.qq = String(t.value || "").trim()), 
-        void (!S.payName && S.me.realName && (S.payName = S.me.realName));
+        void (!S.identityName && S.me.realName && (S.identityName = S.me.realName));
     }
     let a = !1;
     if ("xg" === n.key) {
@@ -21406,7 +20451,7 @@ function onboardCollect(e) {
             const t = $("obXgPwd");
             t && (t.value = "");
         }
-        e && (S.acc = e, S.xgxtAcc = e, !a && S.payAcc || (S.payAcc = e)), 
+        e && (S.acc = e, S.xgxtAcc = e, !a && S.identitySid || (S.identitySid = e)), 
         $("obXgCap") && S.onboard && (S.onboard.capDraft = String($("obXgCap").value || ""));
     }
     if ((n.fields || []).forEach(function(e) {
@@ -21415,13 +20460,8 @@ function onboardCollect(e) {
         if (!t) return;
         let i = t.value || "";
         "password" !== e.type && (i = i.trim());
-        if ("pay" === n.key && "obPayName" === e.id) {
-            const auto = schoolNameForPay();
-            if (!i && auto) { i = auto; t.value = auto; }
-            S.me.payNameManual = !!i && i !== auto;
-        }
         ("password" !== e.type || i) && e.set(i);
-    }), "sid" === n.identity && S.acc && (S.xgxtAcc = S.acc, S.payAcc = S.acc),
+    }), "sid" === n.identity && S.acc && (S.xgxtAcc = S.acc, S.identitySid = S.acc),
     "phone" === n.identity) if ("bath" === n.key) if ("bathvendor" == ("bathvendor" === (S.onboard && S.onboard.bathProvider) ? "bathvendor" : "xl")) {
         const e = $("obQzPhone"), t = $("obQzCode");
         e && (S.qzAcc = String(e.value || "").trim() || String(S.me && S.me.phone || "")), 
@@ -21441,7 +20481,6 @@ function onboardCollect(e) {
         }
         e && (S.me.phone = e, S.drink.phone = S.drink.phone || e, S.bathAcc || (S.bathAcc = e));
     }
-    "pay" === n.key && (e || onboardCollectDorm(), S.payAcc = S.acc || S.payAcc, S.payName || (S.payName = S.me.realName || ""));
 }
 
 async function onboardValidate() {
@@ -21481,12 +20520,6 @@ async function onboardValidate() {
         if (!/^1\d{10}$/.test(r)) return toast("bath" === t.key ? "请填写" + ("bathvendor" === e ? "校园洗浴二" : "校园洗浴") + "绑定的手机号" : "请先完成统一认证，让学校返回手机号；饮水步骤也可直接填写手机号"), 
         !1;
     }
-    if ("pay" === t.key) {
-        if (!(($("obPayName") || {}).value || "").trim() && !S.me.realName) return toast("请填写缴费姓名"), 
-        !1;
-        if (!($("obDormArea") && $("obDormBuilding") && $("obDormFloor") && $("obDormRoom") && String($("obDormBuilding").value || "") && String($("obDormFloor").value || "") && String($("obDormRoom").value || ""))) return toast("请选择完整宿舍（楼栋、楼层、房间号）"), 
-        !1;
-    }
     return !0;
 }
 
@@ -21510,7 +20543,7 @@ async function onboardPullSchoolIdentity() {
     S.profile = S.profile || {};
     const e = S.xg.user || {}, t = function(e) {
         const t = String(e || "").replace(/[^0-9A-Za-z]/g, "");
-        t && (S.acc = t, S.xgxtAcc = t, S.payAcc = S.payAcc || t);
+        t && (S.acc = t, S.xgxtAcc = t, S.identitySid = S.identitySid || t);
     };
     t(e.account), e.clazz && (S.profile.clazz = S.profile.clazz || e.clazz);
     let n = null;
@@ -21537,7 +20570,7 @@ async function onboardPullSchoolIdentity() {
     i && t(i);
     const c = a || s || o;
     if (c ? (S.me.realName = c, cleanPersonName(S.profile.name) || (S.profile.name = c),
-    (!S.me.payNameManual || !S.payName) && (S.payName = c)) : cleanPersonName(S.me.realName) || (S.me.realName = ""),
+    (!S.me.identityNameManual || !S.identityName) && (S.identityName = c)) : cleanPersonName(S.me.realName) || (S.me.realName = ""),
     r && (S.me.phone = r, validPhone(S.profile.phone) || (S.profile.phone = r), S.drink.phone = S.drink.phone || r, 
     S.bathAcc = S.bathAcc || r), n) {
         n.clazz && (S.profile.clazz = S.profile.clazz || n.clazz), n.major && (S.profile.major = S.profile.major || n.major), 
@@ -21545,7 +20578,7 @@ async function onboardPullSchoolIdentity() {
         const t = schoolGender(n.gender || e && e.gender);
         t && (S.profile.gender = S.profile.gender || t, S.me.genderManual || (S.me.gender = schoolGenderCode(t)));
     }
-    S.me.realName && !S.payName && (S.payName = S.me.realName);
+    S.me.realName && !S.identityName && (S.identityName = S.me.realName);
     const l = String(e.account || "").replace(/[^0-9A-Za-z]/g, ""), d = i || l, u = a || s;
     if (u && d) try {
         applySchoolIdentity({
@@ -21658,13 +20691,8 @@ function onboardClearXgCooldown() {
 }
 
 async function onboardVerifyXg() {
-    if (S.xgxtAcc = S.xgxtAcc || "", demoCredentials(xgCredAcc(), xgCredPwd())) {
-        demoStartFromOnboard(xgCredAcc());
-        return {
-            ok: !0,
-            demo: !0,
-            text: "演示账号已登录；所有系统已自动登录"
-        };
+    if (S.xgxtAcc = S.xgxtAcc || "", false) {
+        return { ok: !0, text: "登录已跳过" };
     }
     if (!xgCredAcc() || !xgCredPwd()) return {
         ok: !1,
@@ -21692,9 +20720,9 @@ async function onboardVerifyXg() {
         if (!e) return null;
         const n = await portalIdentity(), a = n.sid || String(xgCredAcc() || "").replace(/[^0-9A-Za-z]/g, "");
         if (!a) return null;
-        S.portalLoggedIn = !0, S.acc = a, S.xgxtAcc = S.xgxtAcc || a, S.payAcc = S.payAcc || a, 
+        S.portalLoggedIn = !0, S.acc = a, S.xgxtAcc = S.xgxtAcc || a, S.identitySid = S.identitySid || a, 
         S.profile = S.profile || {}, S.profile.sid = a, n.name && (S.profile.name = S.profile.name || n.name, 
-        S.me.realName = S.me.realName || n.name, S.payName = S.payName || n.name);
+        S.me.realName = S.me.realName || n.name, S.identityName = S.identityName || n.name);
         try {
             applySchoolIdentity({
                 sid: a,
@@ -21752,7 +20780,7 @@ async function onboardVerifyXg() {
         S.onboard && (S.onboard.capDraft = "");
     }
     const n = xgCredAcc(), a = xgCredPwd();
-    n && (S.acc = n), a && (S.pwd = a), S.acc && (S.xgxtAcc = S.acc, S.payAcc = S.payAcc || S.acc);
+    n && (S.acc = n), a && (S.pwd = a), S.acc && (S.xgxtAcc = S.acc, S.identitySid = S.identitySid || S.acc);
     try {
         await onboardPullSchoolIdentity();
     } catch (e) {}
@@ -21810,43 +20838,6 @@ async function onboardVerifyJw() {
     return onboardScheduleJwAutoRetry(), {
         ok: !1,
         text: "教务自动登录失败：" + e
-    };
-}
-
-async function onboardVerifyPay() {
-    if (S.payAcc = S.acc || S.payAcc, S.payName || (S.payName = S.me.realName || ""), 
-    !S.payName || !S.payAcc) return {
-        ok: !1,
-        text: "请先填写姓名和学号"
-    };
-    if (S.net && S.net.data && String((S.net.data.user || {}).sid || "") === String(S.payAcc)) return {
-        ok: !0,
-        text: "缴费平台当前已经是登录状态"
-    };
-    if (S.pay && (S.pay.token || S.pay.openid)) return {
-        ok: !0,
-        text: "缴费已有登录会话，跳过重复登录；如校内缴费提示过期，可稍后在缴费页重新登录"
-    };
-    S.net.lastLoginError = "";
-    try {
-        await hyPayEnsure();
-    } catch (e) {
-        return {
-            ok: !1,
-            text: "缴费模块加载失败，请稍后到缴费页重试"
-        };
-    }
-    if (await netAutoLogin()) return {
-        ok: !0,
-        text: "缴费平台登录成功，校内缴费项目已可读取"
-    };
-    const e = S.net.lastLoginError || "校方没有接受姓名或学号";
-    return /timeout|timed out|connection|abort|网络|连接|不可达|Socket/i.test(e) ? {
-        ok: !1,
-        text: "缴费平台暂时无响应（校方服务器超时），可点“跳过此步”先继续；其他系统不受影响，稍后到缴费页重试"
-    } : {
-        ok: !1,
-        text: "缴费平台登录失败：" + e
     };
 }
 
@@ -21969,7 +20960,6 @@ async function onboardVerifyStep(e) {
         } catch (e) {}
         return t;
     }
-    if ("pay" === e.key) return onboardVerifyPay();
     if ("drink" === e.key) {
         if (S.drink && S.drink.token) return {
             ok: !0,
@@ -22041,28 +21031,10 @@ function onboardBathResumeIfNeeded(e) {
     }, 320), 0));
 }
 
-function onboardDemoTry() {
-    const st = onboardState(), step = ONBOARD_STEPS[st.step];
-    if (!step || "xg" !== step.key) return !1;
-    const acc = String((($("obXgAcc") || {}).value || S.acc || "")).trim();
-    const pwd = String((($("obXgPwd") || {}).value || S.xgxtPwd || S.pwd || ""));
-    if (!demoCredentials(acc, pwd)) return !1;
-    S.xgxtAcc = acc;
-    S.xgxtPwd = pwd;
-    S.acc = S.acc || acc;
-    demoStartFromOnboard(acc);
-    return !0;
-}
 
 async function onboardNext() {
     const e = onboardState();
     if (e.busy) return;
-    if (onboardDemoTry()) {
-        e.busy = !1;
-        e.result = { ok: !0, text: "演示账号已登录；所有系统已自动登录" };
-        try { renderOnboard(); } catch (err) {}
-        return;
-    }
     if (!await onboardValidate()) return;
     onboardCollect(), await onboardSave();
     const t = ONBOARD_STEPS[e.step];
@@ -22112,7 +21084,6 @@ async function onboardNext() {
         text: s && s.text || ""
     }), await onboardSave(), !s.ok) return logOnboardStepFail(t, s, e), e.busy = !1,
     e.result = s, void renderOnboard();
-    if (s && s.demo) return e.busy = !1, e.result = s, void renderOnboard();
     if (e.busy = !1, e.result = s, "xg" === t.key && (S.suppressAutoLogin = !1), renderOnboard(),
     onboardBathResumeIfNeeded(t)) return;
     if ("drink" === t.key && drinkOnboardReturnIfNeeded()) return;
@@ -22173,7 +21144,7 @@ function onboardGender(e) {
 }
 
 async function onboardDrinkRelogin() {
-    /* 源码展示版：饮水自动登录已删除。 */
+    /* 源码开放包：饮水自动登录已删除。 */
     return !1;
     await hyConfirm("重新登录会退出当前饮水账号，确定继续？", {
         title: "重新登录饮水",
@@ -22215,12 +21186,6 @@ async function onboardComplete(e) {
 async function onboardFinish() {
     const e = onboardState();
     if (e.busy) return;
-    if (onboardDemoTry()) {
-        e.busy = !1;
-        e.result = { ok: !0, text: "演示账号已登录；所有系统已自动登录" };
-        try { renderOnboard(); } catch (err) {}
-        return;
-    }
     if (!await onboardValidate()) return;
     onboardCollect(), await onboardSave();
     const t = ONBOARD_STEPS[e.step];
@@ -22250,7 +21215,6 @@ async function onboardFinish() {
         text: n && n.text || ""
     }), await onboardSave(), !n.ok) return logOnboardStepFail(t, n, e), e.busy = !1,
     e.result = n, void renderOnboard();
-    if (n && n.demo) return e.busy = !1, e.result = n, void renderOnboard();
     e.busy = !1, e.result = n, renderOnboard();
     if ("drink" === t.key && drinkOnboardReturnIfNeeded()) return;
     const a = e.step;
@@ -22299,8 +21263,8 @@ async function jwConnectAfterXg() {
 }
 
 async function onboardAutoLogin(e) {
-    /* 源码展示版：引导页自动登录已删除。 */
-    S.onboard.lastError = "源码展示版已删除自动登录";
+    /* 源码开放包：引导页自动登录已删除。 */
+    S.onboard.lastError = "源码开放包已删除自动登录";
     return !1;
     const t = !!(e = e || {}).stay;
     S.onboard.lastError = "";
@@ -22566,7 +21530,6 @@ async function loadScheduleApp() {
 }
 
 async function loadSchedule(e) {
-    if (S.demo) return S.schedule || (S.schedule = demoSchedule());
     if (S.schedule && !e) return S.schedule;
     if (!S.schedule) {
         const e = $("ttGrid");
@@ -22654,7 +21617,7 @@ function emptyRoomClearRoom() { emptyRoomRender(); }
 
 function emptyRoomRender() {
     const box = $("erResults");
-    if (box) box.innerHTML = '<div class="empty lib-search-empty"><b>源码展示版</b><p>空教室查询的请求参数、会话同步和批量查询逻辑已删除，仅保留只读页面结构。</p></div>';
+    if (box) box.innerHTML = '<div class="empty lib-search-empty"><b>源码开放包</b><p>空教室查询的请求参数、会话同步和批量查询逻辑已删除，仅保留只读页面结构。</p></div>';
 }
 
 function emptyRoomQuery() {
@@ -23032,12 +21995,6 @@ async function loadAll() {
 }
 
 async function syncData(e) {
-    if (S.demo) {
-        S.sync = S.sync || {};
-        S.sync.errors = [];
-        try { renderAll(); } catch (err) {}
-        return;
-    }
     if (!S.loggedIn) return;
     e || loading(!0, "正在同步课表、成绩与个人信息…");
     const t = [];
@@ -23060,7 +22017,7 @@ async function syncData(e) {
             return e[1]().catch(function(n) {
                 t.push(e[0] + ": " + (n.message || "读取失败"));
             });
-        })), window.__hyPayReady && await netPollChanges(), !S.acc && S.profile.sid && (S.acc = S.profile.sid), 
+        })), !S.acc && S.profile.sid && (S.acc = S.profile.sid), 
         S.user = {
             name: S.profile.name || "同学",
             account: S.profile.sid || S.acc
@@ -23399,7 +22356,6 @@ function autoLoginNoteOk(e) {
 let _lastAutoSyncAt = 0, _autoSyncBusy = !1;
 
 async function autoSyncAll(e) {
-    if (S.demo) return;
     if (!(_autoSyncBusy || document.hidden || Date.now() - _lastAutoSyncAt < 6e4 && "boot" !== e)) {
         _autoSyncBusy = !0, _lastAutoSyncAt = Date.now();
         try {
@@ -23434,17 +22390,6 @@ async function autoSyncAll(e) {
             try {
                 await drinkLoadSession();
             } catch (e) {}
-            if (window.__hyPayReady && (!S.pay || !S.pay.token) && payName().trim() && payAccount().trim() && autoLoginBackoffMs("pay", 3e5, 36e5) <= 0) {
-                let restored = !1;
-                try { restored = await payRestoreSession(); } catch (e) {}
-                if (!restored) {
-                    let e = !1;
-                    try {
-                        e = await paySilentLogin();
-                    } catch (e) {}
-                    e ? autoLoginNoteOk("pay") : autoLoginNoteFail("pay");
-                }
-            }
             if ("me" === currentPageId()) try {
                 renderMeHub();
             } catch (e) {}
@@ -23497,17 +22442,12 @@ function pullReset() {
 
 async function refreshCurrentPage() {
     const e = currentPageId();
-    if (("pay" === e || "paystep" === e) && !window.__hyPayReady) try {
+    if ("pay" === e && !window.__hyPayReady) try {
         await hyPayEnsure();
     } catch (e) {
         return void toast("缴费模块加载失败，请重试");
     }
-    if ("paystep" === e) {
-        if (S.payStep && "sfpt-confirm" === S.payStep.type) await payOpenFlow(S.payStep.code); else if (S.payStep && "sfpt-detail" === S.payStep.type) await payDetail(S.payStep.code); else if (S.net.stack && S.net.stack.length) {
-            const e = S.net.stack[S.net.stack.length - 1];
-            await netOpen(e.url, e.title, !0);
-        }
-    } else if ("study" === e) await loadAllGrades(!0), renderStudy(), renderStudyMini(); else if ("pay" === e) "netsf" === S.payMode ? await netRefresh() : S.pay.token ? await paySummary() : await onPayOpen(); else if ("xgxt" === e) S.xg.loggedIn ? await xgLoadData() : await onXgOpen(); else if ("tt" === e) await loadSchedule(!0), 
+    if ("study" === e) await loadAllGrades(!0), renderStudy(), renderStudyMini(); else if ("pay" === e) onPayPage(); else if ("xgxt" === e) S.xg.loggedIn ? await xgLoadData() : await onXgOpen(); else if ("tt" === e) await loadSchedule(!0), 
     await loadWeekInfo(), renderAll(); else if ("grades" === e) await loadGradeTerms(!0); else if ("notif" === e) S.xg.loggedIn && await xgLoadData(), 
     buildNotifs(); else if ("eduapp" === e && S.eduApp) await eduOpen(S.eduApp.url, S.eduApp.title); else if ("xgapp" === e && S.xg.app) {
         await refreshXgAppPage();
@@ -23688,7 +22628,7 @@ function initSlidingTabs() {
 let _sheetOpen = !1;
 
 function syncSheetHtml() {
-    const e = [ [ "教务", S.loggedIn ? "已登录" : S.sessionExpired ? "需验证" : "未登录", !!S.loggedIn ], [ "学工", S.xg.loggedIn ? "已登录" : "未登录", !!S.xg.loggedIn ], [ "缴费", S.pay && S.pay.token || S.net && S.net.data ? "已登录" : "未登录", !!(S.pay && S.pay.token || S.net && S.net.data) ], [ "校园洗浴", S.bath && S.bath.token ? "已登录" : "未登录", !(!S.bath || !S.bath.token) ], [ "饮水", S.drink && S.drink.token ? "已登录" : "未登录", !(!S.drink || !S.drink.token) ] ];
+    const e = [ [ "教务", S.loggedIn ? "已登录" : S.sessionExpired ? "需验证" : "未登录", !!S.loggedIn ], [ "学工", S.xg.loggedIn ? "已登录" : "未登录", !!S.xg.loggedIn ], [ "校园洗浴", S.bath && S.bath.token ? "已登录" : "未登录", !(!S.bath || !S.bath.token) ], [ "饮水", S.drink && S.drink.token ? "已登录" : "未登录", !(!S.drink || !S.drink.token) ] ];
     return '<div class="ms-inner"><div class="ms-head"><b class="ms-title">同步状态</b><span class="ms-sub">' + esc(S.lastSync ? "上次同步 " + S.lastSync : "尚未同步") + "</span></div>" + e.map(function(e) {
         return '<div class="ms-row"><b>' + esc(e[0]) + '</b><span class="ms-state' + (e[2] ? " ok" : "") + '">' + esc(e[1]) + "</span></div>";
     }).join("") + '<div class="ms-actions"><button class="btn pri" onclick="sheetSyncNow()">立即同步</button><button class="btn" onclick="closeSyncSheet()">关闭</button></div></div>';
@@ -24586,7 +23526,7 @@ function heroLifeTipPool() {
     e.getHours() >= 17 && c.getDay() >= 1 && c.getDay() <= 5 && !s.tomorrow && a([ "明天是上课日，今晚把书包和课表确认一遍", "明天要早起，今晚别把闹钟按掉" ]), 
     i || (a(HERO_TIP_BANK.study), a(HERO_TIP_BANK.life));
     try {
-        S.payDorm && a([ "寝室已经记下了，缴电费时可以直接带出房间号" ]), S.loggedIn && a([ "教务已同步，课表有变化会自动提示" ]), 
+        S.loggedIn && a([ "教务已同步，课表有变化会自动提示" ]), 
         S.xg && S.xg.loggedIn && (S.xg.todo || []).length && a([ "学工还有待办没看，抽两分钟扫一眼" ]), 
         (S.recent || []).some(function(e) {
             return /图书馆/.test(e.name || "");
@@ -26146,11 +25086,8 @@ function searchPageEnabled(e) {
 const SEARCH_SCOPES = [ [ "all", "全部" ], [ "study", "学习" ], [ "affairs", "学工" ],
     [ "life", "生活" ], [ "records", "记录" ], [ "notify", "通知" ], [ "account", "设置" ] ],
     SEARCH_GROUP_ORDER = [ "快捷操作", "功能页面", "课程", "成绩", "考试安排", "考试", "教务服务",
-        "学工服务", "学工待办", "学工通知", "学工公示", "缴费记录", "洗浴账单",
-        "图书借阅", "饮水记录", "通知公告", "系统" ], SEARCH_PAY_CATS = {
-        elec: "照明电费", air: "空调电费", fn: "自来水充值", xl: "热水充值", zhys: "直饮水充值",
-        qz: "示例楼栋热水", dues: "团费", card: "校园卡充值"
-    }, SEARCH_PAGE_DEFS = [
+        "学工服务", "学工待办", "学工通知", "学工公示", "洗浴账单",
+        "图书借阅", "饮水记录", "通知公告", "系统" ], SEARCH_PAGE_DEFS = [
         [ "home", "首页", "今日课程、待办与常用入口", "i-page", "study", "主页 工作台 今日 常用入口 home", "sy" ],
         [ "tt", "课表", "本周课程、上课时间与教室", "i-book", "study", "课程表 上课 教室 星期 第几节 本周 timetable kb", "kb kcb" ],
         [ "grades", "成绩单", "按学期查看成绩、学分与绩点", "i-cap", "study", "成绩 分数 绩点 学分 挂科 补考 重修 成绩查询 grade cj", "cj cjd" ],
@@ -26163,7 +25100,7 @@ const SEARCH_SCOPES = [ [ "all", "全部" ], [ "study", "学习" ], [ "affairs",
         [ "exams", "考试报名", "四六级、计算机等级、普通话、教资", "i-exam", "study", "考试 报名 四六级 计算机等级 普通话 教师资格 教资 cet ncre psc ntce", "ksbm ks" ],
         [ "learning", "课程平台", "课程、作业与章节学习入口", "i-cx-atom", "study", "课程平台 课程平台 课程 作业 考试 章节 learning", "xxt cx" ],
         [ "xgxt", "学工一体化", "请假、奖助、宿舍、团委与通知", "i-users", "affairs", "学工 事务 请假 请假申请 奖助 奖助学金 评优 困难认定 宿舍管理 团委 心理 服务大厅 xg", "xg xgxt" ],
-        [ "pay", "缴费中心", "照明、空调、水费、热水、团费与校园卡", "i-bolt", "life", "缴费 电费 水费 空调 热水 直饮水 网费 团费 校园卡 充值 账单 照明电费 空调电费 自来水充值 热水充值 直饮水充值 校园卡充值 团费缴纳 jf", "jf jfzx" ],
+        [ "pay", "缴费中心", "缴费功能已移除", "i-bolt", "life", "缴费 充值 账单 jf", "jf jfzx" ],
         [ "repair", "宿舍报修", "本楼维修电话与宿舍使用说明", "i-repair", "life", "报修 维修 宿舍报修 维修电话 使用说明 水电 木工 空调 洗衣机 bx", "bx bxsb" ],
         [ "repair-contacts", "本楼维修电话", "值班、水电、木工与空调维修电话", "i-phone", "life", "维修电话 师傅 电话 值班 水电 木工 空调", "wxdhh" ],
         [ "repair-usage", "宿舍使用说明", "热水、空调、洗衣机与用电说明", "i-info", "life", "宿舍 使用说明 洗衣机 热水 空调 饮水机 用电", "sysm" ],
@@ -26232,9 +25169,6 @@ const SEARCH_SCOPES = [ [ "all", "全部" ], [ "study", "学习" ], [ "affairs",
             k: "学生信息 基本信息 家庭情况 个人信息 xsxx", py: "xsxx", run: "call",
             call: "xgOpenQuick", a: [ "", "学生信息", "App_StudentInfo" ], dk: "xg:App_StudentInfo",
             needPage: "xgxt", b: 3 },
-        { n: "缴费记录", m: "缴费中心 · 校方订单、金额与状态", i: "i-receipt", s: "records",
-            k: "缴费记录 订单 账单 电费 水费 充值记录 jfjl", py: "jfjl", run: "payRecords",
-            needPage: "pay", b: 4 },
         { n: "洗浴账单", m: "校园洗浴 · 消费、充值、冻结与余额", i: "i-shower", s: "records",
             k: "洗浴账单 洗澡记录 热水消费 余额 冻结 xyzd", py: "xyzd", run: "bathBills",
             needPage: "bath", b: 3 },
@@ -26254,7 +25188,7 @@ const SEARCH_SCOPES = [ [ "all", "全部" ], [ "study", "学习" ], [ "affairs",
         [ "课表", "本周课程", "i-book", "openPage('tt')" ],
         [ "成绩", "成绩与学分", "i-cap", "openPage('grades')" ],
         [ "请假", "学工请假", "i-leave", "xgOpenQuick('','日常请假','App_DailyLeave')" ],
-        [ "缴费", "电费与水费", "i-bolt", "openPage('pay')" ],
+        [ "缴费", "缴费中心", "i-bolt", "openPage('pay')" ],
         [ "洗浴", "开阀与账单", "i-shower", "openPage('bath')" ],
         [ "饮水", "第三方饮水服务", "i-drop", "openPage('drink')" ],
         [ "图书馆", "馆藏与座位", "i-library", "openPage('library')" ],
@@ -26414,53 +25348,6 @@ function searchProviderNotifs() {
     });
 }
 
-function searchProviderPay() {
-    const e = {}, t = [], add = function(n) {
-        if (!n || !n.order) return;
-        const a = "pay:" + n.order;
-        if (e[a]) {
-            if (!e[a].meta && n.meta) e[a].meta = n.meta;
-            return;
-        }
-        e[a] = n, t.push(n);
-    };
-    try {
-        const n = JSON.parse(HY.store.getItem("hy_net_official_history_v2") || "{}"), a = n && n.rows || {};
-        Object.keys(a).forEach(function(n2) {
-            const i = a[n2];
-            if (!i) return;
-            const order = String(i.id || n2), label = SEARCH_PAY_CATS[i.catKey] || "校内缴费",
-                amount = null != i.amount && "" !== i.amount ? "¥" + i.amount : "",
-                paid = i.paid || /已支付/.test(String(i.status || ""));
-            add({
-                group: "缴费记录", type: "缴费", scope: "records", icon: "i-receipt",
-                name: label + "记录", meta: [ amount, i.status || (paid ? "已支付" : ""), i.time,
-                    "订单号 " + order ].filter(Boolean).join(" · "),
-                text: [ "缴费 订单 账单", label, order, i.status, amount, i.time ].filter(Boolean).join(" "),
-                run: "payOrder", order: order, catKey: i.catKey || "", dedupeKey: "pay:" + order, needPage: "pay"
-            });
-        });
-    } catch (e2) {}
-    ((S.net && S.net.data && S.net.data.orders) || []).forEach(function(e2) {
-        if (!e2 || !e2.id) return;
-        const order = String(e2.id), label = SEARCH_PAY_CATS[netCatKeyFromOrder(e2)] || "校内缴费";
-        add({
-            group: "缴费记录", type: "缴费", scope: "records", icon: "i-receipt",
-            name: label + "记录", meta: [ null != e2.amount ? "¥" + e2.amount : "", e2.status, e2.time,
-                "订单号 " + order ].filter(Boolean).join(" · "),
-            text: [ "缴费 订单 账单", label, order, e2.status, e2.amount, e2.time ].filter(Boolean).join(" "),
-            run: "payOrder", order: order, dedupeKey: "pay:" + order, needPage: "pay"
-        });
-    });
-    return t;
-}
-
-function netCatKeyFromOrder(e) {
-    const t = String(e && (e.type || e.name || e.title || "") || "");
-    return /照明|电费/.test(t) ? "elec" : /空调/.test(t) ? "air" : /热水/.test(t) ? "xl" :
-        /直饮水/.test(t) ? "zhys" : /自来水/.test(t) ? "fn" : "";
-}
-
 function searchProviderBath() {
     return ((S.bath && S.bath.tx) || []).filter(function(e) {
         return e && (e.desc || e.orderNo);
@@ -26526,7 +25413,7 @@ function searchProviderDrink() {
  * 只需要追加一个 provider，不需要改搜索页的渲染和跳转。 */
 const SEARCH_PROVIDERS = [ searchProviderStatic, searchProviderCourses, searchProviderGrades,
     searchProviderExams, searchProviderEdu, searchProviderXgServices, searchProviderXgNotices,
-    searchProviderNotifs, searchProviderPay, searchProviderBath,
+    searchProviderNotifs, searchProviderBath,
     searchProviderLibrary, searchProviderDrink ];
 
 function buildSearchHits(e) {
@@ -26588,7 +25475,7 @@ function searchGroupedHits(e) {
     });
 }
 
-const SEARCH_SUGGESTIONS = [ "高数", "考试", "请假", "缴费", "学分", "空调", "电费", "借阅", "洗浴", "公告" ];
+const SEARCH_SUGGESTIONS = [ "高数", "考试", "请假", "学分", "空调", "借阅", "洗浴", "公告" ];
 
 function searchHi(e) {
     const t = String(e || ""), n = searchTokens(S.searchQ || "");
@@ -26750,28 +25637,6 @@ function searchOpenXgNotice(e) {
     });
 }
 
-function searchOpenPayOrder(e) {
-    if (!(S.pay && (S.pay.token || S.pay.openid))) return void openPage("pay");
-    if ("function" != typeof hyPayEnsure) return void openPage("pay");
-    openPage("pay"), hyPayEnsure().then(function() {
-        if ("function" != typeof netHistoryJump) return;
-        return netHistoryJump(e.order).then(function(t) {
-            t || (toast("订单已打开缴费中心，明细以校方记录为准"), openPage("pay"));
-        });
-    }).catch(function() {
-        openPage("pay");
-    });
-}
-
-function searchOpenPayRecords() {
-    if ("function" != typeof hyPayEnsure) return void openPage("pay");
-    hyPayEnsure().then(function() {
-        "function" == typeof openPayRecords ? openPayRecords() : openPage("pay");
-    }).catch(function() {
-        openPage("pay");
-    });
-}
-
 function searchBathBills() {
     openPage("bath"), setTimeout(function() {
         try {
@@ -26799,8 +25664,6 @@ function searchHitAt(e) {
     if ("xgNotice" === t.run) return void searchOpenXgNotice(t);
     if ("notif" === t.run) return void openNotifItem(t.id);
     if ("grade" === t.run || "study" === t.run) return void openPage("grade" === t.run ? "grades" : "study");
-    if ("payOrder" === t.run) return void searchOpenPayOrder(t);
-    if ("payRecords" === t.run) return void searchOpenPayRecords();
     if ("bathBills" === t.run) return void searchBathBills();
     if ("drink" === t.run) return void openPage("drink");
     if ("libBorrow" === t.run) return void openPage("lib-borrow");
@@ -27651,8 +26514,8 @@ async function eduOpenLink(e, t) {
 }
 
 async function eduSubmitForm(e) {
-    /* 源码展示版：该提交/写操作已删除。 */
-    throw new Error("源码展示版已删除该提交/写操作");
+    /* 源码开放包：该提交/写操作已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
 }
 
 function renderStats() {
@@ -27696,87 +26559,13 @@ function uuid() {
     });
 }
 
-/* 缴费平台的匿名门禁同时校验 X-Guest-Key 和 X-Device-Id。
- * 账号切换/退出会重建 S.pay，但设备标识必须延续；缺失时在这里补回，
- * 不能把空字符串发给校方（会返回“设备标识不能为空”）。 */
-function payGuestId() {
-    const t = String(S.pay && S.pay.guest || "");
-    if (/^guest-[0-9a-f]{16}$/i.test(t)) return t;
-    const v = "guest-" + uuid().replace(/-/g, "").slice(0, 16);
-    if (S.pay) S.pay.guest = v;
-    return v;
+function identitySid() {
+    return S.identitySid || S.profile.sid || S.acc || "";
 }
 
-function payDeviceId() {
-    const t = String(S.pay && S.pay.device || "");
-    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t)) {
-        try {
-            if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-                String(HY.store.getItem("hy_device_id_v1") || ""))) {
-                HY.store.setItem("hy_device_id_v1", t);
-            }
-        } catch (e) {}
-        return t;
-    }
-    // 设备标识属于这台手机，不属于某个账号：放在全局键里，
-    // 切换账号/分目录后仍保持不变，避免校方把它当成换设备。
-    let g = "";
-    try { g = String(HY.store.getItem("hy_device_id_v1") || ""); } catch (e) {}
-    const v = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(g) ? g : uuid();
-    try { HY.store.setItem("hy_device_id_v1", v); } catch (e) {}
-    if (S.pay) S.pay.device = v;
-    return v;
-}
-
-/* 只清缴费会话，保留每台设备稳定的 guest/device。 */
-function payResetRuntime(persist) {
-    const g = payGuestId(), d = payDeviceId();
-    S.pay = {
-        guest: g, device: d, anon: "", token: "", openid: "", user: {}, data: null,
-        tab: "paid", homeLoading: !1, loginBusy: !1, silentBusy: !1, loginAt: 0,
-        cap: null, page: null, order: null
-    };
-    // 切换账号时必须先把旧账号的缴费状态留在旧目录，不能把空白状态写过去。
-    if (persist !== false) savePayState();
-}
-
-function loadPayState() {
-    try {
-        const e = JSON.parse(HY.store.getItem("hy_pay_state_v2") || "{}");
-        Object.assign(S.pay, e.pay || {}), S.pay.tab = "paid";
-        /* 兼容旧版本：历史版本可能把缴费 token/OpenID 存在本地，读取时清除。 */
-        S.pay.token = "", S.pay.openid = "", S.pay.user = {}, S.pay.data = null;
-    } catch (e) {}
-    S.pay.loginBusy = !1, S.pay.silentBusy = !1, S.pay.silentAt = 0, S.pay.silentStop = !1,
-    S.pay.openidBusy = !1, S.pay.homeLoading = !1, S.pay.loginAt = 0, S.pay.cap = null,
-    payGuestId(), payDeviceId(), savePayState();
-}
-
-function savePayState() {
-    try {
-        const e = Object.assign({}, S.pay);
-        /* 令牌/OpenID/用户资料不落本机普通存储；与 core/store.js 的
-           “不存密码、令牌、支付凭据”边界保持一致。 */
-        delete e.loginBusy, delete e.silentBusy, delete e.openidBusy, delete e.homeLoading,
-        delete e.loginAt, delete e.silentAt, delete e.cap,
-        delete e.token, delete e.openid, delete e.user, delete e.data, delete e.order,
-        HY.store.setItem("hy_pay_state_v2", JSON.stringify({
-            pay: e
-        }));
-    } catch (e) {}
-}
-
-function payAccount() {
-    return S.payAcc || S.profile.sid || S.acc || "";
-}
-
-function payName() {
-    if (S.me && S.me.payNameManual && cleanPersonName(S.payName)) return cleanPersonName(S.payName);
-    return schoolNameForPay() || S.payName || S.me && S.me.realName || S.profile.name || "";
-}
-
-function requirePayIdentity() {
-    if (!payName().trim() || !payAccount().trim()) throw new Error("请先在「我的 → 缴费账号」填写姓名和学号");
+function identityName() {
+    if (S.me && S.me.identityNameManual && cleanPersonName(S.identityName)) return cleanPersonName(S.identityName);
+    return schoolNameForIdentity() || S.identityName || S.me && S.me.realName || S.profile.name || "";
 }
 
 function money(e) {
@@ -27790,7 +26579,7 @@ function maskAccount(e) {
 async function openExternal(e) {
     try {
         const t = await nativeCall("openUrl", e);
-        if (t && !1 === t.ok) throw new Error(t.msg || "无法打开支付页面");
+        if (t && !1 === t.ok) throw new Error(t.msg || "无法打开外部页面");
     } catch (t) {
         const n = String(e || "").trim();
         if (!/^https?:\/\//i.test(n)) throw new Error("无法打开支付页面：" + (t.message || "不支持的链接"));
@@ -27958,7 +26747,6 @@ function xgEnsureLoginAt() {
 }
 
 async function xgRenewIfDue(e) {
-    if (S.demo) return !1;
     if (!S.autoLogin || _xgRenewBusy || _autoXgBusy || !xgCredAcc() || !xgCredPwd()) return !1;
     if (_xgEnsurePromise) try {
         await _xgEnsurePromise;
@@ -28160,8 +26948,8 @@ function xgGuardClear() {
 }
 
 async function xgAutoLogin(e, t, n) {
-    /* 源码展示版：学工自动登录已删除。 */
-    S.xg.autoErr = "源码展示版已删除学工自动登录";
+    /* 源码开放包：学工自动登录已删除。 */
+    S.xg.autoErr = "源码开放包已删除学工自动登录";
     return !1;
     if (!xgCredAcc() || !xgCredPwd()) return !1;
     if (xgGuardUseAccount(), !e && S.xg.loggedIn) return !1;
@@ -28512,7 +27300,7 @@ async function xgAuth(e, t) {
     }).join("&");
     return {
         token: d,
-        sign: "" /* 源码展示版：签名算法已删除 */
+        sign: "" /* 源码开放包：签名算法已删除 */
     };
 }
 
@@ -28550,7 +27338,6 @@ async function xgCall(e, t, n, a) {
 let _xgSessionAt = 0, _xgEnsurePromise = null;
 
 async function xgEnsureSession(e) {
-    if (S.demo) return !!S.xg.loggedIn;
     if (!e && S.xg.loggedIn && _xgSessionAt && Date.now() - _xgSessionAt < 12e4) return !0;
     if (_xgEnsurePromise) return _xgEnsurePromise;
     _xgEnsurePromise = async function() {
@@ -28721,10 +27508,6 @@ async function xgLoadCredits() {
 }
 
 async function xgLoadData() {
-    if (S.demo) {
-        try { renderXgxt(); } catch (e) {}
-        return;
-    }
     if (!S.xg.loggedIn) return;
     if (!S.xg.tk) throw S.xg.sessionUncertain = !0, S.xg.lastCheckErr = "学工会话未建立，请刷新或重新登录", 
     new Error(S.xg.lastCheckErr);
@@ -28897,11 +27680,6 @@ async function xgRefreshCaptcha() {
 }
 
 async function onXgOpen() {
-    if (S.demo) {
-        S.xg.loading = !1;
-        try { renderXgxt(); } catch (e) {}
-        return;
-    }
     if (!S.xg.loggedIn) try {
         xgCacheLoad();
     } catch (e) {}
@@ -29756,8 +28534,8 @@ function xgAspForm(e) {
 }
 
 async function xgAspPost(e, t, n) {
-    /* 源码展示版：该提交/写操作已删除。 */
-    throw new Error("源码展示版已删除该提交/写操作");
+    /* 源码开放包：该提交/写操作已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
 }
 
 function xgProfileCleanValue(e, t) {
@@ -30038,8 +28816,8 @@ async function xgRenewalStart() {
 }
 
 async function xgRenewalSubmit() {
-    /* 源码展示版：该提交/写操作已删除。 */
-    throw new Error("源码展示版已删除该提交/写操作");
+    /* 源码开放包：该提交/写操作已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
 }
 
 async function xgOpenMail() {
@@ -30175,8 +28953,8 @@ async function xgMailCompose() {
 }
 
 async function xgMailSend() {
-    /* 源码展示版：该提交/写操作已删除。 */
-    throw new Error("源码展示版已删除该提交/写操作");
+    /* 源码开放包：该提交/写操作已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
 }
 
 async function xgMailOpen(e) {
@@ -30287,8 +29065,8 @@ async function xgProofStart() {
 }
 
 async function xgProofSubmit() {
-    /* 源码展示版：该提交/写操作已删除。 */
-    throw new Error("源码展示版已删除该提交/写操作");
+    /* 源码开放包：该提交/写操作已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
 }
 
 async function xgOpenDiscipline() {
@@ -30887,23 +29665,23 @@ function xgBizFormHtml(e) {
 }
 
 async function xgBizSubmit() {
-    /* 源码展示版：该提交/写操作已删除。 */
-    throw new Error("源码展示版已删除该提交/写操作");
+    /* 源码开放包：该提交/写操作已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
 }
 
 async function xgBizPost(e, t, n) {
-    /* 源码展示版：该提交/写操作已删除。 */
-    throw new Error("源码展示版已删除该提交/写操作");
+    /* 源码开放包：该提交/写操作已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
 }
 
 function xgBizAwardApply() {
-    /* 源码展示版：该提交/写操作已删除。 */
-    throw new Error("源码展示版已删除该提交/写操作");
+    /* 源码开放包：该提交/写操作已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
 }
 
 async function xgBizPostAward(e) {
-    /* 源码展示版：该提交/写操作已删除。 */
-    throw new Error("源码展示版已删除该提交/写操作");
+    /* 源码开放包：该提交/写操作已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
 }
 
 function renderXgApp() {
@@ -31590,13 +30368,13 @@ function leaveToggleOut() {
 }
 
 async function leaveSubmit() {
-    /* 源码展示版：该提交/写操作已删除。 */
-    throw new Error("源码展示版已删除该提交/写操作");
+    /* 源码开放包：该提交/写操作已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
 }
 
 async function leaveCancel(e) {
-    /* 源码展示版：该提交/写操作已删除。 */
-    throw new Error("源码展示版已删除该提交/写操作");
+    /* 源码开放包：该提交/写操作已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
 }
 
 function xgFindService(e) {
@@ -31652,8 +30430,8 @@ async function xgOpenService(e, t) {
 }
 
 async function xgSubmitForm(e) {
-    /* 源码展示版：该提交/写操作已删除。 */
-    throw new Error("源码展示版已删除该提交/写操作");
+    /* 源码开放包：该提交/写操作已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
 }
 
 function xgBack() {
@@ -31742,7 +30520,7 @@ async function logout() {
         source: "",
         running: !1,
         cacheAt: 0
-    }, S.payFlow && S.payFlow.timer && clearTimeout(S.payFlow.timer), S.payFlow = null;
+    };
     try {
         HY.store.removeItem(CACHE_KEY);
     } catch (e) {}
@@ -31750,7 +30528,7 @@ async function logout() {
 }
 
 async function autoRelogin(e) {
-    /* 源码展示版：教务自动续期已删除。 */
+    /* 源码开放包：教务自动续期已删除。 */
     return !1;
     if (!S.autoLogin || S.suppressAutoLogin || _autoReloginBusy) return !1;
     if (jwLockActive()) return S.sessionExpired = !0, document.hidden || (showLogin(!0), 
@@ -31899,11 +30677,7 @@ async function boot() {
     /* 服务器偏好和本地密钥互不依赖，并行启动；加载缓存/渲染前再等偏好完成。 */
     try { if (window.Android && Android.bootMark) Android.bootMark("prefsStart"); } catch (e) {}
     const _prefsP = loadServerPrefs();
-    pushNotifyReady(), loadPayState(), await loadSecrets();
-    const demoMode = demoBoot();
-    if (demoMode) try {
-        await laundryBoot();
-    } catch (e) {}
+    pushNotifyReady(), await loadSecrets();
     try { await _prefsP; } catch (e) {}
     try { if (window.Android && Android.bootMark) Android.bootMark("prefsDone"); } catch (e) {}
     /* Cookie 与校方会话统一推迟到隐私门禁确认后恢复，见 privacyPostConsentBoot。 */
@@ -31921,10 +30695,6 @@ async function boot() {
         } catch (e) {}
     }, 900), await restoreMeNative();
     try { accountMigrateValid(); } catch (e) {}
-    demoMode && demoApply(demoMode);
-    if (demoMode) try {
-        hidePrivacyGate(); hidePrivacyBlocked(); hidePilotGate(); dismissWelcome();
-    } catch (e) {}
     try {
         syncUpdateBadge();
     } catch (e) {}
@@ -31934,7 +30704,7 @@ async function boot() {
     /* 首页稳定后抓一张原生快照，供下次启动时在 WebView 完成前占位；换号/模糊/应用锁时不抓。 */
     setTimeout(function() {
         try {
-            if (window.Android && Android.bootSnapshotCapture && !S.demo &&
+            if (window.Android && Android.bootSnapshotCapture && !false &&
                 !S.privacyBlur && !(S.lock && S.lock.enabled) &&
                 (!S._curPage || "home" === S._curPage) &&
                 !/guest/.test(httpCacheScope())) {
@@ -32147,12 +30917,8 @@ async function boot() {
                 try { eduEnsureJwChain("foreground"); } catch (e2) {}
             }, 1000);
         } catch (e) {}
-        window.__hyPayReady && S.net.pendingPay && netCheckPendingPay();
         try {
             usageFlush(!0);
-        } catch (e) {}
-        try {
-            payOrderQueueFlush(!0);
         } catch (e) {}
         try {
             S.sysNotify && syncClassAlarms(!0);
@@ -32176,16 +30942,11 @@ async function boot() {
             usageFlush(!0);
         } catch (e) {}
     }, 8e3), setTimeout(function() {
-        try {
-            payOrderQueueFlush(!0);
-        } catch (e) {}
     }, 9e3), setInterval(function() {
         document.hidden || usageFlush(!1);
     }, 6e4), setInterval(function() {
-        document.hidden || payOrderQueueFlush(!1);
-    }, 9e4), setInterval(function() {
         refreshWeekFromDate(), renderNow();
-    }, 3e4), hyPayWarmIdle();
+    }, 3e4);
     try {
         "http:" !== location.protocol && "https:" !== location.protocol || setTimeout(function() {
             hyPayEnsure().catch(function() {}), hyEmptyRoomEnsure().catch(function() {});
@@ -32280,8 +31041,8 @@ function drinkObjStr(e) {
 }
 
 function drinkSignData(e, t, n, a) {
-    /* 源码展示版：饮水签名算法已删除，保留调用边界与错误处理。 */
-    throw new Error("源码展示版已删除饮水签名算法");
+    /* 源码开放包：饮水签名算法已删除，保留调用边界与错误处理。 */
+    throw new Error("源码开放包已删除饮水签名算法");
 }
 
 function drinkTimeWindow() {
@@ -32944,7 +31705,7 @@ function drinkRestoreOnce() {
 /* 启动时后台唤醒饮水会话：会话仍有效就顺手刷新设备和余额；
  * 只有服务端明确判定失效才清会话，网络异常保持原样。 */
 async function drinkBootWake() {
-    if (S.demo || !HAS_BRIDGE) return;
+    if (false || !HAS_BRIDGE) return;
     try {
         if (!await drinkRestoreOnce()) return;
         if (!S.drink.token) return;
@@ -33348,15 +32109,6 @@ function drinkWalletFromHome(e) {
 }
 
 async function drinkLoadDevices(e, t) {
-    if (S.demo) {
-        S.drink.msg = "";
-        S.drink.loading = !1;
-        if (!Array.isArray(S.drink.devices) || !S.drink.devices.length) {
-            S.drink.devices = [ { id: "demo-device", name: "示例区示例楼3层饮水机", online: !0 } ];
-        }
-        try { renderDrink(); } catch (err) {}
-        return !0;
-    }
     if (drinkRelayOn()) return drinkRelayLoadDevices(e, t);
     if (!S.drink.token) {
         if (t) {
@@ -33404,7 +32156,7 @@ async function drinkLoadDevices(e, t) {
 }
 
 async function drinkRelogin() {
-    /* 源码展示版：饮水自动登录已删除。 */
+    /* 源码开放包：饮水自动登录已删除。 */
     return !1;
     if (!S.drink.reloginBusy) {
         S.drink.reloginBusy = !0, S.drink.msg = "正在重新自动登录第三方饮水服务…";
@@ -33429,10 +32181,6 @@ async function drinkRelogin() {
 }
 
 async function drinkLoadWallet(e) {
-    if (S.demo) {
-        try { renderDrink(); } catch (err) {}
-        return;
-    }
     if (drinkRelayOn()) return drinkRelayLoadWallet();
     if (!S.drink.token) return;
     let t = S.drink.device && S.drink.device.id || S.drink.lastDid || "";
@@ -33457,7 +32205,6 @@ function drinkRefreshWallet() {
 
 async function drinkFetchDeviceStatus(e) {
     const t = S.drink.device;
-    if (S.demo) return S.drink.status || null;
     if (drinkRelayOn()) {
         if (!t) return null;
         const n = await drinkRelayStatus();
@@ -33485,57 +32232,7 @@ async function drinkFetchDeviceStatus(e) {
     }
 }
 
-/* 演示饮水：本机模拟出水读数、用量和扣费，不请求水表、不签名。 */
-function drinkDemoStart(e) {
-    if (S.drink.busy) return;
-    const list = Array.isArray(S.drink.devices) ? S.drink.devices : [];
-    const dev = list.filter(function(x) { return String(x.id) === String(e || ""); })[0] ||
-        list[0] || { id: "demo-device", name: "演示饮水机" };
-    const now = Date.now();
-    S.drink.device = dev;
-    S.drink.level = "use";
-    S.drink.busy = !1;
-    S.drink.session = {
-        did: dev.id, name: dev.name, startedAt: now,
-        startOut: 0, currentOut: 0,
-        startWallet: S.drink.wallet == null ? 42.5 : Number(S.drink.wallet),
-        seenBusy: !0, vel: 0.25, statusText: "演示出水",
-        lastReportAt: now, deviceTime: now, demo: !0
-    };
-    S.drink.tick && clearInterval(S.drink.tick);
-    S.drink.tick = setInterval(function() {
-        const s = S.drink.session;
-        if (!s) { clearInterval(S.drink.tick); S.drink.tick = null; return; }
-        const sec = Math.max(0, (Date.now() - s.startedAt) / 1000);
-        s.currentOut = Math.round(sec * 0.25 * 1000) / 1000;
-        s.vel = 0.25;
-        s.lastReportAt = Date.now();
-        try { drinkPatchSession({ text: "演示出水" }); } catch (x) {}
-    }, 1000);
-    try { renderDrink(); } catch (x) {}
-    toast("演示：模拟开始接水");
-}
 
-async function drinkDemoEnd() {
-    const s = S.drink.session;
-    if (!s) return;
-    const now = Date.now();
-    if (S.drink.tick) { clearInterval(S.drink.tick); S.drink.tick = null; }
-    const vol = Math.max(0.001, Math.round((s.currentOut || 0) * 1000) / 1000);
-    const cost = Math.round(vol * 0.5 * 100) / 100;
-    const wallet = Math.max(0, Math.round((Number(s.startWallet || 0) - cost) * 100) / 100);
-    S.drink.wallet = wallet;
-    S.drink.finalizing = !1;
-    S.drink.session = null;
-    S.drink.level = "result";
-    S.drink.lastResult = {
-        did: s.did, name: s.name, startedAt: s.startedAt, endedAt: now,
-        durationUnknown: !1, volume: vol, amount: cost, balance: wallet,
-        finalStatus: "使用已结束（演示）", demo: !0
-    };
-    try { renderDrink(); } catch (x) {}
-    toast("演示：已模拟结束接水");
-}
 
 /* 同一台水表的开阀/关阀串行执行：后一条指令必须等前一条有结果。
  * 开始过程中点“结束”不会直接发关阀帧，而是记一条 closePending，
@@ -33549,7 +32246,6 @@ function drinkCmd(fn) {
 }
 
 async function drinkStart(e) {
-    if (S.demo) return drinkDemoStart(e);
     const t = S.drink.device;
     if (!t || e && String(e) !== String(t.id)) return e ? drinkOpenDevice(e, !0) : void 0;
     const s = S.drink;
@@ -33759,7 +32455,6 @@ async function drinkPollOnce() {
 }
 
 async function drinkEnd() {
-    if (S.demo) return drinkDemoEnd();
     const s = S.drink;
     if (s.startPending) {
         s.closePending = !0;
@@ -33924,12 +32619,6 @@ function drinkCachedTarget() {
 }
 
 async function onDrinkOpen() {
-    if (S.demo) {
-        S.drink.level = "home";
-        S.drink.msg = "";
-        try { renderDrink(); } catch (e) {}
-        return;
-    }
     /* 暖启动：从别的页面滑回来时先把设备页画出来，
      * 滑动动画期间就不会露出上一次留下的首页内容。 */
     if (S.drink.token && !S.drink.session && "use" !== S.drink.level) {
@@ -34007,13 +32696,7 @@ function drinkLoginHtml() {
 }
 
 function drinkOpenRecharge() {
-    openPage("pay"), hyPayEnsure().then(function() {
-        setTimeout(function() {
-            try {
-                netStartRecharge("zhys");
-            } catch (e) {}
-        }, 80);
-    }).catch(function() {});
+    toast("充值功能已移除，请通过校方官方渠道充值");
 }
 
 function drinkHomeHtml() {
@@ -35077,7 +33760,7 @@ function bathSessionStale(e) {
 }
 
 async function bathReloginSilent() {
-    /* 源码展示版：洗浴自动登录已删除。 */
+    /* 源码开放包：洗浴自动登录已删除。 */
     return !1;
     if (S.suppressAutoLogin) return !1;
     const e = String(S.bathAcc || ""), t = String(S.bathPwd || "");
@@ -35126,7 +33809,7 @@ async function bathReloginSilent() {
  * 在会话失效时静默换新；校园洗浴二强制重读原生存储里的 loginCode。
  * 不弹登录页、不要求用户重新输入，失败时保持原状态等下一次自动重试。 */
 async function bathBootWake() {
-    if (S.demo || !HAS_BRIDGE) return;
+    if (false || !HAS_BRIDGE) return;
     try { await bathLoadSession(); } catch (e) {}
     if (S.bath.token) {
         try { await bathRefreshProfile(!0); } catch (e) {}
@@ -40089,7 +38772,7 @@ function bathAsciiHex(e) {
 }
 
 function bathVendorService(e) {
-    /* 源码展示版：供应商到 BLE 服务的映射已删除。 */
+    /* 源码开放包：供应商到 BLE 服务的映射已删除。 */
     return "REDACTED_BLE_SERVICE";
 }
 
@@ -40863,19 +39546,6 @@ function bathManageToggle() {
 }
 
 async function onBathOpen() {
-    if (S.demo) {
-        // 演示模式不连蓝牙、不请求示例洗浴/示例服务商，直接用本机模拟账单渲染。
-        if (!S.bath.user) S.bath.user = { name: "演示同学", mobile: "00000000000",
-            schoolId: "demo-school", campusId: "demo-campus" };
-        if (!S.bath.location) S.bath.location = { buildingName: "示例区示例楼",
-            floorName: "3层", roomName: "328" };
-        S.bath.msg = "";
-        S.bath.loading = !1;
-        try { if ("function" == typeof bathV3OnOpen) bathV3OnOpen(); } catch (e) {}
-        try { renderBathLogin(); } catch (e) {}
-        try { renderBathBle(); } catch (e) {}
-        return;
-    }
     if (bathLoadLast(), await bathLoadSession(), "function" == typeof bathV3OnOpen) try {
         bathV3OnOpen();
     } catch (e) {}
@@ -41040,7 +39710,7 @@ function openBathPasswordPage() {
 const BATH_BLE_SERVICE = "REDACTED_BATH_SERVICE_UUID", BATH_BLE_SERVICE_ALT_A = "REDACTED_ALT_A_UUID", BATH_BLE_SERVICE_ALT_B = "REDACTED_ALT_B_UUID", BATH_BLE_SERVICE_OFFICIAL = BATH_BLE_SERVICE_ALT_B, BATH_BLE_WRITE = "REDACTED_BATH_WRITE_UUID", BATH_BLE_NOTIFY = "REDACTED_BATH_NOTIFY_UUID";
 
 function bathBlePickService(e, t) {
-    /* 源码展示版：具体 GATT 服务选择已删除；交给原生做动态服务发现。 */
+    /* 源码开放包：具体 GATT 服务选择已删除；交给原生做动态服务发现。 */
     return "";
 }
 
@@ -41635,61 +40305,10 @@ function bathV2Help() {
     e.helpOpen = !e.helpOpen, renderBathBle();
 }
 
-/* 演示洗浴：只改本机模拟状态，不连接任何蓝牙、不请求真实订单。 */
-function bathDemoStart() {
-    const e = bathBle(), now = Date.now();
-    e.address = "AA:BB:CC:DD:EE:01";
-    e.state = "working";
-    e.starting = !1;
-    e.autoBusy = !1;
-    e.startedAt = now;
-    e.lastStart = now;
-    e.endedAt = 0;
-    e.lastDuration = 0;
-    e.lastSettled = null;
-    e.liveCost = 0;
-    e.view = "session";
-    e.helpOpen = !1;
-    e.errKind = "";
-    e.msg = "";
-    e.balance = { trueBalance: 26.8, frozenAccount: 0 };
-    e.balanceAtStart = 26.8;
-    e.miniSession = {
-        orderId: "DEMO-BATH-" + String(now).slice(-6),
-        startedAt: now, finished: !1, openConfirmed: !0, demo: !0
-    };
-    try { bathSaveActive(e); } catch (x) {}
-    renderBathBle();
-    toast("演示模式：已模拟开阀");
-}
 
-async function bathDemoEnd() {
-    const e = bathBle(), now = Date.now();
-    const started = Number(e.startedAt || now);
-    const dur = Math.max(60, Math.round((now - started) / 1000));
-    const cost = Math.round(dur / 60 * 0.02 * 100) / 100;
-    e.endedAt = now;
-    e.lastDuration = dur;
-    e.lastSettled = { amount: cost, cost: cost, demo: !0, at: now };
-    e.settleStatus = "已完成（演示）";
-    e.state = "idle";
-    e.startedAt = 0;
-    e.miniSession = null;
-    e.view = "result";
-    e.tx = [ {
-        desc: "热水订单消费", accountDelta: -cost,
-        createTime: new Date(now).toLocaleString("zh-CN", { hour12: !1 }),
-        statusMsg: "正常", orderNo: "DEMO-BATH-" + String(now).slice(-6), source: "school"
-    } ].concat(e.tx || []).slice(0, 30);
-    e.balance = { trueBalance: Math.max(0, 26.8 - cost), frozenAccount: 0 };
-    try { bathClearActive(); } catch (x) {}
-    renderBathBle();
-    return { ok: !0, demo: !0 };
-}
 
 function bathV2Start() {
     const e = bathBle();
-    if (S.demo) return bathDemoStart();
     if ("working" === e.state || e.starting) return;
     if (!bathRelayKeyReady()) return e.view = "home", e.msg = "当前构建未启用洗浴直连，请使用官方 App 或浴室面板开始洗浴。", 
     renderBathBle(), void toast(e.msg);
@@ -42631,28 +41250,8 @@ async function bathNetScanFlow(e, t) {
     }
 }
 
-/* 演示 示例楼：只设置模拟的云端进行中状态，不请求示例洗浴云端。 */
-function bathDemoNetStart() {
-    const e = bathNet(), now = Date.now();
-    e.view = "cloudLive";
-    e.starting = !1;
-    e.ending = !1;
-    e.orderId = "DEMO-XL15-" + String(now).slice(-6);
-    e.deviceId = "DEMO998216";
-    e.startedAt = now;
-    e.endedAt = 0;
-    e.lastDuration = 0;
-    e.detail = { deviceNo: "DEMO998216", roomName: "演示 514 房" };
-    e.row = { macAddress: "DEMO998216", realDeviceNo: "DEMO998216" };
-    e.msg = "演示模式：已模拟云端开阀";
-    e.err = "";
-    renderBathBle();
-    toast("演示模式：已模拟联网开阀");
-    return { ok: !0, demo: !0 };
-}
 
 async function bathNetStart() {
-    if (S.demo) return bathDemoNetStart();
     bathBle().lastKind = "xl15";
     const e = bathNet();
     if (!e.starting && !e.orderId) if (S.bath.token) {
@@ -42745,21 +41344,6 @@ async function bathNetPendingResume() {
 
 async function bathNetStop(skipConfirm) {
     const e = bathNet();
-    if (S.demo) {
-        const now = Date.now();
-        e.startedAt || (e.startedAt = now);
-        e.endedAt = now;
-        e.lastDuration = Math.max(60000, now - e.startedAt);
-        e.ending = !1;
-        e.view = "cloudResult";
-        e.msg = "演示模式：本次联网洗浴已结束";
-        e.settle = { phase: "done", statusText: "已完成（演示）", demo: !0 };
-        e.detail = Object.assign({}, e.detail || {}, {
-            consumeMoney: 0.42, consumeTime: e.lastDuration, demo: !0
-        });
-        renderBathBle();
-        return;
-    }
     if (!e.ending) if (e.orderId) {
         if (skipConfirm || window.confirm("结束本次洗浴？\n云端会关闭出水并结算；如果用量还没返回，按云端最终账单结算，未用的预授权会释放。")) {
             e.ending = !0, e.endStartedAt = Date.now(), e.view = "cloudLive", e.msg = "正在结束洗浴并结算…", 
@@ -43659,14 +42243,6 @@ function bathBleScheduleRetry(e) {
 
 async function bathBleAuto(e, t) {
     const n = bathBle();
-    if (S.demo) {
-        n.autoBusy = !1;
-        n.state = "ready";
-        n.address = "AA:BB:CC:DD:EE:01";
-        n.msg = "演示模式：已模拟连接本寝室控制器";
-        renderBathBle();
-        return;
-    }
     if (n.autoBusy) return;
     if ((n.ending || n.autoClosing || n.safetyClosePending) && !t) return;
     /* 不能用 address 判断“已连接”：退出重进/断线后 JS 里可能还留着旧地址，
@@ -43939,13 +42515,13 @@ function bathBlePassword() {
 }
 
 function bathBleFrame(e, t) {
-    /* 源码展示版：洗浴设备业务帧格式已删除，不能据此向真实控制器发命令。 */
-    throw new Error("源码展示版已删除洗浴设备业务帧构造");
+    /* 源码开放包：洗浴设备业务帧格式已删除，不能据此向真实控制器发命令。 */
+    throw new Error("源码开放包已删除洗浴设备业务帧构造");
 }
 
 function bathBlePwdPayload() {
-    /* 源码展示版：浴室密码帧格式已删除。 */
-    throw new Error("源码展示版已删除浴室密码帧构造");
+    /* 源码开放包：浴室密码帧格式已删除。 */
+    throw new Error("源码开放包已删除浴室密码帧构造");
 }
 
 function bathBleSafeHex(e) {
@@ -43995,8 +42571,8 @@ function bathBleTxnSummary() {
 }
 
 async function bathBleWriteAndCollect(e, t) {
-    /* 源码展示版：洗浴设备写入通道已关闭；只保留上层状态机。 */
-    throw new Error("源码展示版已删除洗浴设备写入通道");
+    /* 源码开放包：洗浴设备写入通道已关闭；只保留上层状态机。 */
+    throw new Error("源码开放包已删除洗浴设备写入通道");
 }
 
 function bathBleStaleWriteError(e) {
@@ -44041,8 +42617,8 @@ async function bathBleWriteWithReconnect(e, t) {
 }
 
 function bathBleAck(e, t) {
-    /* 源码展示版：设备回执解析已删除。 */
-    throw new Error("源码展示版已删除洗浴设备回执解析");
+    /* 源码开放包：设备回执解析已删除。 */
+    throw new Error("源码开放包已删除洗浴设备回执解析");
 }
 
 function bathBleHeartbeatStop() {
@@ -44293,7 +42869,6 @@ function bathEndRetry() {
 }
 
 async function bathBleEnd() {
-    if (S.demo) return bathDemoEnd();
     const e = bathBle(), t = !(!e.miniSession || !e.miniSession.orderId && !e.miniSession.lastOrderId) || !(!S.bath.unsettled || !S.bath.unsettled.exist);
     if (e.miniSession && !bathSessionAccountOk(e.miniSession)) {
         return void bathAbandonForeignSession("当前会话不属于本机账号/设备；已停止操作，未关阀。");
@@ -45385,7 +43960,7 @@ async function libSeatApiAlive() {
 }
 
 function libSeatAccount() {
-    return String(S.xgxtAcc || S.acc || S.payAcc || "").trim();
+    return String(S.xgxtAcc || S.acc || S.identitySid || "").trim();
 }
 
 function libSeatPassword() {
@@ -45421,7 +43996,7 @@ async function libSeatClearAuth() {
 }
 
 async function libSeatLoginStart(e) {
-    /* 源码展示版：图书馆座位自动登录已删除。 */
+    /* 源码开放包：图书馆座位自动登录已删除。 */
     return !1;
     const t = libSeatS(), n = libSeatAccount(), a = libSeatPassword();
     if (!n || !a) throw new Error("请先在「我的 → 账户与安全」填写统一认证账号和密码");
@@ -45531,7 +44106,7 @@ async function libSeatSubmit(e) {
 }
 
 async function libSeatAuto() {
-    /* 源码展示版：图书馆座位自动登录已删除。 */
+    /* 源码开放包：图书馆座位自动登录已删除。 */
     return !1;
     const e = libSeatS(), t = libSeatAccount(), n = libSeatPassword();
     if (!t || !n) return !1;
@@ -46172,7 +44747,7 @@ const ROSTER_URL = "", REPAIR_BUILDINGS = {
     drinking: {
         title: "直饮水使用流程",
         src: "img/drinking.jpg",
-        text: "<b>步骤</b> 下载“第三方饮水服务” → 支付宝授权 → 扫设备二维码并收藏 → 开通支付宝免密支付 → 充值后扫码取水，取水完成按结算键。<br><b>充值</b> 微信公众号“某高校计划财务处” → 学生业务 → 其他缴费 → 直饮水充值。<br><b>报修</b> 400-000-0000，按 9 报修、按 0 投诉。"
+        text: "<b>步骤</b> 下载“第三方饮水服务”官方客户端 → 扫码或选择常用设备 → 取水完成按结算键。<br><b>报修</b> 400-000-0000，按 9 报修、按 0 投诉。"
     },
     washer: {
         title: "共享洗衣机现场操作",
@@ -46205,7 +44780,7 @@ function parseDormText(e) {
 
 function repairDorm() {
     if (S.repairDorm && S.repairDorm.building) return S.repairDorm;
-    const e = parseDormText(S.payDorm || S.profile && (S.profile.dorm || S.profile.room) || "");
+    const e = parseDormText(S.dormNo || S.profile && (S.profile.dorm || S.profile.room) || "");
     return e.building ? e : {
         area: "east",
         building: "11",
@@ -46596,8 +45171,7 @@ function nativeBack() {
     const i = $("loginMask");
     if (i && i.classList.contains("on")) return showLogin(!1), !0;
     const r = currentPageId();
-    return "search" === r ? (closeSearch(), !0) : "paystep" === r && window.__hyPayReady ? (payStepBack(), 
-    !0) : "xgapp" === r ? (xgBack(), !0) : "eduapp" === r ? (navBack(), !0) : "cx-item" === r ? (cxBackToCourse(), 
+    return "search" === r ? (closeSearch(), !0) : "xgapp" === r ? (xgBack(), !0) : "eduapp" === r ? (navBack(), !0) : "cx-item" === r ? (cxBackToCourse(), 
     !0) : "cx-course" === r ? (cxBackToList(), !0) : !(!r || "home" === r) && navBack();
 }
 
@@ -46607,7 +45181,7 @@ window.nativeBack = nativeBack, window.onNativeNotifyPermission = function(e) {
     markAllSysSeen(), syncClassAlarms(!0), nativeCall("notify", "校园事务台", "通知已开启，上课前 30 / 15 分钟提醒已打开。").catch(function() {}), 
     toast("通知已开启，上课提醒已打开")) : toast("系统通知权限未开启；上课提醒可能收不到");
 }, window.openPage = openPage, window.renderTT = renderTT, window.loadGrades = loadGrades, 
-window.saveJwCred = saveJwCred, window.saveXgCred = saveXgCred, window.savePayCred = savePayCred, 
+window.saveJwCred = saveJwCred, window.saveXgCred = saveXgCred, 
 window.xgLogin = xgLogin, window.xgRefresh = xgRefresh, window.xgRefreshCaptcha = xgRefreshCaptcha, 
 window.xgOpenService = xgOpenService, window.xgOpenServiceById = xgOpenServiceById, 
 window.openLeave = openLeave, window.leaveSubmit = leaveSubmit, window.leaveToggleOut = leaveToggleOut, 
@@ -47288,8 +45862,8 @@ function laundryTotal() {
 }
 
 async function laundryStart() {
-  /* 源码展示版：洗衣下单/支付实现已删除。 */
-  throw new Error('源码展示版已删除洗衣下单/支付');
+  /* 源码开放包：洗衣下单/支付实现已删除。 */
+  throw new Error('源码开放包已删除洗衣下单/支付');
 }
 
 async function laundryPreparePay(e) {
@@ -47321,18 +45895,18 @@ function laundryPayName(e) {
 }
 
 async function laundryPay() {
-  /* 源码展示版：洗衣下单/支付实现已删除。 */
-  throw new Error('源码展示版已删除洗衣下单/支付');
+  /* 源码开放包：洗衣下单/支付实现已删除。 */
+  throw new Error('源码开放包已删除洗衣下单/支付');
 }
 
 async function laundryPayViaExternal() {
-  /* 源码展示版：洗衣下单/支付实现已删除。 */
-  throw new Error('源码展示版已删除洗衣下单/支付');
+  /* 源码开放包：洗衣下单/支付实现已删除。 */
+  throw new Error('源码开放包已删除洗衣下单/支付');
 }
 
 async function laundryPayAlipay() {
-  /* 源码展示版：洗衣下单/支付实现已删除。 */
-  throw new Error('源码展示版已删除洗衣下单/支付');
+  /* 源码开放包：洗衣下单/支付实现已删除。 */
+  throw new Error('源码开放包已删除洗衣下单/支付');
 }
 
 function laundryPayExternalAgain() {
@@ -47341,13 +45915,13 @@ function laundryPayExternalAgain() {
 }
 
 async function laundryCheckExternalPay() {
-  /* 源码展示版：洗衣下单/支付实现已删除。 */
-  throw new Error('源码展示版已删除洗衣下单/支付');
+  /* 源码开放包：洗衣下单/支付实现已删除。 */
+  throw new Error('源码开放包已删除洗衣下单/支付');
 }
 
 async function laundryPayOrder(e) {
-  /* 源码展示版：洗衣下单/支付实现已删除。 */
-  throw new Error('源码展示版已删除洗衣下单/支付');
+  /* 源码开放包：洗衣下单/支付实现已删除。 */
+  throw new Error('源码开放包已删除洗衣下单/支付');
 }
 
 function laundryPayHtml() {

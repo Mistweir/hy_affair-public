@@ -82,7 +82,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
         <div class="title-sub">学生事务台</div>
       </div>
     </div>
-    <div class="tags2"><span>课表</span><span>学工</span><span>缴费</span></div>
+    <div class="tags2"><span>课表</span><span>学工</span><span>生活服务</span></div>
   </div>
 
   <div class="loading2"><i></i><span>正在整理你的校园事务</span></div>
@@ -94,7 +94,6 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
 <script src="core/ui.js?v=1"></script>
 <script src="core/store.js?v=2"></script>
 <script src="core/router.js?v=1"></script>
-<script src="domains/payment.js?v=1"></script>
 <script src="domains/notifications.js?v=1"></script>
 <script src="domains/timetable.js?v=1"></script>
 <script src="domains/life.js?v=2"></script>
@@ -250,7 +249,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
         <div class="hero-body">
           <div class="hero-k" id="heroDate"></div>
           <h1 id="hello">你好</h1>
-          <p id="heroSub">课表、成绩与缴费，装进一个应用。</p>
+          <p id="heroSub">课表、成绩与生活服务，装进一个应用。</p>
           <div class="hello-badges glass">
             <span id="homeWeekBadge">教学周</span>
             <span id="homeSyncBadge" class="capsule-btn" role="button" tabindex="0"
@@ -335,9 +334,9 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
           </div>
         </div>
         <div class="home-hub-card">
-          <div class="hh-head"><span class="hh-k">生活</span><small>缴费 · 借阅 · 服务</small></div>
+          <div class="hh-head"><span class="hh-k">生活</span><small>生活 · 借阅 · 服务</small></div>
           <div class="hh-grid">
-            <button onclick="openPage('pay')"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-card"></use></svg></span><b>缴费中心</b><small>账单与记录</small></button>
+            <button onclick="openPage('pay')"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-card"></use></svg></span><b>缴费中心</b><small>功能已移除</small></button>
             <button onclick="openPage('library')"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-book"></use></svg></span><b>图书馆</b><small>座位与借阅</small></button>
             <button onclick="openPage('repair')"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-repair"></use></svg></span><b>宿舍报修</b><small>本楼电话</small></button>
             <button class="hh-map" onclick="openPage('campus-map')"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-cx-map"></use></svg></span><b>校园地图</b><small>离线影像 · 自动定位</small></button>
@@ -547,20 +546,6 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
       <div id="searchBox"><div class="empty">输入课程名、服务名、成绩或通知关键词</div></div>
     </section>
 
-    <!-- 缴费向导：账单 -> 确认 -> 收银台 -->
-    <section class="page" id="page-paystep">
-      <div class="sub-head">
-        <button class="btn back-nav" id="payStepBackBtn" onclick="payStepBack()">‹ 返回</button>
-        <h2 id="payStepTitle">缴费</h2>
-        <small id="payStepSub">核对 → 确认 → 收银台</small>
-        <span class="pay-step-badge" id="payStepBadge">1 / 2</span>
-      </div>
-      <div class="pay-progress" id="payProgress">
-        <span class="on">1 账单</span><i></i><span>2 确认</span><i></i><span>3 收银台</span>
-      </div>
-      <div id="payStepBox"><div class="empty">正在读取…</div></div>
-    </section>
-
     <!-- 宿舍报修 -->
     <section class="page" id="page-repair">
       <div class="page-hero small">
@@ -588,7 +573,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
         <div class="repair-quick">
           <button onclick="repairCall('property', event)"><span>物业监督</span><b>24h</b></button>
           <button onclick="repairCall('school', event)"><span>学校监管</span><b>投诉</b></button>
-          <button onclick="openPage('pay')"><span>电费充值</span><b>张老师</b></button>
+          <button onclick="openPage('pay')"><span>缴费中心</span><b>张老师</b></button>
         </div>
       </div>
 
@@ -742,7 +727,6 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
           <button onclick="openEduService(['选课结果查询','学生选课中心'])"><b>选课结果</b><small>已选课程</small></button>
           <button onclick="openEduService(['培养方案','执行计划'])"><b>培养方案</b><small>课程结构</small></button>
           <button onclick="openSchoolInfo()"><b>学籍信息</b><small>本人资料</small></button>
-          <button onclick="openPayRecords()"><b>缴费记录</b><small>校内账单</small></button>
         </div>
       </div>
       <div class="card"><p class="tip sm">以上页面都在本系统内打开；需要登录时自动使用统一认证账号，不跳外部浏览器。</p></div>
@@ -750,7 +734,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
 
     <!-- 查空教室 · 只读展示 -->
     <section class="page" id="page-empty-room">
-      <div class="sub-head"><h2>查空教室</h2><small>源码展示版 · 只读页面</small>
+      <div class="sub-head"><h2>查空教室</h2><small>源码开放包 · 只读页面</small>
         <button class="btn back-nav" onclick="navBack()">‹ 返回</button></div>
       <div class="card">
         <div class="usage-tabs sliding-tabs">
@@ -790,7 +774,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
         </div>
         <div id="erResults"><div class="empty lib-search-empty">选择日期、大节和教室/楼栋后查询。</div></div>
       </div>
-      <div class="card"><p class="tip sm">源码展示版：空教室查询的请求参数、会话同步和批量查询逻辑已删除，仅保留页面结构。</p></div>
+      <div class="card"><p class="tip sm">源码开放包：空教室查询的请求参数、会话同步和批量查询逻辑已删除，仅保留页面结构。</p></div>
     </section>
 
     <!-- 图书馆 · 使用说明 -->
@@ -905,19 +889,13 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
 
     <!-- 缴费 -->
     <section class="page" id="page-pay">
-      <div class="page-hero">
-        <img src="img/curved_building.jpg" alt="某高校教学楼" loading="lazy" decoding="async">
-        <div class="ph-shade warm"></div>
-        <div class="ph-copy">
-          <span class="ph-k">CAMPUS PAY</span>
-          <h2>缴费中心</h2>
-        </div>
+      <div class="sub-head">
+        <button class="btn back-nav" onclick="navBack()">‹ 返回</button>
+        <h2>缴费</h2><small>源码开放包</small>
       </div>
-      <div class="pay-modes">
-        <button class="pay-mode on" id="mpmNet" onclick="switchPayModeMobile('netsf')">生活缴费</button>
-        <button class="pay-mode" id="mpmSfpt" onclick="switchPayModeMobile('sfpt')">学杂费</button>
+      <div class="card">
+        <div id="payBox"><div class="empty"><b>缴费功能已移除</b><p>缴费业务流程、字段结构与会话框架不在源码开放包中。</p></div></div>
       </div>
-      <div id="payBox"><div class="empty">正在连接缴费平台…</div></div>
     </section>
 
     <!-- 通知 -->
@@ -1019,7 +997,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
           <div class="me-menu" id="meAdminSlot"></div>
         </section>
       </div>
-      <div class="about"><span id="meFooterVersion">校园事务台 · —</span><br>教务 · 学工 · 缴费 · 饮水 · 洗浴 · 图书馆</div>
+      <div class="about"><span id="meFooterVersion">校园事务台 · —</span><br>教务 · 学工 · 饮水 · 洗浴 · 图书馆</div>
     </section>
 
     <!-- 我的 · 通用二级菜单 -->
@@ -1096,8 +1074,8 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
           </select>
         </div>
         <div class="field"><label>我的 QQ</label><input id="meQQ" inputmode="numeric" maxlength="20" autocomplete="off" onchange="meQqAvatar()" placeholder="无"><small class="tip sm">问题反馈 · 福利发放；填好后自动使用 QQ 头像</small></div>
-        <div class="field"><label>常用手机号（选填）</label><input id="mePhone" type="tel" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="用于缴费与反馈预填"></div>
-        <p class="tip sm">这些是本机独立资料。教务、学工、缴费里的姓名/学号仍以校方系统为准，本页不会修改它们。</p>
+        <div class="field"><label>常用手机号（选填）</label><input id="mePhone" type="tel" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="用于反馈预填"></div>
+        <p class="tip sm">这些是本机独立资料。教务、学工里的姓名/学号仍以校方系统为准，本页不会修改它们。</p>
         <div class="pay-step-actions">
           <button class="btn pri" onclick="saveMeEdit()">保存本机资料</button>
           <button class="btn" onclick="navBack()">取消</button>
@@ -1145,7 +1123,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
       <div class="card">
         <div class="card-head"><h3>同步</h3></div>
         <div class="rows">
-          <div class="row-item" onclick="syncNow()"><span class="ri"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span><div><b>立即同步</b><small>课表、成绩、学工、缴费与公告</small></div><i>›</i></div>
+          <div class="row-item" onclick="syncNow()"><span class="ri"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span><div><b>立即同步</b><small>课表、成绩、学工与公告</small></div><i>›</i></div>
         </div>
       </div>
       <div class="card">
@@ -1336,7 +1314,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
           <div class="sp-shade"></div>
           <div class="sp-mark">某高校 · 学生事务</div>
           <div class="sp-motto">明德 笃学<br>笃行致远</div>
-          <div class="sp-hero"><span>CAMPUS DESK · SHOWCASE</span><b>校园</b><em>学生事务台</em><small>课表 · 学工 · 缴费</small></div>
+          <div class="sp-hero"><span>CAMPUS DESK · SHOWCASE</span><b>校园</b><em>学生事务台</em><small>课表 · 学工 · 生活服务</small></div>
           <div class="sp-line"></div>
           <div class="sp-custom">
             <div class="spc-brand">
@@ -1383,7 +1361,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
           <div class="row-item" onclick="forgotStart('jw')"><span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span><div><b>教务</b><small>课表、成绩与选课；需原先绑定过邮箱</small></div><i>›</i></div>
           <div class="row-item" onclick="forgotStart('bath')"><span class="ri"><svg aria-hidden="true"><use href="#i-shower"></use></svg></span><div><b>校园洗浴</b><small>手机号 + 短信验证码，直接重置密码</small></div><i>›</i></div>
         </div>
-        <p class="pwd-note">教务要求账号原先绑定过学校邮箱；没有绑定时只能联系学校老师处理。缴费平台没有可找回的登录密码，姓名或学号有误请到校方平台修改。</p>
+        <p class="pwd-note">教务要求账号原先绑定过学校邮箱；没有绑定时只能联系学校老师处理。</p>
       </div>
       <div id="pwdFlow"></div>
     </section>
@@ -1592,17 +1570,15 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
         <button class="btn" onclick="navBack()">‹ 我的</button></div>
       <div class="card help-card">
         <details open><summary>怎么登录？哪些系统要分别登录？</summary>
-          <p>首次打开按登录向导走：统一认证账号用于教务、学工、图书馆；缴费、饮水、洗浴、自助洗烘按需在“我的 → 账号 → 补充登录其它系统”里分别登录。已登录的系统会显示“已登录”，过期时才要求重新验证。</p></details>
+          <p>首次打开按登录向导走：统一认证账号用于教务、学工、图书馆；饮水、洗浴、自助洗烘按需在“我的 → 账号 → 补充登录其它系统”里分别登录。已登录的系统会显示“已登录”，过期时才要求重新验证。</p></details>
         <details><summary>通知与公示为什么有时是空的？</summary>
           <p>待办和通知来自你自己的学工账号，未登录或校方没有新内容时为空是正常的。公示会缓存到服务器，登录用户打开学工后自动更新一次；未登录也能看到最近一次公示和“学生申请更改个人信息流程”。</p></details>
         <details><summary>洗浴怎么开始、怎么结束？</summary>
           <p>示例楼和蓝牙走校园洗浴，示例楼走校园洗浴二。蓝牙页点“右滑开始洗浴”会先连接本寝室控制器，再建立订单并开阀；连接过程中可以点“中止连接”。中止时如果还没下单，不会出水，也不会生成账单。结束后在“本次洗浴账单”里点完成。</p></details>
         <details><summary>洗浴余额和账单从哪里来？</summary>
-          <p>余额来自缴费平台的热水充值账户：示例楼/蓝牙用校园洗浴，示例楼用校园洗浴二。账单以校方最终结算为准；详情里的“校方账单/本机记录”标注会说明这条数据是校方返回还是本机暂存。</p></details>
+          <p>余额来自洗浴账户：示例楼/蓝牙用校园洗浴，示例楼用校园洗浴二。账单以校方最终结算为准；详情里的“校方账单/本机记录”标注会说明这条数据是校方返回还是本机暂存。</p></details>
         <details><summary>饮水怎么用？</summary>
           <p>饮水使用第三方饮水服务短信验证码登录，扫码或选择常用设备后开始接水，不需要蓝牙。应用只显示水表最近一次真实回报，不模拟实时水量，也不按流速推算。</p></details>
-        <details><summary>缴费为什么没有停在支付页？</summary>
-          <p>应用会从校方订单换出示例银行 <code>examplebank://</code> 深链并交给示例银行银行 App。若只打开示例银行首页，请确认订单未过期，并允许应用跳转到其他应用；也可以回到校方确认页手动点“示例银行”。</p></details>
         <details><summary>计财处通知的 PDF 页图打不开？</summary>
           <p>计财处很多通知是 PDF 页面图片。应用会通过服务器缓存图片并使用短地址；旧缓存地址失效时，详情页会出现“重新读取”，点一次即可重新生成。若校方站点本身不可达，图片会保留文字说明。</p></details>
         <details><summary>课表、成绩、考试没有更新？</summary>
@@ -1616,22 +1592,22 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
 
     <!-- 我的 · 用户手册 -->
     <section class="page" id="page-me-manual">
-      <div class="sub-head"><h2>示例说明</h2><small>源码展示版</small>
+      <div class="sub-head"><h2>示例说明</h2><small>源码开放包</small>
         <button class="btn" onclick="navBack()">‹ 返回</button></div>
       <div class="card">
         <p class="tip sm">这是客户端架构示例，不是真实学校系统的使用手册。</p>
-        <p class="tip sm">本包不连接任何真实学校系统，不包含真实账号、Cookie、成绩、缴费或设备数据。页面中的姓名、课表、订单、余额等均为演示数据。</p>
+        <p class="tip sm">本包不连接任何真实学校系统，不包含真实账号、Cookie、成绩、缴费或设备数据。页面不包含任何真实数据。</p>
         <p class="tip sm">如果你想基于这些代码做自己的项目，请从自己的服务端、权限模型和合规评估开始，不要照搬任何外部系统。</p>
       </div>
     </section>
 
     <!-- 我的 · 隐私政策 -->
     <section class="page" id="page-me-policy">
-      <div class="sub-head"><h2>隐私政策</h2><small>源码展示版</small>
+      <div class="sub-head"><h2>隐私政策</h2><small>源码开放包</small>
         <button class="btn" onclick="navBack()">‹ 返回</button></div>
       <div class="card policy-card">
-        <p>本源码展示版不连接真实学校系统，也不收集、上传或保存真实个人数据。</p>
-        <p>页面中的姓名、学号、课表、成绩、缴费、洗浴、饮水等数据均为演示数据，仅用于展示界面和状态机。</p>
+        <p>本源码开放包不连接真实学校系统，也不收集、上传或保存真实个人数据。</p>
+        <p>页面不包含任何真实姓名、学号、课表、成绩或缴费数据。</p>
         <p>包内不包含服务端、数据库、真实密钥、证书或第三方 SDK。任何真实系统的接入、授权和个人信息处理，都需要你自行取得合法依据并完成合规评估。</p>
         <p>如发现包内有不应出现的个人信息，请通过获取本包的渠道联系维护者。</p>
         <div class="policy-actions">
@@ -1643,7 +1619,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
 
     <!-- 我的 · 用户协议 -->
     <section class="page" id="page-me-terms">
-      <div class="sub-head"><h2>用户协议</h2><small>源码展示版</small>
+      <div class="sub-head"><h2>用户协议</h2><small>源码开放包</small>
         <button class="btn" onclick="navBack()">‹ 返回</button></div>
       <div class="card policy-card">
         <p>本包是客户端源码示例，不是任何学校或服务商的官方产品。</p>
@@ -1728,7 +1704,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
         <div class="rows">
           <div class="row-item"><span class="ri">1</span><div><b>不要外传账号</b><small>本应用只应使用你自己的校方账号</small></div></div>
           <div class="row-item"><span class="ri">2</span><div><b>遵守学校规定</b><small>不得利用本应用绕过校方访问控制或批量操作</small></div></div>
-          <div class="row-item"><span class="ri">3</span><div><b>结果以校方为准</b><small>缴费、预约、成绩都以学校系统为准</small></div></div>
+          <div class="row-item"><span class="ri">3</span><div><b>结果以校方为准</b><small>预约、成绩等结果都以学校系统为准</small></div></div>
         </div>
       </div>
     </section>
@@ -1755,12 +1731,12 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
 
     <!-- 我的 · 账号与身份 -->
     <section class="page" id="page-me-account">
-      <div class="sub-head"><h2>账户与安全</h2><small>统一认证、缴费、饮水、洗澡</small>
+      <div class="sub-head"><h2>账户与安全</h2><small>统一认证、饮水、洗澡</small>
         <button class="btn" onclick="navBack()">‹ 我的</button></div>
       <div class="card">
         <button class="school-info-entry" onclick="openSchoolInfo()">
           <span class="me-ic"><svg aria-hidden="true"><use href="#i-user"></use></svg></span>
-          <span class="me-tx"><b>学校信息</b><small id="rosterSummary">教务、学工、缴费等系统里的本人信息</small></span>
+          <span class="me-tx"><b>学校信息</b><small id="rosterSummary">教务、学工等系统里的本人信息</small></span>
           <i>›</i>
         </button>
       </div>
@@ -1785,15 +1761,6 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
           <button class="btn ghost" onclick="openPage('xgxt')">打开学工</button>
           <button class="btn ghost" onclick="openPage('tt')">打开课表</button>
         </div>
-      </div>
-      <div class="card">
-        <h3>缴费账号 <span class="cap" id="accPayState">未配置</span></h3>
-        <p class="tip">缴费平台使用「姓名 + 学号 + 验证码」，没有单独缴费密码。</p>
-        <div class="field"><label>姓名</label><input id="payName" autocomplete="off" placeholder="缴费人姓名"></div>
-        <div class="field"><label>学号</label><input id="payAcc" inputmode="numeric" autocomplete="off" placeholder="缴费学号"></div>
-        <div id="payDormBox"></div>
-        <div class="row"><button class="btn pri" onclick="savePayCred()">保存</button>
-          <button class="btn" onclick="openPage('pay')">去缴费</button></div>
       </div>
       <div class="card">
         <h3>第三方饮水服务饮水 <span class="cap" id="accDrinkState">未保存</span></h3>
@@ -1892,7 +1859,6 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
         <div class="rows">
           <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-user"></use></svg></span><div><b>学工</b><small>通知、公示、待办事项</small></div><span class="cap go">即时</span></div>
           <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span><div><b>教务</b><small>课表变化、成绩与教学周 · 检测到就提醒</small></div><span class="cap go">即时</span></div>
-          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-card"></use></svg></span><div><b>缴费</b><small>新增待缴账单、支付完成 · 检测到就提醒</small></div><span class="cap go">即时</span></div>
           <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-info"></use></svg></span><div><b>本机</b><small>自动登录、同步异常与本地提醒</small></div><span class="cap">本机</span></div>
         </div>
         <p class="tip" style="margin-top:10px">通知栏只显示分类、条数和简短标题，不展开姓名、学号与金额。</p>
@@ -1975,7 +1941,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
       <div class="card">
         <h3>权限说明</h3>
         <div class="rows">
-          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-network"></use></svg></span><div><b>网络访问</b><small>读取教务、学工和缴费页面；必需</small></div><span class="cap go">必需</span></div>
+          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-network"></use></svg></span><div><b>网络访问</b><small>读取教务、学工页面；必需</small></div><span class="cap go">必需</span></div>
           <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-bell"></use></svg></span><div><b>通知</b><small>同意隐私政策后申请；用于即时消息、上课提醒与公告</small></div><span class="cap">按需</span></div>
         </div>
         <p class="tip">不申请通讯录、麦克风、存储和短信权限。</p>
@@ -2063,7 +2029,6 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
         <div class="rows">
           <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span><div><b>教务会话</b><small id="dataJwState">未登录</small></div><span class="cap" id="dataJwBadge">—</span></div>
           <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-user"></use></svg></span><div><b>学工会话</b><small id="dataXgState">未登录</small></div><span class="cap" id="dataXgBadge">—</span></div>
-          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-card"></use></svg></span><div><b>缴费会话</b><small id="dataPayState">未验证</small></div><span class="cap" id="dataPayBadge">—</span></div>
         </div>
         <div class="row">
           <button class="btn" onclick="syncNow()">立即同步</button>
@@ -2094,7 +2059,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
           </div>
         </div>
         <div class="ab-feats" aria-label="已接入的校园服务">
-          <span>课表</span><span>成绩</span><span>学工</span><span>缴费</span>
+          <span>课表</span><span>成绩</span><span>学工</span><span>生活</span>
           <span>饮水</span><span>洗浴</span><span>图书馆</span><span>天气</span>
         </div>
       </div>
@@ -2254,7 +2219,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
           <div class="ob-hero-copy" id="obHeroCopy">
             <span class="ph-k" id="obHeroKicker">WELCOME TO HHT</span>
             <h2 id="obHeroTitle">一个账号，接好全校</h2>
-            <p id="obHeroDesc">统一认证 · 教务 · 学工 · 图书馆<br>缴费 · 生活服务</p>
+            <p id="obHeroDesc">统一认证 · 教务 · 学工 · 图书馆<br>生活服务</p>
           </div>
           <span class="ob-hero-count" id="obHeroCount">登录引导</span>
           <div class="ob-hero-mark"><img src="img/app-icon.png" alt="校园事务台" loading="lazy" decoding="async"></div>
@@ -2296,7 +2261,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
       <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span>学工</span>
     </button>
     <button data-p="pay" onclick="openPage('pay')">
-      <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.4"/><path d="M2.5 9.5h19M6 15h4"/></svg><span>缴费</span>
+      <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.4"/><path d="M2.5 9.5h19M6 15h4"/></svg><span>生活</span>
     </button>
     <button data-p="me" onclick="openPage('me')">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg><span>我的</span>
@@ -2446,7 +2411,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
     <div class="gate-card quick-card">
       <span class="gate-kicker">一次登录 · 全部校方系统</span>
       <h2 id="quickTitle">用统一认证账号一键登录</h2>
-      <p id="quickLead">学工、教务、图书馆共用同一个账号。登录后本应用会读取您本人账号的姓名和学号，再自动接上缴费。</p>
+      <p id="quickLead">学工、教务、图书馆共用同一个账号。登录后本应用会读取您本人账号的姓名和学号。</p>
       <div class="quick-fields">
         <label>学号 / 账号<input id="quickSid" inputmode="numeric" maxlength="20" autocomplete="username" placeholder="本人学号"></label>
         <label>统一认证密码<input id="quickPwd" type="password" maxlength="64" autocomplete="current-password" placeholder="学工 / 统一认证密码"></label>
@@ -2518,9 +2483,9 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
       <div class="welcome-seal"><img src="img/logo.png" alt="某高校" loading="lazy" decoding="async"></div>
       <span class="gate-kicker">WELCOME</span>
       <h2>欢迎使用校园事务台</h2>
-      <p>六个系统的资料已经保存在本机。课表、成绩、校内缴费、饮水、洗浴，都可以从首页直接进入。</p>
+      <p>六个系统的资料已经保存在本机。课表、成绩、饮水、洗浴，都可以从首页直接进入。</p>
       <div class="welcome-points">
-        <span>课表与学分</span><span>校内缴费</span><span>饮水与洗浴</span>
+        <span>课表与学分</span><span>饮水与洗浴</span><span>生活服务</span>
       </div>
       <button class="btn pri block" onclick="dismissWelcome()">开始使用</button>
       <p class="tip sm">之后可以在「我的 → 账号 → 补充登录其它系统」里补充或修改。</p>
@@ -2562,7 +2527,7 @@ body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !importa
 </div>
 
 <script src="md5.js?v=409"></script>
-<!-- sm2 / 空调离线表 / pay.js 都改为按需加载，首屏少解析约 320KB。 -->
+<!-- 空调离线表与缴费页脚本改为按需加载，首屏少解析约 320KB。 -->
 <script src="domains/bathvendor.js?v=9"></script>
 <script src="captcha.js?v=4"></script>
 <script src="app.js?v=1108"></script>

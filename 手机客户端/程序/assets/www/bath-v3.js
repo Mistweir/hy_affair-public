@@ -212,7 +212,7 @@
   }
 
   function xlLogged() { return !!(S.bath && S.bath.token); }
-  function qzLogged() { return !!S.demo || (typeof HYQZ !== 'undefined' && HYQZ.hasSession()); }
+  function qzLogged() { return typeof HYQZ !== 'undefined' && HYQZ.hasSession(); }
   function v6On() { return window.__HY_BATH_V6__ !== false; }
 
   /* 未登录时不要只弹一句“请先登录”：直接进登录引导的洗浴步骤，
@@ -361,7 +361,7 @@
     var xlPhone = S.bathAcc || phone;
     var u = ui();
     var payInfo = null;
-    try { payInfo = payDormInfo(); } catch (eP) {}
+    try { payInfo = dormInfo(); } catch (eP) {}
     var sys = u.loginSys || (payInfo && payInfo.system === 'bathvendor' ? 'bathvendor' : 'xl');
     var h = '<div class="b3">' +
       topBar('', '登录', true) +
@@ -810,16 +810,9 @@
     return cents == null ? '未读取' : '¥' + bathMoney(cents);
   }
 
-  /* 我的寝室只认缴费/本机资料里填的那一间。 */
-  function payDormText() {
-    var text = '';
-    try {
-      if (typeof payDormValue === 'function') text = String(payDormValue() || '');
-    } catch (e) {}
-    if (!text) {
-      text = String(S.payDorm || (S.profile && S.profile.dorm) ||
-        (S.pay && S.pay.user && S.pay.user.dorm) || '').trim();
-    }
+  /* 我的寝室只认本机资料里填的那一间。 */
+  function dormText() {
+    var text = String(S.dormNo || (S.profile && S.profile.dorm) || '').trim();
     if (!text) {
       var d = S.me && S.me.dorm;
       if (d && d.building && d.room) {
@@ -848,8 +841,8 @@
     return m ? m[1].toUpperCase() : '';
   }
 
-  function payDormInfo() {
-    var text = payDormText();
+  function dormInfo() {
+    var text = dormText();
     if (!text) return null;
     var m = /(\d{1,2})\s*栋\s*(?:(\d{1,2})\s*座)?\s*(?:(\d{1,2})\s*层)?\s*([A-Za-z]?\d{3,4})/.exec(text);
     if (!m) return null;
@@ -876,8 +869,8 @@
     return !!room && room === info.room;
   }
 
-  function payRoomEntry() {
-    var info = payDormInfo();
+  function roomEntry() {
+    var info = dormInfo();
     if (!info) return null;
     var list = roomsFor(info.system);
     for (var i = 0; i < list.length; i += 1) {
@@ -954,7 +947,7 @@
     var qb = qzBalanceCents();
     var frozen = '';
     try { frozen = bathFrozenText(); } catch (e2) {}
-    var room = payRoomEntry();
+    var room = roomEntry();
     var primary = room && room.system === 'bathvendor'
       ? 'bathvendor' : (bal != null ? 'xl' : (qb != null ? 'bathvendor' : (room ? room.system : 'xl')));
     var displayBal = primary === 'bathvendor' ? qb : bal;
@@ -1142,8 +1135,8 @@
   }
 
   function renderRoomPage() {
-    var room = payRoomEntry();
-    var info = payDormInfo();
+    var room = roomEntry();
+    var info = dormInfo();
     var qzB = qzBalanceCents();
     var xlB = null;
     try { xlB = bathBalanceTotal(); } catch (e) {}
@@ -1838,7 +1831,7 @@
       return { room: sel, kind: kind, building: b, source: 'selected' };
     }
     var info = null;
-    try { info = payDormInfo(); } catch (e) {}
+    try { info = dormInfo(); } catch (e) {}
     if (info && info.building) {
       return {
         room: null,
@@ -1854,7 +1847,7 @@
     var sel = bxSelectedRoomSafe();
     var selBuilding = sel ? bxRoomBuilding(sel) : '';
     var info = null;
-    try { info = payDormInfo(); } catch (e) {}
+    try { info = dormInfo(); } catch (e) {}
     if (kind === 'qz16') {
       var q = qzUI();
       if (q.room && q.room.snCode) return q.room;
@@ -1865,7 +1858,7 @@
       })[0];
       if (qzSaved) return qzSaved;
       if (info && info.building === '16') {
-        try { return payRoomEntry(); } catch (e0) {}
+        try { return roomEntry(); } catch (e0) {}
       }
       return roomsFor('bathvendor').sort(function (a, b) {
         return Number(b.lastUsedAt || 0) - Number(a.lastUsedAt || 0);
@@ -1882,7 +1875,7 @@
         if (scanned) return scanned;
       }
       if (info && info.building === '15') {
-        try { return payRoomEntry(); } catch (e1) {}
+        try { return roomEntry(); } catch (e1) {}
       }
       return roomsFor('xl').filter(function (r) {
         return bxRoomBuilding(r) === '15';
@@ -1894,7 +1887,7 @@
      * 顶到前面，否则换到示例区 9 栋后页面仍然显示 示例寝室。 */
     if (sel && selBuilding !== '15' && selBuilding !== '16') return sel;
     if (info && info.building && info.building !== '15' && info.building !== '16') {
-      try { return payRoomEntry(); } catch (e2) {}
+      try { return roomEntry(); } catch (e2) {}
     }
     return roomsFor('xl').filter(function (r) {
       var b = bxRoomBuilding(r);
@@ -1938,7 +1931,7 @@
     if (room) return '';
     /* 还没有选中任何寝室时，才用缴费资料给用户一个方向。 */
     var info = null;
-    try { info = payDormInfo(); } catch (e) {}
+    try { info = dormInfo(); } catch (e) {}
     if (!info || !info.building) return '';
     if (kind === 'ble' && (info.building === '15' || info.building === '16')) {
       return '你填写的寝室在' + info.building + '栋，请使用' +
@@ -3177,16 +3170,6 @@
     if (u.busy || u.transition) return;
     if (kind !== 'end') u.billDismissed = false;
     if (kind === 'ble') {
-      if (S.demo) {
-        u.transition = { title: '演示洗浴', sub: '模拟连接本寝室控制器并开阀', cancel: false, kind: 'ble' };
-        render();
-        setTimeout(function () {
-          u.transition = null;
-          try { bathV2Start(); } catch (eD) {}
-          try { render(); } catch (eR) {}
-        }, 520);
-        return;
-      }
       if (!xlLogged()) { bxCardLogin('ble'); return; }
       var room = bxKindRoom('ble');
       if (!room) {
@@ -3257,16 +3240,6 @@
       return;
     }
     if (kind === 'xl15') {
-      if (S.demo) {
-        u.transition = { title: '演示联网洗浴', sub: '模拟云端开阀并开始计费', cancel: false, kind: 'xl15' };
-        render();
-        setTimeout(function () {
-          u.transition = null;
-          try { bathDemoNetStart(); } catch (eD) {}
-          try { render(); } catch (eR) {}
-        }, 520);
-        return;
-      }
       if (!xlLogged()) { bxCardLogin('xl15'); return; }
       var r = bxKindRoom('xl15');
       if (!r || !r.lastRaw) { toast('先扫一扫绑定示例楼设备'); scan(); return; }
@@ -3289,21 +3262,6 @@
       return;
     }
     if (kind === 'qz16') {
-      if (S.demo) {
-        var qrDemo = bxKindRoom('qz16') || {
-          id: 'bathvendor|DEMOQZ00000001', system: 'bathvendor', snCode: 'DEMOQZ00000001',
-          title: '演示 示例楼 302 房', buildingName: '示例楼栋', roomName: '302', demo: true
-        };
-        u.transition = { title: '演示联网洗浴', sub: '模拟热水表开阀', cancel: false, kind: 'qz16' };
-        render();
-        setTimeout(function () {
-          u.transition = null;
-          try { openQzRoom(qrDemo); } catch (eO) {}
-          try { qzStart(); } catch (eS) {}
-          try { render(); } catch (eR) {}
-        }, 520);
-        return;
-      }
       if (!qzLogged()) { bxCardLogin('qz16'); return; }
       var qr = bxKindRoom('qz16');
       if (!qr || !qr.snCode || qr.virtual) { toast('先扫一扫绑定示例楼热水表'); scan(); return; }
@@ -4319,46 +4277,14 @@
     return /^1\d{10}$/.test(phone) ? phone : '';
   }
 
-  /* 热水充值余额只用缴费平台 Cookie 查询（netRechargeBalance），
-   * 不再拿示例洗浴/示例服务商钱包的分值冒充。 */
+  /* 充值余额查询已从开放包移除；界面只显示洗浴会话与校方账单。 */
   function bxSyncRecharge(force) {
     var u = ui();
-    var now = Date.now();
-    if (!force && u.rechargeAt && now - Number(u.rechargeAt) < 45000) {
-      return Promise.resolve();
-    }
-    u.rechargeAt = now;
-    var tasks = [];
-    function one(kind) {
-      var phone = bxBathPhone(kind);
-      if (!phone) {
-        u.recharge[kind] = { error: '未绑定热水账户手机号' };
-        return Promise.resolve();
-      }
-      u.recharge[kind] = { loading: true };
-      return Promise.resolve().then(function () {
-        if (typeof hyPayEnsure === 'function') return hyPayEnsure();
-        return null;
-      }).then(function () {
-        if (typeof netRechargeBalance !== 'function') {
-          throw new Error('缴费模块尚未加载，无法核对热水账户');
-        }
-        return netRechargeBalance(kind, phone);
-      }).then(function (r) {
-        u.recharge[kind] = r;
-      }).catch(function (e) {
-        u.recharge[kind] = {
-          error: (e && e.message) || '热水账户读取失败',
-          at: Date.now()
-        };
-      });
-    }
-    if (xlLogged()) tasks.push(one('xl'));
-    if (qzLogged()) tasks.push(one('qz'));
-    if (!tasks.length) return Promise.resolve();
-    return Promise.all(tasks).then(function () {
-      if (ui().screen === 'card' && ui().card === 'overview') render();
-    });
+    u.recharge = u.recharge || {};
+    var empty = { error: '充值余额查询已移除' };
+    if (xlLogged()) u.recharge.xl = empty;
+    if (qzLogged()) u.recharge.qz = empty;
+    return Promise.resolve();
   }
 
   /* 一进洗浴就在后台预热热水余额：不等用户点概览，也不挡页面动画。
@@ -4416,7 +4342,7 @@
   function ensureRoomBalance() {
     var u = ui();
     if (u.balBusy || u.walletBusy) return;
-    var r = payRoomEntry();
+    var r = roomEntry();
     if (!r || r.virtual) return;
     if (r.system === 'bathvendor') {
       if (!qzLogged() || qzBalanceCents() != null) return;
@@ -4439,68 +4365,9 @@
     });
   }
 
-  /* 演示账号的“充值”只改本机模拟余额，不打开任何真实缴费页。 */
-  function demoRecharge(kind) {
-    var u = ui();
-    if (u.rechargeBusy) return;
-    u.rechargeBusy = kind;
-    render();
-    try {
-      hyConfirm('演示模式：模拟为' + (kind === 'qz' ? '示例楼栋' : '蓝牙/示例楼') +
-        '热水账户充值 20 元？\n\n只修改本机模拟余额，不会发生真实支付。',
-        { title: '模拟充值', ok: '模拟充值' }).then(function (ok) {
-        u.rechargeBusy = '';
-        if (!ok) { render(); return; }
-        var cur = bxRechargeYuan(kind);
-        if (cur == null) cur = kind === 'qz' ? 11.6 : 7.9;
-        u.recharge[kind] = {
-          balance: Math.round((cur + 20) * 100) / 100,
-          at: Date.now(), demo: true
-        };
-        if (kind === 'xl' && S.bath && S.bath.balance) {
-          S.bath.balance.trueBalance =
-            Math.round(((Number(S.bath.balance.trueBalance) || 0) + 20) * 100) / 100;
-        }
-        toast('演示：模拟充值 20 元成功');
-        render();
-      });
-    } catch (e) {
-      u.rechargeBusy = '';
-      render();
-    }
-  }
 
   function recharge(kind) {
-    var u = ui();
-    if (S.demo) { demoRecharge(kind); return; }
-    if (u.rechargeBusy) return;
-    if (kind === 'qz' && !qzLogged()) { toast('先登录示例楼账号'); return; }
-    if (kind !== 'qz' && !xlLogged()) { toast('先登录示例楼账号'); return; }
-    /* 记住是从概览点的充值；从缴费页返回洗浴时恢复到概览，而不是四卡片。 */
-    u.rechargeBack = Date.now();
-    u.rechargeBusy = kind;
-    render();
-    var done = function (err) {
-      u.rechargeBusy = '';
-      try { render(); } catch (e) {}
-      if (err) toast((err && err.message) || '打开充值页失败');
-    };
-    var step = function () {
-      if (typeof netStartRecharge !== 'function') {
-        done(new Error('缴费模块还没有准备好，请稍后再试'));
-        return;
-      }
-      Promise.resolve(netStartRecharge(kind)).then(function () { done(); }, function (e) { done(e); });
-    };
-    try {
-      if (typeof hyPayEnsure === 'function') {
-        hyPayEnsure().then(step, function (e) { done(e || new Error('缴费模块加载失败')); });
-      } else {
-        step();
-      }
-    } catch (e) {
-      done(e);
-    }
+    toast('充值功能已移除，请通过校方官方渠道充值');
   }
 
   function openRecDetail(index) {
@@ -4646,7 +4513,6 @@
 
   function bleStartUse() {
     var u = ui();
-    if (S.demo) { try { bathV2Start(); } catch (eD) {} return; }
     if (u.busy) return;
     if (!xlLogged()) { requireLogin('xl'); return; }
     if (hasBleOrder()) {
@@ -4925,7 +4791,7 @@
   }
 
   function roomSlideStart() {
-    var r = payRoomEntry();
+    var r = roomEntry();
     var u = ui();
     if (!r) { toast('还没有填写寝室'); return; }
     if (r.virtual) {
@@ -5112,16 +4978,6 @@
 
   function qzStart() {
     var q = qzUI();
-    if (S.demo) {
-      q.busy = false;
-      q.msg = '';
-      q.phase = 'using';
-      q.order = { orderNo: 'DEMOQZ' + String(Date.now()).slice(-6), snCode: (q.room && q.room.snCode) || 'DEMOQZ00000001', startedAt: Date.now(), demo: true };
-      startTick();
-      render();
-      toast('演示模式：已模拟 示例楼热水表开阀');
-      return;
-    }
     if (q.busy || q.phase !== 'ready' || !q.room) return;
     if (!qzLogged()) { q.phase = 'login'; render(); return; }
     q.busy = true;
@@ -5166,17 +5022,6 @@
 
   function qzStop() {
     var q = qzUI();
-    if (S.demo) {
-      if (!q.order) return;
-      var now = Date.now();
-      q.order.endedAt = now;
-      q.order.consume = { consumeMoney: 0.36, consumeTime: Math.max(60, Math.round((now - (q.order.startedAt || now)) / 1000)), demo: true };
-      q.busy = false;
-      q.phase = 'done';
-      q.msg = '演示模式：本次热水表洗浴已结束';
-      render();
-      return;
-    }
     if (q.busy || !q.order || !q.order.orderNo) return;
     var sn = q.room && q.room.snCode;
     var no = q.order.orderNo;

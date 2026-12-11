@@ -56,7 +56,6 @@ public class WebViewActivity extends Activity {
     // 学工首次激活/信息完善可能出现证件照或材料上传；无 WebChromeClient 文件选择时
     // 页面点“上传”没有任何反应。这里接系统文件选择器，返校方页面。
     private ValueCallback<Uri[]> filePathCallback;
-    private int bankTries;
     private boolean profileImport;
     private int profileTries;
     private String autoClickText = "";
@@ -613,18 +612,10 @@ public class WebViewActivity extends Activity {
             case "smsto":
             case "geo":
             case "market":
-            case "upwallet":
-            case "unionpay":
                 return true;
             default:
                 return false;
         }
-    }
-
-    /** 尝试用示例银行银行 App打开校方收银台 URL；没装示例银行时保持 WebView。 */
-    private boolean tryOpenBankApp(Uri u) {
-        /* 源码展示版：银行 App 拉起实现已删除。 */
-        return false;
     }
 
     /**

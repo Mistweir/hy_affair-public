@@ -7374,30 +7374,6 @@ body.reduce-motion .orb-ring,body.reduce-motion .bottle-empty svg{animation:none
 /* 控制台首页通知预览 */
 .hb-preview{padding:2px 0 12px}
 .hb-preview.off{opacity:.45}
-.hb-demo{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;
-  background:#fff4ef;border:1px solid #efc7b8;color:#7d2d20}
-.hb-demo.level-info{background:#eef4fb;border-color:#c7dcef;color:#1d4d78}
-.hb-demo.level-success{background:#eef8f2;border-color:#c3e4d3;color:#1f5c43}
-.hb-demo-ic{width:30px;height:30px;flex:none;border-radius:50%;background:#b4423a;color:#fff;
-  display:flex;align-items:center;justify-content:center;font-weight:var(--fw-800);font-size:17px}
-.hb-demo.level-info .hb-demo-ic{background:#2f6fa8}
-.hb-demo.level-success .hb-demo-ic{background:#2f8f68}
-.hb-demo-tx{flex:1;min-width:0}
-.hb-demo-tx b{display:block;font-size:14px;line-height:1.35;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis}
-.hb-demo-tx small{display:block;margin-top:3px;font-size:11px;opacity:.7;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hb-demo>i{font-style:normal;font-size:20px;opacity:.55}
-.hb-demo.layout-compact{padding:8px 12px;border-radius:12px;gap:8px}
-.hb-demo.layout-compact .hb-demo-ic{width:24px;height:24px;font-size:13px}
-.hb-demo.layout-compact .hb-demo-tx b{font-size:12.5px}
-.hb-demo.layout-compact .hb-demo-tx small{font-size:9.5px;margin-top:1px}
-.hb-demo.layout-plain{padding:2px 2px 8px;border:0;background:transparent;border-radius:0;
-  color:var(--ink)}
-.hb-demo.layout-plain .hb-demo-ic{display:none}
-.hb-demo.layout-plain .hb-demo-tx b{font-size:13px;font-weight:var(--fw-600)}
-.hb-demo.layout-plain .hb-demo-tx small{font-size:10px;opacity:.6}
-.hb-demo.icon-none .hb-demo-ic{display:none}
 
 /* ============================================================
    4.5.27 · 漂流瓶 UI 回退到 4.4.5 中间版
@@ -13060,14 +13036,6 @@ body.high-contrast .err-log-meta{color:var(--ink-2)}
   font-weight:var(--fw-600)}
 .xg-list-label:first-child{margin-top:2px}
 
-/* ---------- 演示模式提示 ---------- */
-#demoBadge{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));z-index:140;
-  transform:translateX(-50%);border:1px solid rgba(176,122,42,.45);
-  background:rgba(255,248,232,.97);color:#8a5a16;border-radius:999px;
-  padding:6px 12px;font-size:10.5px;font-weight:var(--fw-700);letter-spacing:.03em;
-  box-shadow:0 6px 18px rgba(120,80,20,.14);max-width:92vw;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis}
-body.demo-mode #main{padding-top:34px}
 
 /* ---------- 控制台 IP 追踪库 ---------- */
 .admin-ipdb-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:min(52vh,520px);

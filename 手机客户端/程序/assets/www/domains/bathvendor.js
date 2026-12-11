@@ -126,7 +126,6 @@
   }
 
   function hasSession() {
-    if (root.__hyDemo === true) return true;
     if (state.session && state.session.loginCode) return true;
     // 已经读过本地存储却仍没有会话：说明会话确实不在了。
     // 不能再拿“曾经登录过”的标记冒充已登录，否则界面显示已登录、
@@ -289,8 +288,8 @@
   }
 
   function sendCode(phone) {
-    /* 源码展示版：短信验证码发送实现已删除。 */
-    return Promise.reject(new QzError(-1, '源码展示版已删除短信验证码发送'));
+    /* 源码开放包：短信验证码发送实现已删除。 */
+    return Promise.reject(new QzError(-1, '源码开放包已删除短信验证码发送'));
     var tel = String(phone || '').replace(/\D/g, '');
     if (!/^1\d{10}$/.test(tel)) return Promise.reject(new QzError(-1, '请输入 11 位手机号'));
     var secret = 'REDACTED_SIGN_SALT';
@@ -305,8 +304,8 @@
   }
 
   function login(phone, smsCode) {
-    /* 源码展示版：手机号/验证码登录实现已删除。 */
-    return Promise.reject(new QzError(-1, '源码展示版已删除洗浴账号登录'));
+    /* 源码开放包：手机号/验证码登录实现已删除。 */
+    return Promise.reject(new QzError(-1, '源码开放包已删除洗浴账号登录'));
     var tel = String(phone || '').replace(/\D/g, '');
     var code = String(smsCode || '').trim();
     if (!/^1\d{10}$/.test(tel)) return Promise.reject(new QzError(-1, '请输入 11 位手机号'));
@@ -360,8 +359,8 @@
   }
 
   function start(mac) {
-    /* 源码展示版：洗浴下单/开阀实现已删除。 */
-    return Promise.reject(new QzError(-1, '源码展示版已删除洗浴下单开阀'));
+    /* 源码开放包：洗浴下单/开阀实现已删除。 */
+    return Promise.reject(new QzError(-1, '源码开放包已删除洗浴下单开阀'));
     var sn = normalizeMac(mac);
     return request('POST', 'REDACTED_API_PATH', {
       snCode: sn, xfModel: 0
@@ -376,8 +375,8 @@
   }
 
   function close(mac, orderNo) {
-    /* 源码展示版：洗浴关阀/结束订单实现已删除。 */
-    return Promise.reject(new QzError(-1, '源码展示版已删除洗浴关阀'));
+    /* 源码开放包：洗浴关阀/结束订单实现已删除。 */
+    return Promise.reject(new QzError(-1, '源码开放包已删除洗浴关阀'));
     var sn = normalizeMac(mac);
     if (!orderNo) return Promise.reject(new QzError(-1, '缺少订单号，不能结束'));
     return request('POST', 'REDACTED_API_PATH', {

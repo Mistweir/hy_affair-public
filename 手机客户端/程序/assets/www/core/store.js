@@ -43,7 +43,6 @@
     'hy_accounts_v1': 1,
     'hy_account_profiles_v1': 1,
     'hy_admin_accounts_v1': 1,
-    'hy_demo_mode_v1': 1,
     'hy_policy_agree_v1': 1,
     'hy_terms_agree_v1': 1,
     'hy_privacy_consent_v2': 1,
@@ -239,7 +238,7 @@
     var real = mapKey(key);
     var v = rawGet(real);
     /* 未登录/引导阶段兼容旧版本直接写在本机根目录的数据；
-     * 真实账号和演示账号绝不回退到根目录，避免跨账号串数据。 */
+     * 不同账号绝不回退到根目录，避免跨账号串数据。 */
     if (scope === 'guest' && real !== key) {
       var legacy = rawGet(key);
       if (legacy != null) {
@@ -424,26 +423,6 @@
     try { from = Number(getItem(SCHEMA_KEY) || 0) || 0; } catch (e) {}
     if (from >= SCHEMA) return { from: from, to: SCHEMA, changed: false };
 
-    // v1：缴费订单队列只保留 60 条、30 天内的合法订单。
-    try {
-      var q = getJSON('hy_pay_orders_v1', null);
-      if (Array.isArray(q)) {
-        var now = Date.now();
-        var seen = {};
-        var clean = [];
-        q.forEach(function (x) {
-          if (!x || typeof x !== 'object') return;
-          var order = String(x.order || '');
-          if (!/^[0-9A-Za-z_-]{6,64}$/.test(order) || seen[order]) return;
-          if (now - Number(x.at || 0) > 30 * 86400000) return;
-          seen[order] = 1;
-          clean.push(x);
-        });
-        clean = clean.slice(0, 60);
-        if (clean.length !== q.length) setJSON('hy_pay_orders_v1', clean);
-      }
-    } catch (e) {}
-
     // v1：本机通知去掉坏编码与非法项。
     try {
       var n = getJSON('hy_local_notifs', null);
@@ -469,13 +448,6 @@
           setJSON('hy_notif_read', out);
         }
       }
-    } catch (e) {}
-
-    // v1：旧键 pay_state 没有 hy_ 前缀，迁移到统一的 hy_pay_state_v2。
-    try {
-      var legacyPay = rawGet('pay_state');
-      if (legacyPay && rawGet('hy_pay_state_v2') == null) rawSet('hy_pay_state_v2', legacyPay);
-      if (legacyPay != null) rawRemove('pay_state');
     } catch (e) {}
 
     setItem(SCHEMA_KEY, String(SCHEMA));

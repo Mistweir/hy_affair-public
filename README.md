@@ -135,7 +135,7 @@ docs/
 - **结束转后台**：结束页可以“先返回，后台继续核对”，但物理关阀仍只认控制器 ACK。
 - **云端 watcher 让路边界**：`endFlowBusy` 只在真正执行关阀/结算时让路。
 - **控制面 fail-closed**：`controlAssertSensitive`、`serviceSuspended`、`applyMaintenance` 展示停服/维护/强制更新的判断顺序。
-- **读写路径分离**：弱网读缓存可以 last-good，缴费/开阀/饮水等写操作不盲目排队。
+- **读写路径分离**：弱网读缓存可以 last-good，开阀/饮水等写操作不盲目排队。
 - **桥协议白名单**：Java 侧只有一个 `call(id, name, argsJson)` 入口，方法名、参数、长度都在原生侧校验。
 
 ## 许可与边界

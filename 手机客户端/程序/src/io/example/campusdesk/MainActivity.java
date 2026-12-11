@@ -278,7 +278,6 @@ public class MainActivity extends Activity {
             {"student_center_class_v2", "上课提醒", "课前 30 / 15 分钟", "HIGH"},
             {"student_center_xg_v2", "学工通知", "待办、通知与公示", "HIGH"},
             {"student_center_edu_v2", "教务提醒", "课表、考试与成绩", "HIGH"},
-            {"student_center_pay_v2", "缴费提醒", "缴费订单与到账状态", "HIGH"},
             {"student_center_sys_v2", "系统提醒", "更新、反馈回复与本机提醒", "DEFAULT"}
         };
         for (String[] d : defs) {
@@ -2561,13 +2560,11 @@ public class MainActivity extends Activity {
                             res = patchManager.disableCurrent();
                             Log.i("HyPatch", "rollback -> " + res);
                         } else if ("openUrl".equals(name)) {
-                            // 只用于“最后一步支付”：校方/微信/支付宝的收银台。
+                            // 只用于打开外部应用或网页。
                             // 不把账号密码带过去，也不在外部页面注入任何东西。
                             final String u = a.getString(0);
                             if (u == null || !(u.startsWith("https://") || u.startsWith("http://")
                                     || u.startsWith("weixin://") || u.startsWith("alipays://")
-                                    || u.startsWith("examplebank://") || u.startsWith("examplebank://")
-                                    || u.startsWith("bankexamplebank://")
                                     || u.startsWith("examplelaundry://")
                                     || u.startsWith("mqq://") || u.startsWith("mqqapi://"))) {
                                 res = new JSONObject().put("ok", false).put("msg", "不支持的跳转地址");
@@ -4836,9 +4833,6 @@ public class MainActivity extends Activity {
             importance = NotificationManager.IMPORTANCE_HIGH;
         } else if ("edu".equals(cat)) {
             channelId = "student_center_edu_v2"; channelName = "教务提醒";
-            importance = NotificationManager.IMPORTANCE_HIGH;
-        } else if ("pay".equals(cat)) {
-            channelId = "student_center_pay_v2"; channelName = "缴费提醒";
             importance = NotificationManager.IMPORTANCE_HIGH;
         } else if ("class".equals(cat)) {
             channelId = ClassAlarmReceiver.CHANNEL_ID; channelName = "上课提醒";
