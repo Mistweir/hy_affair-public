@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  docs:
+    name: 站点可重现
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python site/build.py --check
+
+  hygiene:
+    name: 敏感信息与占位符边界
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 不出现真实私钥/密钥文件
+        run: |
+          if git ls-files | grep -Ei '(^|/)(id_rsa|id_ed25519|\.env|keystore|\.jks|\.p12)$'; then
+            echo "发现不应提交的密钥/环境文件"
+            exit 1
+          fi
+          if git grep -nE 'PRIVATE KEY-----' -- . ; then
+            echo "发现私钥内容"
+            exit 1
+          fi
+          echo "通过：没有私钥或环境文件"
+      - name: 高风险入口保持删除或桩化
+        run: |
+          python - <<'PY'
+          import pathlib
+          root = pathlib.Path("手机客户端/程序/assets/www")
+          js = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in root.glob("*.js"))
+          banned = ["/pay/create", "captcha/recognize", "ble/real-control"]
+          hit = [b for b in banned if b in js]
+          if hit:
+              print("发现被删减/桩化的真实入口：" + ", ".join(hit))
+              raise SystemExit(1)
+          print("通过：真实支付/验证码/设备控制入口未出现")
+          PY

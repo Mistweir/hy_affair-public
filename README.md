@@ -1,5 +1,12 @@
 # 校园事务台 · 源码开放包
 
+[![docs](https://github.com/Mistweir/hy_affair-public/actions/workflows/pages.yml/badge.svg)](https://mistweir.github.io/hy_affair-public/)
+[![license](https://img.shields.io/badge/license-Source--Available-a78bfa)](LICENSE)
+[![android](https://img.shields.io/badge/Android-WebView-3DDC84)](https://developer.android.com/)
+[![node](https://img.shields.io/badge/H5-JavaScript-f7df1e)](手机客户端/程序/assets/www/)
+
+[在线文档](https://mistweir.github.io/hy_affair-public/) · [阅读前必看](docs/00-阅读前必看.md) · [源码地图](docs/01-源码地图.md) · [架构](docs/02-架构与关键流程.md) · [许可边界](docs/05-许可与法律边界.md)
+
 一套校园事务类 Android WebView 客户端架构示例。
 我们把它整理成**源码可见（source-available）**的开放包：保留参考工程结构、状态机和原生能力，去掉服务端、第三方 SDK、密钥、品牌资源和关键协议细节，方便阅读、学习、裁剪和做自己的项目。
 

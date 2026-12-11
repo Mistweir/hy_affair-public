@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园事务台 · 源码开放包</title>
+<meta name="description" content="校园事务台 Android WebView 客户端源码开放包：混合架构、BLE 状态机、弱网与回滚设计、许可边界。">
+<meta property="og:title" content="校园事务台 · 源码开放包">
+<meta property="og:description" content="校园事务台 Android WebView 客户端源码开放包：混合架构、BLE 状态机、弱网与回滚设计、许可边界。">
+<meta name="color-scheme" content="dark light">
+<style>
+:root{
+  --bg:#070b12;--bg2:#0a111c;--panel:#0d1624;--panel2:#111c2e;
+  --text:#e6edf7;--muted:#8fa3bb;--line:rgba(148,163,184,.16);
+  --acc:#a78bfa;--acc2:#818cf8;--warn:#fbbf24;--code:#0a1422;
+  --shadow:0 24px 70px rgba(0,0,0,.45);--r:16px;
+}
+[data-theme="light"]{
+  --bg:#f6f8fb;--bg2:#eef2f7;--panel:#ffffff;--panel2:#f1f5f9;
+  --text:#0f172a;--muted:#55657a;--line:rgba(15,23,42,.12);
+  --code:#f1f5f9;--shadow:0 20px 50px rgba(15,23,42,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{margin:0;background:radial-gradient(1100px 520px at 82% -10%,rgba(94,234,212,.13),transparent 60%),var(--bg);color:var(--text);font:15.5px/1.75 "Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:"JetBrains Mono",Consolas,"Cascadia Code",monospace;font-size:.92em}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));z-index:60}
+.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 22px;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--text);letter-spacing:.2px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 16px var(--acc)}
+.top .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px;min-width:200px}
+.search input{border:0;outline:0;background:transparent;color:var(--text);width:150px;font-size:13.5px}
+.search kbd{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.iconbtn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:7px 11px;cursor:pointer;font-size:14px}
+.iconbtn:hover{border-color:var(--acc)}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px;align-items:center;max-width:1180px;margin:0 auto;padding:72px 26px 54px}
+.eyebrow{display:inline-block;font-size:11.5px;letter-spacing:2.4px;color:var(--acc);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--panel)}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.08;margin:18px 0 14px;letter-spacing:-1px}
+.hero h1 span{background:linear-gradient(120deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--muted);font-size:16.5px;max-width:58ch;margin:0 0 22px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:11px;padding:10px 16px;border:1px solid var(--line);color:var(--text);background:var(--panel);font-weight:600;font-size:13.5px}
+.btn.primary{background:linear-gradient(120deg,var(--acc),#2dd4bf);color:#04211d;border:0}
+.btn:hover{text-decoration:none;border-color:var(--acc)}
+.stats{display:flex;gap:26px;margin-top:28px;flex-wrap:wrap}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:11.5px;color:var(--muted);letter-spacing:.6px}
+.art{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.art .bar2{display:flex;gap:6px;padding:11px 13px;border-bottom:1px solid var(--line)}
+.art .bar2 i{width:10px;height:10px;border-radius:50%;background:#2a3a4f;display:block}
+.art .bar2 i:nth-child(1){background:#f87171}.art .bar2 i:nth-child(2){background:#fbbf24}.art .bar2 i:nth-child(3){background:#34d399}
+.art pre{margin:0;padding:18px 18px 20px;font-size:12.2px;line-height:1.65;color:#b7c6da;overflow:auto}
+.art pre .k{color:var(--acc)}.art pre .c{color:#64748b}
+main{display:grid;grid-template-columns:280px minmax(0,1fr);gap:34px;max-width:1180px;margin:0 auto;padding:20px 26px 80px;align-items:start}
+.side{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;padding-right:6px}
+.side h4{font-size:11px;letter-spacing:1.6px;color:var(--muted);margin:18px 0 6px;text-transform:uppercase}
+.side a{display:block;color:var(--muted);font-size:13.2px;padding:5px 9px;border-radius:8px;border-left:2px solid transparent;line-height:1.45}
+.side a:hover{color:var(--text);background:var(--panel);text-decoration:none}
+.side a.active{color:var(--acc);border-left-color:var(--acc);background:var(--panel)}
+.content{min-width:0}
+section.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:30px 34px;margin:0 0 26px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+section.card>h2{margin:0 0 4px;font-size:23px;letter-spacing:-.3px}
+.src{font-size:11.5px;color:var(--muted);font-family:Consolas,monospace;margin-bottom:16px}
+.content h3{font-size:19px;margin:26px 0 10px}
+.content h4{font-size:16.5px;margin:22px 0 8px}
+.content h5{font-size:15px;margin:18px 0 6px;color:var(--muted)}
+.content p{margin:10px 0}
+.content ul,.content ol{padding-left:22px;margin:10px 0}
+.content li{margin:4px 0}
+.content blockquote{margin:14px 0;padding:10px 16px;border-left:3px solid var(--acc);background:var(--panel2);border-radius:0 10px 10px 0;color:var(--muted)}
+.content hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.content code{background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#c7f5ec}
+.content pre.code{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;margin:14px 0;position:relative}
+.content pre.code code{background:none;border:0;padding:0;color:#cfe3f5;font-size:12.8px;line-height:1.7}
+.content pre.code[data-lang]:not([data-lang=""])::before{content:attr(data-lang);position:absolute;top:8px;right:12px;font-size:10.5px;color:var(--muted);letter-spacing:.8px}
+.tw{overflow:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--panel2);font-weight:600}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--panel2) 55%,transparent)}
+.hit{outline:2px solid var(--acc);outline-offset:6px;border-radius:var(--r)}
+.empty{color:var(--muted);text-align:center;padding:40px}
+footer{max-width:1180px;margin:0 auto;padding:26px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap}
+footer .sp{flex:1}
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr;padding-top:46px}.art{order:-1}
+  main{grid-template-columns:1fr;padding:10px 16px 60px}
+  .side{position:fixed;inset:56px auto 0 0;width:min(82vw,320px);background:var(--bg);border-right:1px solid var(--line);padding:12px 14px;transform:translateX(-105%);transition:.25s;z-index:45;max-height:none}
+  .side.open{transform:none;box-shadow:var(--shadow)}
+  #menu{display:inline-flex}
+  section.card{padding:22px 18px}
+}
+@media print{.top,.side,.cta,#bar{display:none}main{display:block}section.card{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<header class="top">
+  <a class="brand" href="#top"><span class="dot"></span>Campus Desk</a>
+  <span class="sp"></span>
+  <span class="search"><input id="q" placeholder="搜索内容…" aria-label="搜索"><kbd>Ctrl K</kbd></span>
+  <span id="hits" style="font-size:12px;color:var(--muted)"></span>
+  <button class="iconbtn" id="menu" title="目录" style="display:none">☰</button>
+  <button class="iconbtn" id="theme" title="切换主题">◐</button>
+  <a class="iconbtn" href="https://github.com/Mistweir/hy_affair-public" title="GitHub">GitHub</a>
+</header>
+<a id="top"></a>
+<section class="hero">
+  <div>
+    <span class="eyebrow">ANDROID WEBVIEW · SOURCE-AVAILABLE</span>
+    <h1>校园事务台 · 源码开放包</h1>
+    <p class="lede">H5 + Java 原生桥的校园事务客户端：连接单飞、状态可验证、失败关闭、读写路径分离。</p>
+    <div class="cta">
+      <a class="btn primary" href="#s1">开始阅读</a>
+      <a class="btn" href="https://github.com/Mistweir/hy_affair-public">源码 / Star</a>
+      <a class="btn" href="https://github.com/Mistweir/hy_affair-public/blob/main/README.md">README</a>
+    </div>
+    <div class="stats"><div class="stat"><b>7</b><span>篇文档</span></div><div class="stat"><b>H5 + Java</b><span>技术栈</span></div><div class="stat"><b>Source-Available</b><span>许可证</span></div></div>
+  </div>
+  <div class="art">
+    <div class="bar2"><i></i><i></i><i></i></div>
+    <pre><
+s
+p
+a
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+c
+"
+>
+/
+/
+ 
+分
+层
+<
+/
+s
+p
+a
+n
+>
+
+
+ 
+ 
+H
+5
+ 
+页
+面
+ 
+/
+ 
+状
+态
+机
+ 
+/
+ 
+设
+计
+系
+统
+
+
+ 
+ 
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+
+
+ 
+ 
+c
+o
+r
+e
+/
+b
+r
+i
+d
+g
+e
+ 
+ 
+·
+ 
+白
+名
+单
+ 
+c
+a
+l
+l
+(
+)
+
+
+ 
+ 
+d
+o
+m
+a
+i
+n
+s
+/
+ 
+ 
+ 
+ 
+ 
+·
+ 
+b
+a
+t
+h
+ 
+/
+ 
+l
+i
+f
+e
+ 
+/
+ 
+t
+i
+m
+e
+t
+a
+b
+l
+e
+
+
+ 
+ 
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+─
+
+
+ 
+ 
+J
+a
+v
+a
+：
+W
+e
+b
+V
+i
+e
+w
+ 
+·
+ 
+B
+L
+E
+ 
+·
+ 
+缓
+存
+ 
+·
+ 
+写
+队
+列
+
+
+
+
+ 
+ 
+<
+s
+p
+a
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+k
+"
+>
+连
+接
+单
+飞
+<
+/
+s
+p
+a
+n
+>
+ 
+·
+ 
+<
+s
+p
+a
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+k
+"
+>
+失
+败
+关
+闭
+<
+/
+s
+p
+a
+n
+>
+ 
+·
+ 
+<
+s
+p
+a
+n
+ 
+c
+l
+a
+s
+s
+=
+"
+k
+"
+>
+只
+认
+ 
+A
+C
+K
+<
+/
+s
+p
+a
+n
+></pre>
+  </div>
+</section>
+<main>
+  <aside class="side"><h4>总览</h4><a href="#s1">校园事务台 · 源码开放包</a><h4>文档</h4><a href="#s2">文档索引</a><a href="#s3">阅读前必看</a><a href="#s4">源码地图</a><a href="#s5">架构与关键流程</a><a href="#s6">为什么不能直接运行</a><a href="#s7">阅读与二次开发建议</a><a href="#s8">许可与法律边界</a><a href="#s9">服务端边界与接口契约</a></aside>
+  <div class="content">
+    <section class="card" id="s1" data-text="校园事务台 · 源码开放包 ! docs https://github.com/mistweir/hy affair-public/actions/workflows/pages.yml/badge.svg https://mistweir.github.io/hy affair-public/ ! license https://img.shields.io/badge/license-source--available-a78bfa license ! android https://img.shields.io/badge/android-webview-3ddc84 https://developer.android.com/ ! node https://img.shields.io/badge/h5-javascript-f7df1e 手机客户端/程序/assets/www/ 在线文档 https://mistweir.github.io/hy affair-public/ · 阅读前必看 docs/00-阅读前必看.md · 源码地图 docs/01-源码地图.md · 架构 docs/02-架构与关键流程.md · 许可边界 docs/05-许可与法律边界.md 一套校园事务类 android webview 客户端架构示例。 我们把它整理成 源码可见（source-available） 的开放包：保留参考工程结构、状态机和原生能力，去掉服务端、第三方 sdk、密钥、品牌资源和关键协议细节，方便阅读、学习、裁剪和做自己的项目。 这是 客户端源码开放包 ，不是完整可运行产品。 服务端、第三方 sdk、签名密钥、真实域名和品牌资源不在包内；部分高风险能力做了删减或桩化。 这样做是为了让源码可以公开阅读，同时避免被直接拿去控制真实设备、支付系统或第三方服务。 课程平台签到/问卷/投票提交、保存账号自动登录、验证码识别、支付下单、洗浴/饮水真实控制、apk 安装等入口均已删减或桩化；保留的是界面、状态机、调用边界和工程结构。 项目简介 这是一个 h5 + java 原生桥的校园事务类 app： - h5 负责页面、交互和大部分业务状态； - java 原生层负责 webview 容器、桥协议、ble、缓存、写队列、推送、更新、补丁等能力； - 设计上强调：连接单飞、状态可验证、失败关闭、读写路径分离、救援入口独立。 包内保留的内容： - h5 主程序、洗浴 v3/v6 界面、核心组件、领域模块、样式； - java 原生层：webview、桥、ble、缓存、写队列、推送、更新、补丁、环境检查； - androidmanifest.xml 、资源 xml、构建脚本； - 架构、运行边界、二次开发、许可与法律边界文档。 拿到源码可以做什么 1. 学习真实的混合应用架构 - 看 h5 如何与 java 原生桥协作； - 看 call id, name, argsjson 白名单如何做参数校验； - 看页面、账号、缓存、写队列、推送如何分层； - 看一个同类项目如何处理弱网、断线、重连、失败回退。 2. 复用 ui、组件和交互模式 - core/ 的桥、存储、路由、ui 原语； - domains/ 的业务域拆分方式； - 洗浴 v3/v6 的滑动开始、结束页、账单页、重连页； - 设计 token、深色模式、reduced-motion、移动端触控尺寸。 3. 学习 ble / 设备状态机 - 连接单飞：同步占位 + 序号 + finally 释放； - 连接中开始排队： pendingstart 只接手一次； - 退出重进重连：区分真实连接链和 reconnecting 界面状态； - 结束转后台：物理关阀只认控制器 ack，云端状态不能单独证明已关阀； - ble 命令串行化、超时、回执解析的框架。 4. 学习弱网、缓存和写路径 - etag / last-good / 超时退避； - 读缓存可以回退，写操作不盲目排队； - 原生写队列只接受安全写； - 账号 scope 隔离，切换账号清运行时状态； - 失败关闭、救援入口、发布闸门。 5. 做自己的校园/设备管理 app 你可以把这份源码当成起点： - 换成自己的包名、域名、服务端和 ui 资源； - 保留 h5 + 原生桥的分层方式； - 重写登录、订单、设备、推送等业务； - 用 mock 服务端先跑通页面和状态机； - 再逐步接入自己的真实服务。 6. 做安全评审和教学 - 评审客户端状态机是否真的可验证； - 找出“ui 说成功但设备没确认”的风险点； - 分析桥方法白名单、url/host 校验、日志脱敏； - 作为移动端架构、ble、弱网课程的参考代码； - 对比“客户端判断”和“服务端权威”的边界。 7. 做原型和 poc - 用现有页面结构快速搭一个校园服务原型； - 用假数据驱动 h5，不接真实学校系统； - 用 ble 状态机框架对接自己的设备； - 用控制面/救援页思路设计自己的停服和更新流程。 如果你想让它在自己的环境跑起来 这份包是客户端源码，不是开箱即用的产品。要跑自己的版本，需要准备： - 自己的服务端或 mock 服务端 ：配置、登录、订单、推送、更新、控制面； - 第三方 sdk ：地图、onnx、二维码等，从官方渠道获取； - 资源 ：图标、启动图、字体、图片、缺失的 h5 模块； - 签名 ：自己的 keystore 和签名配置； - 构建环境 ：jdk、android sdk build-tools 34、platform-34、node.js； - 授权 ：如果接学校或第三方服务，需要相应授权和合规评估。 包内的 .invalid 域名、 placeholder 常量、占位证书和缺失资源是 有意的开放边界 ，不是待修 bug。它们防止这份源码被直接拿去连真实生产系统。 目录 推荐阅读顺序 1. docs/00-阅读前必看.md ：这份包适合做什么、需要准备什么。 2. docs/01-源码地图.md ：目录和关键文件。 3. docs/02-架构与关键流程.md ：h5、原生桥、ble、弱网、控制面的设计。 4. docs/03-为什么不能直接运行.md ：构建/运行会在哪里停下。 5. docs/04-阅读与二次开发建议.md ：如何拿它做自己的项目。 6. docs/05-许可与法律边界.md ：许可范围与合规提醒。 几个值得读的工程点 - ble 连接单飞 ： bathbleauto 用同步占位 + 序号 + finally 释放，避免开始按钮与后台重连并发。 - 连接中开始排队 ： bathv2start 写入 pendingstart ，连接完成后只接手一次。 - 结束转后台 ：结束页可以“先返回，后台继续核对”，但物理关阀仍只认控制器 ack。 - 云端 watcher 让路边界 ： endflowbusy 只在真正执行关阀/结算时让路。 - 控制面 fail-closed ： controlassertsensitive 、 servicesuspended 、 applymaintenance 说明停服/维护/强制更新的判断顺序。 - 读写路径分离 ：弱网读缓存可以 last-good，开阀/饮水等写操作不盲目排队。 - 桥协议白名单 ：java 侧只有一个 call id, name, argsjson 入口，方法名、参数、长度都在原生侧校验。 许可与边界 本包使用 campus desk source-available license v1.0 ： - 允许阅读、学习、个人非商业修改； - 允许在保留声明的前提下与同学/课堂分享； - 不允许商业使用、部署上线、saas、再分发或移除声明； - 第三方名称、商标和服务归各自权利人所有。 它比传统开源许可证收紧，但保留了“源码开放、可读可学”的核心价值。商业授权、部署或再分发请联系维护者。 这不是任何学校或服务商的官方产品/服务。包内不包含真实用户数据、真实密钥、真实证书、第三方 sdk 二进制或品牌资源；关键协议和支付/设备能力已删减或桩化。详见 license 、 notice.md 、 docs/05-许可与法律边界.md 。 安全 - 包内不应出现真实密钥、令牌、密码、证书私钥、支付账号、手机号、学号或校内 ip。 - 如果发现遗漏，请不要在公开 issue 中粘贴敏感内容；按 security.md 的方式报告。 - 不要把占位符替换成真实生产配置后再公开分发。"><h2>校园事务台 · 源码开放包</h2><div class="src">README.md</div><h3>校园事务台 · 源码开放包</h3>
+<p><a href="https://mistweir.github.io/hy_affair-public/"><img src="https://github.com/Mistweir/hy_affair-public/actions/workflows/pages.yml/badge.svg" alt="docs" loading="lazy"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-Source--Available-a78bfa" alt="license" loading="lazy"></a> <a href="https://developer.android.com/"><img src="https://img.shields.io/badge/Android-WebView-3DDC84" alt="android" loading="lazy"></a> <a href="手机客户端/程序/assets/www/"><img src="https://img.shields.io/badge/H5-JavaScript-f7df1e" alt="node" loading="lazy"></a></p>
+<p><a href="https://mistweir.github.io/hy_affair-public/">在线文档</a> · <a href="docs/00-阅读前必看.md">阅读前必看</a> · <a href="docs/01-源码地图.md">源码地图</a> · <a href="docs/02-架构与关键流程.md">架构</a> · <a href="docs/05-许可与法律边界.md">许可边界</a></p>
+<p>一套校园事务类 Android WebView 客户端架构示例。 我们把它整理成<strong>源码可见（source-available）</strong>的开放包：保留参考工程结构、状态机和原生能力，去掉服务端、第三方 SDK、密钥、品牌资源和关键协议细节，方便阅读、学习、裁剪和做自己的项目。</p>
+<blockquote><p>这是<strong>客户端源码开放包</strong>，不是完整可运行产品。 服务端、第三方 SDK、签名密钥、真实域名和品牌资源不在包内；部分高风险能力做了删减或桩化。 这样做是为了让源码可以公开阅读，同时避免被直接拿去控制真实设备、支付系统或第三方服务。</p>
+<p>课程平台签到/问卷/投票提交、保存账号自动登录、验证码识别、支付下单、洗浴/饮水真实控制、APK 安装等入口均已删减或桩化；保留的是界面、状态机、调用边界和工程结构。</p></blockquote>
+<h4>项目简介</h4>
+<p>这是一个 H5 + Java 原生桥的校园事务类 App：</p>
+<ul><li>H5 负责页面、交互和大部分业务状态；</li><li>Java 原生层负责 WebView 容器、桥协议、BLE、缓存、写队列、推送、更新、补丁等能力；</li><li>设计上强调：连接单飞、状态可验证、失败关闭、读写路径分离、救援入口独立。</li></ul>
+<p>包内保留的内容：</p>
+<ul><li>H5 主程序、洗浴 V3/V6 界面、核心组件、领域模块、样式；</li><li>Java 原生层：WebView、桥、BLE、缓存、写队列、推送、更新、补丁、环境检查；</li><li><code>AndroidManifest.xml</code>、资源 XML、构建脚本；</li><li>架构、运行边界、二次开发、许可与法律边界文档。</li></ul>
+<h4>拿到源码可以做什么</h4>
+<h5>1. 学习真实的混合应用架构</h5>
+<ul><li>看 H5 如何与 Java 原生桥协作；</li><li>看 <code>call(id, name, argsJson)</code> 白名单如何做参数校验；</li><li>看页面、账号、缓存、写队列、推送如何分层；</li><li>看一个同类项目如何处理弱网、断线、重连、失败回退。</li></ul>
+<h5>2. 复用 UI、组件和交互模式</h5>
+<ul><li><code>core/</code> 的桥、存储、路由、UI 原语；</li><li><code>domains/</code> 的业务域拆分方式；</li><li>洗浴 V3/V6 的滑动开始、结束页、账单页、重连页；</li><li>设计 token、深色模式、reduced-motion、移动端触控尺寸。</li></ul>
+<h5>3. 学习 BLE / 设备状态机</h5>
+<ul><li>连接单飞：同步占位 + 序号 + <code>finally</code> 释放；</li><li>连接中开始排队：<code>pendingStart</code> 只接手一次；</li><li>退出重进重连：区分真实连接链和 <code>reconnecting</code> 界面状态；</li><li>结束转后台：物理关阀只认控制器 ACK，云端状态不能单独证明已关阀；</li><li>BLE 命令串行化、超时、回执解析的框架。</li></ul>
+<h5>4. 学习弱网、缓存和写路径</h5>
+<ul><li>ETag / last-good / 超时退避；</li><li>读缓存可以回退，写操作不盲目排队；</li><li>原生写队列只接受安全写；</li><li>账号 scope 隔离，切换账号清运行时状态；</li><li>失败关闭、救援入口、发布闸门。</li></ul>
+<h5>5. 做自己的校园/设备管理 App</h5>
+<p>你可以把这份源码当成起点：</p>
+<ul><li>换成自己的包名、域名、服务端和 UI 资源；</li><li>保留 H5 + 原生桥的分层方式；</li><li>重写登录、订单、设备、推送等业务；</li><li>用 mock 服务端先跑通页面和状态机；</li><li>再逐步接入自己的真实服务。</li></ul>
+<h5>6. 做安全评审和教学</h5>
+<ul><li>评审客户端状态机是否真的可验证；</li><li>找出“UI 说成功但设备没确认”的风险点；</li><li>分析桥方法白名单、URL/host 校验、日志脱敏；</li><li>作为移动端架构、BLE、弱网课程的参考代码；</li><li>对比“客户端判断”和“服务端权威”的边界。</li></ul>
+<h5>7. 做原型和 PoC</h5>
+<ul><li>用现有页面结构快速搭一个校园服务原型；</li><li>用假数据驱动 H5，不接真实学校系统；</li><li>用 BLE 状态机框架对接自己的设备；</li><li>用控制面/救援页思路设计自己的停服和更新流程。</li></ul>
+<h4>如果你想让它在自己的环境跑起来</h4>
+<p>这份包是客户端源码，不是开箱即用的产品。要跑自己的版本，需要准备：</p>
+<ul><li><strong>自己的服务端或 mock 服务端</strong>：配置、登录、订单、推送、更新、控制面；</li><li><strong>第三方 SDK</strong>：地图、ONNX、二维码等，从官方渠道获取；</li><li><strong>资源</strong>：图标、启动图、字体、图片、缺失的 H5 模块；</li><li><strong>签名</strong>：自己的 keystore 和签名配置；</li><li><strong>构建环境</strong>：JDK、Android SDK build-tools 34、platform-34、Node.js；</li><li><strong>授权</strong>：如果接学校或第三方服务，需要相应授权和合规评估。</li></ul>
+<p>包内的 <code>.invalid</code> 域名、<code>*_PLACEHOLDER</code> 常量、占位证书和缺失资源是<strong>有意的开放边界</strong>，不是待修 bug。它们防止这份源码被直接拿去连真实生产系统。</p>
+<h4>目录</h4>
+<pre class="code" data-lang="text"><code>README.md
+LICENSE                        源码可见许可（source-available）
+NOTICE.md                      第三方名称与商标说明
+SECURITY.md                    安全边界与漏洞报告
+PRIVACY.md                     数据与隐私说明
+docs/
+  00-阅读前必看.md
+  01-源码地图.md
+  02-架构与关键流程.md
+  03-为什么不能直接运行.md
+  04-阅读与二次开发建议.md
+  05-许可与法律边界.md
+  06-服务端边界与接口契约.md
+手机客户端/程序/
+  AndroidManifest.xml
+  build.ps1
+  libs/README.md
+  assets/www/                  H5 源码
+  res/                         资源 XML（图标/证书已移除）
+  src/io/example/campusdesk/   Java 源码</code></pre>
+<h4>推荐阅读顺序</h4>
+<ol><li><code>docs/00-阅读前必看.md</code>：这份包适合做什么、需要准备什么。</li><li><code>docs/01-源码地图.md</code>：目录和关键文件。</li><li><code>docs/02-架构与关键流程.md</code>：H5、原生桥、BLE、弱网、控制面的设计。</li><li><code>docs/03-为什么不能直接运行.md</code>：构建/运行会在哪里停下。</li><li><code>docs/04-阅读与二次开发建议.md</code>：如何拿它做自己的项目。</li><li><code>docs/05-许可与法律边界.md</code>：许可范围与合规提醒。</li></ol>
+<h4>几个值得读的工程点</h4>
+<ul><li><strong>BLE 连接单飞</strong>：<code>bathBleAuto</code> 用同步占位 + 序号 + <code>finally</code> 释放，避免开始按钮与后台重连并发。</li><li><strong>连接中开始排队</strong>：<code>bathV2Start</code> 写入 <code>pendingStart</code>，连接完成后只接手一次。</li><li><strong>结束转后台</strong>：结束页可以“先返回，后台继续核对”，但物理关阀仍只认控制器 ACK。</li><li><strong>云端 watcher 让路边界</strong>：<code>endFlowBusy</code> 只在真正执行关阀/结算时让路。</li><li><strong>控制面 fail-closed</strong>：<code>controlAssertSensitive</code>、<code>serviceSuspended</code>、<code>applyMaintenance</code> 说明停服/维护/强制更新的判断顺序。</li><li><strong>读写路径分离</strong>：弱网读缓存可以 last-good，开阀/饮水等写操作不盲目排队。</li><li><strong>桥协议白名单</strong>：Java 侧只有一个 <code>call(id, name, argsJson)</code> 入口，方法名、参数、长度都在原生侧校验。</li></ul>
+<h4>许可与边界</h4>
+<p>本包使用 <strong>Campus Desk Source-Available License v1.0</strong>：</p>
+<ul><li>允许阅读、学习、个人非商业修改；</li><li>允许在保留声明的前提下与同学/课堂分享；</li><li>不允许商业使用、部署上线、SaaS、再分发或移除声明；</li><li>第三方名称、商标和服务归各自权利人所有。</li></ul>
+<p>它比传统开源许可证收紧，但保留了“源码开放、可读可学”的核心价值。商业授权、部署或再分发请联系维护者。</p>
+<p>这不是任何学校或服务商的官方产品/服务。包内不包含真实用户数据、真实密钥、真实证书、第三方 SDK 二进制或品牌资源；关键协议和支付/设备能力已删减或桩化。详见 <code>LICENSE</code>、<code>NOTICE.md</code>、<code>docs/05-许可与法律边界.md</code>。</p>
+<h4>安全</h4>
+<ul><li>包内不应出现真实密钥、令牌、密码、证书私钥、支付账号、手机号、学号或校内 IP。</li><li>如果发现遗漏，请不要在公开 issue 中粘贴敏感内容；按 <code>SECURITY.md</code> 的方式报告。</li><li>不要把占位符替换成真实生产配置后再公开分发。</li></ul></section><section class="card" id="s2" data-text="文档索引 文档 内容 --- --- 00-阅读前必看.md 包的定位、边界、阅读方式 01-源码地图.md 目录、关键文件、职责 02-架构与关键流程.md h5/原生桥/ble/弱网/控制面/通知 03-为什么不能直接运行.md 构建/运行会在哪一步失败 04-阅读与二次开发建议.md 学习路径、可替换点、不要做的事 05-许可与法律边界.md 许可、商标、第三方、合规提醒 06-服务端边界与接口契约.md 服务端不在包内；接口按域说明 根目录还有： - readme.md ：包说明； - license ：源码可见许可； - notice.md ：第三方名称与商标； - security.md ：安全边界与报告方式； - privacy.md ：数据与隐私。"><h2>文档索引</h2><div class="src">docs/README.md</div><h3>文档索引</h3>
+<div class="tw"><table><thead><tr><th>文档</th><th>内容</th></tr></thead><tbody><tr><td><code>00-阅读前必看.md</code></td><td>包的定位、边界、阅读方式</td></tr><tr><td><code>01-源码地图.md</code></td><td>目录、关键文件、职责</td></tr><tr><td><code>02-架构与关键流程.md</code></td><td>H5/原生桥/BLE/弱网/控制面/通知</td></tr><tr><td><code>03-为什么不能直接运行.md</code></td><td>构建/运行会在哪一步失败</td></tr><tr><td><code>04-阅读与二次开发建议.md</code></td><td>学习路径、可替换点、不要做的事</td></tr><tr><td><code>05-许可与法律边界.md</code></td><td>许可、商标、第三方、合规提醒</td></tr><tr><td><code>06-服务端边界与接口契约.md</code></td><td>服务端不在包内；接口按域说明</td></tr></tbody></table></div>
+<p>根目录还有：</p>
+<ul><li><code>README.md</code>：包说明；</li><li><code>LICENSE</code>：源码可见许可；</li><li><code>NOTICE.md</code>：第三方名称与商标；</li><li><code>SECURITY.md</code>：安全边界与报告方式；</li><li><code>PRIVACY.md</code>：数据与隐私。</li></ul></section><section class="card" id="s3" data-text="阅读前必看 这不是一个可运行的项目 本包是 源码开放包 。它保留参考工程的结构和关键实现，但有意缺少运行所需的服务端、资源、私有依赖和配置。请先接受以下事实，再继续阅读： 1. 不能直接 build.ps1 出包 ：缺少 sdk 二进制、图标、字体、部分 h5 模块和私有构建参数。 2. 不能直接安装使用 ：没有服务端、没有签名、没有真实域名；很多关键常量是占位符。 3. 不能连接参考服务 ：域名已替换为 .invalid ，证书指纹和密钥已移除。 4. 不能绕过第三方授权 ：源码中的互操作逻辑不代表你有权访问相关服务或设备。 5. 不要尝试“补齐后上线” ：这不是本包支持的用法，也可能违反许可和第三方条款。 这份包收录什么 - 一个 android webview 客户端架构示例； - h5 主程序如何与 java 原生桥协作； - ble 洗浴连接/开阀/关阀/结束的状态机； - 弱网读缓存、写路径边界、推送、更新、补丁； - 停服/维护/强制更新的控制面判断； - 代码里的安全边界和失败关闭思路。 这份包不收录什么 - 服务端实现、数据库、管理后台、部署； - 真实业务数据、用户数据、校内数据； - 第三方 sdk 二进制、模型、证书、密钥； - 可直接复用的支付/教务/饮水/洗浴生产配置； - 任何可用于绕过授权或计费的手段。 建议的阅读方式 - 先读 01-源码地图.md ，建立目录感； - 再读 02-架构与关键流程.md ，理解“为什么这样写”； - 读 03-为什么不能直接运行.md ，知道哪些地方不能当真； - 读 04-阅读与二次开发建议.md ，了解可替换点和边界。 一句话 把它当一本带真实代码的工程说明，不要当一个拿来就能跑的 app。"><h2>阅读前必看</h2><div class="src">docs/00-阅读前必看.md</div><h3>阅读前必看</h3>
+<h4>这不是一个可运行的项目</h4>
+<p>本包是<strong>源码开放包</strong>。它保留参考工程的结构和关键实现，但有意缺少运行所需的服务端、资源、私有依赖和配置。请先接受以下事实，再继续阅读：</p>
+<ol><li><strong>不能直接 <code>build.ps1</code> 出包</strong>：缺少 SDK 二进制、图标、字体、部分 H5 模块和私有构建参数。</li><li><strong>不能直接安装使用</strong>：没有服务端、没有签名、没有真实域名；很多关键常量是占位符。</li><li><strong>不能连接参考服务</strong>：域名已替换为 <code>.invalid</code>，证书指纹和密钥已移除。</li><li><strong>不能绕过第三方授权</strong>：源码中的互操作逻辑不代表你有权访问相关服务或设备。</li><li><strong>不要尝试“补齐后上线”</strong>：这不是本包支持的用法，也可能违反许可和第三方条款。</li></ol>
+<h4>这份包收录什么</h4>
+<ul><li>一个 Android WebView 客户端架构示例；</li><li>H5 主程序如何与 Java 原生桥协作；</li><li>BLE 洗浴连接/开阀/关阀/结束的状态机；</li><li>弱网读缓存、写路径边界、推送、更新、补丁；</li><li>停服/维护/强制更新的控制面判断；</li><li>代码里的安全边界和失败关闭思路。</li></ul>
+<h4>这份包不收录什么</h4>
+<ul><li>服务端实现、数据库、管理后台、部署；</li><li>真实业务数据、用户数据、校内数据；</li><li>第三方 SDK 二进制、模型、证书、密钥；</li><li>可直接复用的支付/教务/饮水/洗浴生产配置；</li><li>任何可用于绕过授权或计费的手段。</li></ul>
+<h4>建议的阅读方式</h4>
+<ul><li>先读 <code>01-源码地图.md</code>，建立目录感；</li><li>再读 <code>02-架构与关键流程.md</code>，理解“为什么这样写”；</li><li>读 <code>03-为什么不能直接运行.md</code>，知道哪些地方不能当真；</li><li>读 <code>04-阅读与二次开发建议.md</code>，了解可替换点和边界。</li></ul>
+<h4>一句话</h4>
+<p><strong>把它当一本带真实代码的工程说明，不要当一个拿来就能跑的 App。</strong></p></section><section class="card" id="s4" data-text="源码地图 顶层 assets/www/ 入口与主程序 文件 作用 --- --- index.html h5 入口。加载 core、domains、splash、第三方脚本、 app.js 、 bath-v3.js 。部分被移除的脚本仍保留引用，因此直接打开会报错。 app.js 主程序。页面路由、账号、控制面、网络、洗浴、饮水、推送、更新、管理等。约 2.5 mb。 bath-v3.js 洗浴 v3/v6 界面与状态机。负责连接、初始化、开始、实时、结束、账单、重连、结束转后台。 bath-v2.css ~ bath-v6.css 洗浴各代界面样式。v6 是当前主样式，旧样式保留用于兼容/对照。 style.css 全局样式与页面样式。 design-system.css 设计 token、组件、深色模式、reduced-motion。 splash-v3.js / splash-v3.css 启动页逻辑与样式。 splash-quotes.js 启动页文案数据。 captcha.js 验证码相关的前端辅助逻辑（模型/样本未包含）。 pay.js 缴费页空壳：业务流程、字段结构、会话框架与支付适配已全部删除，只显示功能已移除。 avatar.png 已移除（二进制图片）。 core/ 通用基础设施，尽量与业务解耦： 文件 作用 --- --- bridge.js 原生桥 promise 封装、超时、回调解析。 runtime.js 事件、日志、空闲调度、运行环境检测。 store.js 本地存储封装、命名空间、迁移辅助。 router.js h5 页面/路由辅助。 ui.js 转义、toast、弹层、状态组件等 ui 原语。 domains/ 按业务域拆分的模块： 文件 作用 --- --- notifications.js 本地通知、未读状态。 timetable.js 课表数据与展示辅助。 life.js 饮水、洗浴、生活服务的数据封装。 bathvendor.js 校园洗浴二客户端封装；域名、常量、登录/下单/开阀实现已桩化，只保留传输与会话结构。 src/io/example/campusdesk/ java 原生层，按职责大致分为： 容器与桥 文件 作用 --- --- mainactivity.java 主 webview 容器； call id, name, argsjson 桥入口；http/cookie/通知/ble 等能力；银行拉起/安装入口已桩化。 webviewactivity.java 通用 webview 容器；银行页处理、页面注入/资料提取/自动点击已删除。 qrscanactivity.java 二维码扫描。 iconjadeactivity.java / iconnavyactivity.java / iconwarmactivity.java 图标/快捷方式 activity。 ble 与洗浴 文件 作用 --- --- bleshower.java 洗浴 ble 控制器框架：扫描、连接、状态机；具体 gatt 映射与业务帧已删除。 blecommandqueue.java ble 命令串行化与超时。 bathkeepaliveservice.java 洗浴前台保活服务。 缓存、存储、写队列 文件 作用 --- --- hyhttpcache.java http 缓存、etag、last-good 辅助。 hystoredb.java 本地数据库/键值存储。 hywritequeue.java 安全写队列；不是所有写操作都允许排队。 campuspinnedtrust.java 自有域名证书固定；真实公钥哈希已替换为占位符。 推送、更新、补丁 文件 作用 --- --- pushservice.java 推送轮询/sse、会话、事件投递。 pushpolljob.java / pushschedule.java / pushbootreceiver.java 推送调度与开机恢复。 patchmanager.java 热补丁下载/校验/应用/回滚框架；安装入口已桩化。 updatestore.java / updatefileprovider.java / installresultreceiver.java 更新包存储、fileprovider、安装结果。 环境、稳定性、后台 文件 作用 --- --- environmentguard.java 环境检查入口；具体 root/调试器/hook 检测已删除。 releaseguard.java 发布完整性入口；证书/调试器校验实现已删除。 hyanrwatchdog.java anr/卡顿看门狗。 backgroundsyncservice.java 后台同步服务。 classalarmreceiver.java 上课提醒闹钟。 psychprefetcher.java 心理平台资料预取入口（空实现；具体预取已删除）。 res/ 保留的 xml： - values/strings.xml ：应用名、快捷方式文案； - values/colors.xml 、 values/styles.xml 、 values-v31/styles.xml ：主题； - values/amap key.xml ：地图 key 占位符； - drawable/ .xml ：状态栏图标、启动背景、启动图标占位； - xml/network security config.xml ：网络安全配置（第三方域名与证书已移除）； - xml/shortcuts.xml ：快捷方式。 已移除： - mipmap- 启动图标 png； - raw/user trust rsa.pem 第三方根证书； - raw/student profile click.js 等注入脚本； - 其他二进制资源。 build.ps1 构建脚本说明了一个不使用 gradle 的 android 打包流程： 1. 校验参数与版本一致性； 2. 检查 libs 、签名配置、服务端地址、饮水签名/中继； 3. 生成资源、编译 java、dex、打包 apk； 4. js 压缩、r8、签名、证书校验、发布闸门。 在开放包中，它 故意不可直接执行成功 ： libs 缺失、资源缺失、私有参数缺失、发布证书指纹是占位符。 libs/readme.md 列出缺失的 9 个第三方二进制及其官方来源。它们不随包分发。"><h2>源码地图</h2><div class="src">docs/01-源码地图.md</div><h3>源码地图</h3>
+<h4>顶层</h4>
+<pre class="code" data-lang="text"><code>手机客户端/程序/
+  AndroidManifest.xml          应用清单：包名、权限、Activity、Service、Provider、快捷方式
+  build.ps1                    无 Gradle 的构建脚本：资源、Java、dex、签名、加固、发布闸门
+  libs/README.md               缺失的第三方 SDK 二进制清单与获取方式
+  assets/www/                  H5 源码
+  res/                         资源 XML（图标、启动图、证书等二进制已移除）
+  src/io/example/campusdesk/   Java 源码（包名已改为示例包）</code></pre>
+<h4><code>assets/www/</code></h4>
+<h5>入口与主程序</h5>
+<div class="tw"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>index.html</code></td><td>H5 入口。加载 core、domains、splash、第三方脚本、<code>app.js</code>、<code>bath-v3.js</code>。部分被移除的脚本仍保留引用，因此直接打开会报错。</td></tr><tr><td><code>app.js</code></td><td>主程序。页面路由、账号、控制面、网络、洗浴、饮水、推送、更新、管理等。约 2.5 MB。</td></tr><tr><td><code>bath-v3.js</code></td><td>洗浴 V3/V6 界面与状态机。负责连接、初始化、开始、实时、结束、账单、重连、结束转后台。</td></tr><tr><td><code>bath-v2.css</code> ~ <code>bath-v6.css</code></td><td>洗浴各代界面样式。V6 是当前主样式，旧样式保留用于兼容/对照。</td></tr><tr><td><code>style.css</code></td><td>全局样式与页面样式。</td></tr><tr><td><code>design-system.css</code></td><td>设计 token、组件、深色模式、reduced-motion。</td></tr><tr><td><code>splash-v3.js</code> / <code>splash-v3.css</code></td><td>启动页逻辑与样式。</td></tr><tr><td><code>splash-quotes.js</code></td><td>启动页文案数据。</td></tr><tr><td><code>captcha.js</code></td><td>验证码相关的前端辅助逻辑（模型/样本未包含）。</td></tr><tr><td><code>pay.js</code></td><td>缴费页空壳：业务流程、字段结构、会话框架与支付适配已全部删除，只显示功能已移除。</td></tr><tr><td><code>avatar.png</code></td><td>已移除（二进制图片）。</td></tr></tbody></table></div>
+<h5><code>core/</code></h5>
+<p>通用基础设施，尽量与业务解耦：</p>
+<div class="tw"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>bridge.js</code></td><td>原生桥 Promise 封装、超时、回调解析。</td></tr><tr><td><code>runtime.js</code></td><td>事件、日志、空闲调度、运行环境检测。</td></tr><tr><td><code>store.js</code></td><td>本地存储封装、命名空间、迁移辅助。</td></tr><tr><td><code>router.js</code></td><td>H5 页面/路由辅助。</td></tr><tr><td><code>ui.js</code></td><td>转义、Toast、弹层、状态组件等 UI 原语。</td></tr></tbody></table></div>
+<h5><code>domains/</code></h5>
+<p>按业务域拆分的模块：</p>
+<div class="tw"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>notifications.js</code></td><td>本地通知、未读状态。</td></tr><tr><td><code>timetable.js</code></td><td>课表数据与展示辅助。</td></tr><tr><td><code>life.js</code></td><td>饮水、洗浴、生活服务的数据封装。</td></tr><tr><td><code>bathvendor.js</code></td><td>校园洗浴二客户端封装；域名、常量、登录/下单/开阀实现已桩化，只保留传输与会话结构。</td></tr></tbody></table></div>
+<h4><code>src/io/example/campusdesk/</code></h4>
+<p>Java 原生层，按职责大致分为：</p>
+<h5>容器与桥</h5>
+<div class="tw"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>MainActivity.java</code></td><td>主 WebView 容器；<code>call(id, name, argsJson)</code> 桥入口；HTTP/Cookie/通知/BLE 等能力；银行拉起/安装入口已桩化。</td></tr><tr><td><code>WebViewActivity.java</code></td><td>通用 WebView 容器；银行页处理、页面注入/资料提取/自动点击已删除。</td></tr><tr><td><code>QrScanActivity.java</code></td><td>二维码扫描。</td></tr><tr><td><code>IconJadeActivity.java</code> / <code>IconNavyActivity.java</code> / <code>IconWarmActivity.java</code></td><td>图标/快捷方式 Activity。</td></tr></tbody></table></div>
+<h5>BLE 与洗浴</h5>
+<div class="tw"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>BleShower.java</code></td><td>洗浴 BLE 控制器框架：扫描、连接、状态机；具体 GATT 映射与业务帧已删除。</td></tr><tr><td><code>BleCommandQueue.java</code></td><td>BLE 命令串行化与超时。</td></tr><tr><td><code>BathKeepAliveService.java</code></td><td>洗浴前台保活服务。</td></tr></tbody></table></div>
+<h5>缓存、存储、写队列</h5>
+<div class="tw"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>HyHttpCache.java</code></td><td>HTTP 缓存、ETag、last-good 辅助。</td></tr><tr><td><code>HyStoreDb.java</code></td><td>本地数据库/键值存储。</td></tr><tr><td><code>HyWriteQueue.java</code></td><td>安全写队列；不是所有写操作都允许排队。</td></tr><tr><td><code>CampusPinnedTrust.java</code></td><td>自有域名证书固定；真实公钥哈希已替换为占位符。</td></tr></tbody></table></div>
+<h5>推送、更新、补丁</h5>
+<div class="tw"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>PushService.java</code></td><td>推送轮询/SSE、会话、事件投递。</td></tr><tr><td><code>PushPollJob.java</code> / <code>PushSchedule.java</code> / <code>PushBootReceiver.java</code></td><td>推送调度与开机恢复。</td></tr><tr><td><code>PatchManager.java</code></td><td>热补丁下载/校验/应用/回滚框架；安装入口已桩化。</td></tr><tr><td><code>UpdateStore.java</code> / <code>UpdateFileProvider.java</code> / <code>InstallResultReceiver.java</code></td><td>更新包存储、FileProvider、安装结果。</td></tr></tbody></table></div>
+<h5>环境、稳定性、后台</h5>
+<div class="tw"><table><thead><tr><th>文件</th><th>作用</th></tr></thead><tbody><tr><td><code>EnvironmentGuard.java</code></td><td>环境检查入口；具体 Root/调试器/Hook 检测已删除。</td></tr><tr><td><code>ReleaseGuard.java</code></td><td>发布完整性入口；证书/调试器校验实现已删除。</td></tr><tr><td><code>HyAnrWatchdog.java</code></td><td>ANR/卡顿看门狗。</td></tr><tr><td><code>BackgroundSyncService.java</code></td><td>后台同步服务。</td></tr><tr><td><code>ClassAlarmReceiver.java</code></td><td>上课提醒闹钟。</td></tr><tr><td><code>PsychPrefetcher.java</code></td><td>心理平台资料预取入口（空实现；具体预取已删除）。</td></tr></tbody></table></div>
+<h4><code>res/</code></h4>
+<p>保留的 XML：</p>
+<ul><li><code>values/strings.xml</code>：应用名、快捷方式文案；</li><li><code>values/colors.xml</code>、<code>values/styles.xml</code>、<code>values-v31/styles.xml</code>：主题；</li><li><code>values/amap_key.xml</code>：地图 Key 占位符；</li><li><code>drawable/*.xml</code>：状态栏图标、启动背景、启动图标占位；</li><li><code>xml/network_security_config.xml</code>：网络安全配置（第三方域名与证书已移除）；</li><li><code>xml/shortcuts.xml</code>：快捷方式。</li></ul>
+<p>已移除：</p>
+<ul><li><code>mipmap-*</code> 启动图标 PNG；</li><li><code>raw/user_trust_rsa.pem</code> 第三方根证书；</li><li><code>raw/student_profile_click.js</code> 等注入脚本；</li><li>其他二进制资源。</li></ul>
+<h4><code>build.ps1</code></h4>
+<p>构建脚本说明了一个不使用 Gradle 的 Android 打包流程：</p>
+<ol><li>校验参数与版本一致性；</li><li>检查 <code>libs</code>、签名配置、服务端地址、饮水签名/中继；</li><li>生成资源、编译 Java、dex、打包 APK；</li><li>JS 压缩、R8、签名、证书校验、发布闸门。</li></ol>
+<p>在开放包中，它<strong>故意不可直接执行成功</strong>：<code>libs</code> 缺失、资源缺失、私有参数缺失、发布证书指纹是占位符。</p>
+<h4><code>libs/README.md</code></h4>
+<p>列出缺失的 9 个第三方二进制及其官方来源。它们不随包分发。</p></section><section class="card" id="s5" data-text="架构与关键流程 本文只描述 客户端 。服务端、数据库、管理后台不在包内；接口契约见 06-服务端边界与接口契约.md 。 1. 总体结构 这是一个 单 activity + 大量 h5 页面 的混合架构。原生层不负责页面渲染，只提供能力；业务状态主要保存在 h5 侧，原生层对 ble、推送、更新等长生命周期能力做补充。 2. 原生桥 2.1 入口 java 侧只暴露一个 call 入口： h5 侧通过 core/bridge.js 封装成 promise： 2.2 设计要点 - 方法名白名单 ： name 在原生侧按 if/else 分发，未知方法直接失败；不是任意反射调用。 - 参数校验 ：url、host、路径、长度、json 结构在原生侧再次校验；不能只依赖 h5。 - 敏感能力独立 ：cookie、http、控制面请求、饮水中继、ble、安装包下载分别走不同方法，避免一个通用 eval 式入口。 - 日志脱敏 ：错误、诊断、桥调用日志不记录密码、验证码、令牌、cookie 明文。 - 失败关闭 ：证书固定失败、签名校验失败、下载哈希不匹配时拒绝继续，而不是降级放行。 源码中可以看到 controlhttp 与 http 的分工：控制面走系统信任链，业务 http 才走自有域名证书固定。这样业务 tls 出问题时，配置/更新/救援仍可达。 3. 洗浴 ble 状态机 洗浴是最复杂的部分，核心文件是 assets/www/app.js 的 bath 段与 assets/www/bath-v3.js 的 v3/v6 界面。 3.1 连接单飞 关键点： - 不能只看 state ：冷启动/退出重进时 state 可能先被设成 reconnecting ，但此时并没有真实连接链；如果把它当成“正在连接”，就会永远停在“重连中”。 - 同步占位 ： bathbleauto 在第一个 await （ bleclose ）之前就设置 autobusy 和 autoclaim ，避免“开始按钮”和后台自动重连在几毫秒内各发一条连接。 - 序号防串 ： bleepoch / autoclaim / bleconnectseq 用于判断回调是否属于当前连接；旧回调不能改新状态。 - finally 释放 ：只有当前 claim 才能清 autobusy ，避免旧流程把新流程的锁清掉。 核心代码结构： 3.2 非强制重连的判断 - ready/working 才是“已经连上/正在用”，可以跳过。 - reconnecting 不 跳过；它可能只是界面状态，必须允许真正发起连接。 - 不能用 address 判断已连接：退出重进后 js 还留着旧地址，但原生 gatt 已经断开。 3.3 连接中开始排队 连接完成后由 bathblemaybestartpending 接手： - 只接手一次； - 45 秒超时； - 已有 starting/ending/autoclosing/safetyclosepending 时丢弃； - 会话已存在时丢弃，避免“连上后又偷偷开一次”。 3.4 结束流程与云端核对 结束不是“点一下就完”： 1. 发出结束请求； 2. 等待控制器 ack（关阀回执）； 3. 同时等待云端订单结束； 4. 只有控制器 ack 才能证明物理关阀；云端 openstatus 不能单独作为已关闭依据； 5. 云端核对/结算可以继续在后台跑，但页面可以“先返回”。 bathcloudendwatchstart 的让路条件： 这里是一个容易写错的地方：如果看到 b.ending 就永久让路，服务器核对永远跑不起来，用户会卡在结束页。现在只在 endflowbusy （真实关阀/结算流程）期间让路，流程退出后 watcher 恢复。 enddismissed 表示用户已经选择“先返回，后台继续核对”。此时： - 不再把用户强制拉回结束页； - 总览页保留“上一笔洗浴正在结束处理中”提示； - 如果 safetyclosepending ，保留“控制器还没有确认关阀”的安全提示； - 用户仍可通过“查看结束进度”回到结束页。 3.5 为什么结束页不能假装成功 - 控制器 ack 是物理关阀的唯一证据； - 云端订单结束/结算只证明账务状态，不证明阀门已关； - 蓝牙断开、命令超时、控制器离线时，必须保留安全提示和重试入口； - 账单里“已完成”只用于云端真正结算；“已关阀 · 云端核对中”是不同状态，不能混写。 4. 控制面与停服 相关函数： - servicesuspended / serversuspendednow ：停服判断； - applymaintenance ：维护横幅、遮罩、只读/全站维护； - controlassertsensitive kind, action, url ：敏感写前的控制文档检查； - opencontrolrescue ：救援入口。 设计意图： - 测试名单/管理员豁免优先 ：豁免账号不会被旧版本留下的本地停服锁继续卡住；命中豁免时清掉 hy service lock v1 。 - 停服/维护分层 ： block 全站拦截， readonly 只拦特定功能； scheduled/ended/off 分别处理。 - 敏感写白名单 ：关闭、结束、查询、救援等兜底动作即使 killswitch 也放行，避免“停服了却关不了阀”。 - 控制文档过期 ：过期后新的敏感写拒绝，只读 get 仍交给服务端判断。 - 救援可达 ：控制面请求走系统信任链，不依赖业务域名证书固定；配置/更新/救援路径独立。 需要注意的边界： - 源码快照没有服务端，控制文档不会存在；这些判断无法在包内实际验证。 - controlassertsensitive 在没有控制文档时返回 true ，这是为了兼容旧客户端/离线场景；真正的权威判断在服务端。服务端不在包内，所以不能把客户端检查当成完整安全边界。 - 客户端无法阻止改包、root、直接调用第三方 app 等绕过；这是原设计的已知残余风险。 5. 弱网、缓存与写队列 5.1 读路径 - hyhttpcache 做 http 缓存、etag、last-good； - h5 侧有配置缓存、公告缓存、课表缓存、账单缓存； - 读缓存可以回退到上一次好数据，但必须带时间戳/来源提示； - 缓存按账号 scope 隔离，切换账号要清运行时状态，避免 b 继承 a 的会话。 5.2 写路径 不是所有写都能排队： - 开阀、关阀、饮水开始/结束必须有幂等键和唯一 owner； - 没有幂等保障的写不能盲目重试； - hywritequeue 只接受“安全写”； - 蓝牙命令有超时和串行化，避免开阀/关阀交叉。 6. 更新、补丁与签名 - patchmanager ：下载补丁、校验 sha-256、应用、失败回滚； - updatestore / updatefileprovider ：apk 存储与安装； - mainactivity 下载 apk 时校验服务端 sha-256，并校验签名证书； - build.ps1 发布闸门校验签名方案、证书、debuggable、探针残留； - 开放包中发布证书指纹是占位符， campuspinnedtrust 的公钥哈希也是占位符，因此签名/证书固定链路无法通过。 7. 推送与通知 - pushservice 支持轮询/sse； - pushschedule / pushpolljob 负责后台调度； - pushbootreceiver 开机恢复； - h5 侧 domains/notifications.js 管本地未读和通知展示； - 通知点击可带页面参数，回到对应 h5 页面； - 推送 token 与会话由原生保存，h5 不直接持有长期凭据。 8. 支付与第三方服务 支付相关能力在开放包中已整体删除： - pay.js 只保留页面入口空壳，不包含业务流程、字段结构、会话框架或支付适配； - 水电、空调、学杂费、热水、直饮水等缴费流程和字段结构不在包内； - 订单队列、对账字段、银行 app 拉起、缴费二维码入口均已删除； - 第三方包名、项目号、商户号、银行账号不在包内。 这份源码不能用于访问任何真实缴费或支付系统。 9. 代码风格与工程约束 - h5 代码经过压缩/混淆后仍保留可读的函数名和注释，便于阅读状态机； - 原生层大量使用 try/catch + 失败关闭，而不是让异常冒泡到 ui； - 所有外部输入（url、host、json、文件路径、ble 地址）在原生侧二次校验； - 关键流程用显式状态/计数，而不是靠 ui 文案推断； - 测试目录不在开放包内，避免带入真实夹具和数据。"><h2>架构与关键流程</h2><div class="src">docs/02-架构与关键流程.md</div><h3>架构与关键流程</h3>
+<p>本文只描述<strong>客户端</strong>。服务端、数据库、管理后台不在包内；接口契约见 <code>06-服务端边界与接口契约.md</code>。</p>
+<h4>1. 总体结构</h4>
+<pre class="code" data-lang="text"><code>Android Activity / Service
+        │
+        │  WebView.loadUrl(file:///android_asset/www/index.html)
+        ▼
+assets/www/index.html
+        │
+        ├─ core/        桥、运行时、存储、路由、UI 原语
+        ├─ domains/     通知、课表、生活、洗浴二
+        ├─ app.js       主程序：页面、账号、网络、控制面、业务
+        └─ bath-v3.js   洗浴 V3/V6 界面与状态机
+        │
+        │  window.Android.call(id, name, argsJson)
+        ▼
+MainActivity.Bridge
+        │
+        ├─ HTTP / Cookie / 缓存 / 文件
+        ├─ BLE：BleShower / BleCommandQueue
+        ├─ 推送：PushService
+        ├─ 更新/补丁：PatchManager / UpdateStore
+        └─ 系统能力：通知、安装、分享、定位、扫码</code></pre>
+<p>这是一个<strong>单 Activity + 大量 H5 页面</strong>的混合架构。原生层不负责页面渲染，只提供能力；业务状态主要保存在 H5 侧，原生层对 BLE、推送、更新等长生命周期能力做补充。</p>
+<h4>2. 原生桥</h4>
+<h5>2.1 入口</h5>
+<p>Java 侧只暴露一个 <code>call</code> 入口：</p>
+<pre class="code" data-lang="java"><code>@JavascriptInterface
+public void call(final String id, final String name, final String argsJson)</code></pre>
+<p>H5 侧通过 <code>core/bridge.js</code> 封装成 Promise：</p>
+<pre class="code" data-lang="js"><code>Android.call(id, name, JSON.stringify(args));
+// 原生回调：__HY_BRIDGE_RESOLVE__(id, JSON.stringify({ok, value}))</code></pre>
+<h5>2.2 设计要点</h5>
+<ul><li><strong>方法名白名单</strong>：<code>name</code> 在原生侧按 <code>if/else</code> 分发，未知方法直接失败；不是任意反射调用。</li><li><strong>参数校验</strong>：URL、host、路径、长度、JSON 结构在原生侧再次校验；不能只依赖 H5。</li><li><strong>敏感能力独立</strong>：Cookie、HTTP、控制面请求、饮水中继、BLE、安装包下载分别走不同方法，避免一个通用 <code>eval</code> 式入口。</li><li><strong>日志脱敏</strong>：错误、诊断、桥调用日志不记录密码、验证码、令牌、Cookie 明文。</li><li><strong>失败关闭</strong>：证书固定失败、签名校验失败、下载哈希不匹配时拒绝继续，而不是降级放行。</li></ul>
+<p>源码中可以看到 <code>controlHttp</code> 与 <code>http</code> 的分工：控制面走系统信任链，业务 HTTP 才走自有域名证书固定。这样业务 TLS 出问题时，配置/更新/救援仍可达。</p>
+<h4>3. 洗浴 BLE 状态机</h4>
+<p>洗浴是最复杂的部分，核心文件是 <code>assets/www/app.js</code> 的 bath 段与 <code>assets/www/bath-v3.js</code> 的 V3/V6 界面。</p>
+<h5>3.1 连接单飞</h5>
+<pre class="code" data-lang="js"><code>function bathBleLinkBusy(e) {
+    e = e || bathBle();
+    return !!(e.autoBusy || e.pickBusy || e.scanBusy || e.handshakeBusy);
+}</code></pre>
+<p>关键点：</p>
+<ul><li><strong>不能只看 <code>state</code></strong>：冷启动/退出重进时 <code>state</code> 可能先被设成 <code>reconnecting</code>，但此时并没有真实连接链；如果把它当成“正在连接”，就会永远停在“重连中”。</li><li><strong>同步占位</strong>：<code>bathBleAuto</code> 在第一个 <code>await</code>（<code>bleClose</code>）之前就设置 <code>autoBusy</code> 和 <code>autoClaim</code>，避免“开始按钮”和后台自动重连在几毫秒内各发一条连接。</li><li><strong>序号防串</strong>：<code>bleEpoch</code> / <code>autoClaim</code> / <code>bleConnectSeq</code> 用于判断回调是否属于当前连接；旧回调不能改新状态。</li><li><strong><code>finally</code> 释放</strong>：只有当前 claim 才能清 <code>autoBusy</code>，避免旧流程把新流程的锁清掉。</li></ul>
+<p>核心代码结构：</p>
+<pre class="code" data-lang="js"><code>const claim = n.autoClaim = (n.autoClaim || 0) + 1;
+n.autoBusy = true;
+// ... await bleClose / scan / connect ...
+} finally {
+    s() &amp;&amp; n.autoClaim === claim &amp;&amp; (n.autoBusy = false);
+}</code></pre>
+<h5>3.2 非强制重连的判断</h5>
+<pre class="code" data-lang="js"><code>if (!e &amp;&amp; ("ready" === n.state || "working" === n.state)) return;
+if (n.pickBusy || n.scanBusy || n.handshakeBusy) return;</code></pre>
+<ul><li><code>ready/working</code> 才是“已经连上/正在用”，可以跳过。</li><li><code>reconnecting</code> <strong>不</strong>跳过；它可能只是界面状态，必须允许真正发起连接。</li><li>不能用 <code>address</code> 判断已连接：退出重进后 JS 还留着旧地址，但原生 GATT 已经断开。</li></ul>
+<h5>3.3 连接中开始排队</h5>
+<pre class="code" data-lang="js"><code>n.pendingStart = true;
+n.pendingStartAt = Date.now();</code></pre>
+<p>连接完成后由 <code>bathBleMaybeStartPending</code> 接手：</p>
+<ul><li>只接手一次；</li><li>45 秒超时；</li><li>已有 <code>starting/ending/autoClosing/safetyClosePending</code> 时丢弃；</li><li>会话已存在时丢弃，避免“连上后又偷偷开一次”。</li></ul>
+<h5>3.4 结束流程与云端核对</h5>
+<p>结束不是“点一下就完”：</p>
+<ol><li>发出结束请求；</li><li>等待控制器 ACK（关阀回执）；</li><li>同时等待云端订单结束；</li><li>只有控制器 ACK 才能证明物理关阀；云端 <code>openStatus</code> 不能单独作为已关闭依据；</li><li>云端核对/结算可以继续在后台跑，但页面可以“先返回”。</li></ol>
+<p><code>bathCloudEndWatchStart</code> 的让路条件：</p>
+<pre class="code" data-lang="js"><code>if (Number(b.endFlowBusy || 0) &gt; 0 || b.autoClosing) {
+    // 真正执行关阀/结算时才让路
+}</code></pre>
+<p>这里是一个容易写错的地方：如果看到 <code>b.ending</code> 就永久让路，服务器核对永远跑不起来，用户会卡在结束页。现在只在 <code>endFlowBusy</code>（真实关阀/结算流程）期间让路，流程退出后 watcher 恢复。</p>
+<p><code>endDismissed</code> 表示用户已经选择“先返回，后台继续核对”。此时：</p>
+<ul><li>不再把用户强制拉回结束页；</li><li>总览页保留“上一笔洗浴正在结束处理中”提示；</li><li>如果 <code>safetyClosePending</code>，保留“控制器还没有确认关阀”的安全提示；</li><li>用户仍可通过“查看结束进度”回到结束页。</li></ul>
+<h5>3.5 为什么结束页不能假装成功</h5>
+<ul><li>控制器 ACK 是物理关阀的唯一证据；</li><li>云端订单结束/结算只证明账务状态，不证明阀门已关；</li><li>蓝牙断开、命令超时、控制器离线时，必须保留安全提示和重试入口；</li><li>账单里“已完成”只用于云端真正结算；“已关阀 · 云端核对中”是不同状态，不能混写。</li></ul>
+<h4>4. 控制面与停服</h4>
+<p>相关函数：</p>
+<ul><li><code>serviceSuspended()</code> / <code>serverSuspendedNow()</code>：停服判断；</li><li><code>applyMaintenance()</code>：维护横幅、遮罩、只读/全站维护；</li><li><code>controlAssertSensitive(kind, action, url)</code>：敏感写前的控制文档检查；</li><li><code>openControlRescue()</code>：救援入口。</li></ul>
+<p>设计意图：</p>
+<ul><li><strong>测试名单/管理员豁免优先</strong>：豁免账号不会被旧版本留下的本地停服锁继续卡住；命中豁免时清掉 <code>hy_service_lock_v1</code>。</li><li><strong>停服/维护分层</strong>：<code>block</code> 全站拦截，<code>readonly</code> 只拦特定功能；<code>scheduled/ended/off</code> 分别处理。</li><li><strong>敏感写白名单</strong>：关闭、结束、查询、救援等兜底动作即使 <code>killSwitch</code> 也放行，避免“停服了却关不了阀”。</li><li><strong>控制文档过期</strong>：过期后新的敏感写拒绝，只读 GET 仍交给服务端判断。</li><li><strong>救援可达</strong>：控制面请求走系统信任链，不依赖业务域名证书固定；配置/更新/救援路径独立。</li></ul>
+<p>需要注意的边界：</p>
+<ul><li>源码快照没有服务端，控制文档不会存在；这些判断无法在包内实际验证。</li><li><code>controlAssertSensitive</code> 在没有控制文档时返回 <code>true</code>，这是为了兼容旧客户端/离线场景；真正的权威判断在服务端。服务端不在包内，所以不能把客户端检查当成完整安全边界。</li><li>客户端无法阻止改包、root、直接调用第三方 App 等绕过；这是原设计的已知残余风险。</li></ul>
+<h4>5. 弱网、缓存与写队列</h4>
+<h5>5.1 读路径</h5>
+<ul><li><code>HyHttpCache</code> 做 HTTP 缓存、ETag、last-good；</li><li>H5 侧有配置缓存、公告缓存、课表缓存、账单缓存；</li><li>读缓存可以回退到上一次好数据，但必须带时间戳/来源提示；</li><li>缓存按账号 scope 隔离，切换账号要清运行时状态，避免 B 继承 A 的会话。</li></ul>
+<h5>5.2 写路径</h5>
+<p>不是所有写都能排队：</p>
+<ul><li>开阀、关阀、饮水开始/结束必须有幂等键和唯一 owner；</li><li>没有幂等保障的写不能盲目重试；</li><li><code>HyWriteQueue</code> 只接受“安全写”；</li><li>蓝牙命令有超时和串行化，避免开阀/关阀交叉。</li></ul>
+<h4>6. 更新、补丁与签名</h4>
+<ul><li><code>PatchManager</code>：下载补丁、校验 SHA-256、应用、失败回滚；</li><li><code>UpdateStore</code> / <code>UpdateFileProvider</code>：APK 存储与安装；</li><li><code>MainActivity</code> 下载 APK 时校验服务端 SHA-256，并校验签名证书；</li><li><code>build.ps1</code> 发布闸门校验签名方案、证书、debuggable、探针残留；</li><li>开放包中发布证书指纹是占位符，<code>CampusPinnedTrust</code> 的公钥哈希也是占位符，因此签名/证书固定链路无法通过。</li></ul>
+<h4>7. 推送与通知</h4>
+<ul><li><code>PushService</code> 支持轮询/SSE；</li><li><code>PushSchedule</code> / <code>PushPollJob</code> 负责后台调度；</li><li><code>PushBootReceiver</code> 开机恢复；</li><li>H5 侧 <code>domains/notifications.js</code> 管本地未读和通知展示；</li><li>通知点击可带页面参数，回到对应 H5 页面；</li><li>推送 token 与会话由原生保存，H5 不直接持有长期凭据。</li></ul>
+<h4>8. 支付与第三方服务</h4>
+<p>支付相关能力在开放包中已整体删除：</p>
+<ul><li><code>pay.js</code> 只保留页面入口空壳，不包含业务流程、字段结构、会话框架或支付适配；</li><li>水电、空调、学杂费、热水、直饮水等缴费流程和字段结构不在包内；</li><li>订单队列、对账字段、银行 App 拉起、缴费二维码入口均已删除；</li><li>第三方包名、项目号、商户号、银行账号不在包内。</li></ul>
+<p>这份源码不能用于访问任何真实缴费或支付系统。</p>
+<h4>9. 代码风格与工程约束</h4>
+<ul><li>H5 代码经过压缩/混淆后仍保留可读的函数名和注释，便于阅读状态机；</li><li>原生层大量使用 <code>try/catch</code> + 失败关闭，而不是让异常冒泡到 UI；</li><li>所有外部输入（URL、host、JSON、文件路径、BLE 地址）在原生侧二次校验；</li><li>关键流程用显式状态/计数，而不是靠 UI 文案推断；</li><li>测试目录不在开放包内，避免带入真实夹具和数据。</li></ul></section><section class="card" id="s6" data-text="为什么不能直接运行 本包的目标是“可读、可学、不可直接使用”。下面按构建/运行顺序列出会失败的地方。 1. 构建阶段 1.1 缺少 android 工具链 build.ps1 需要： - android build-tools 34； - android.jar （platform-34）； - jdk； - node.js（构建脚本使用的 js 压缩工具未包含）； - 可用的签名配置（ storefile / storepassword / keyalias / keypassword ）。 这些都不在包内。脚本会给出明确错误，而不是静默失败。 1.2 缺少第三方 sdk 二进制 libs/readme.md 列出 9 个文件： - 高德 3d 地图 .jar + 两个 abi 的 .so ； - onnx runtime .jar + 两个 abi 的 .so ； - zxing core .jar 。 开放包只有 libs/readme.md ，没有二进制。java 编译/资源链接会失败。 1.3 缺少资源 - androidmanifest.xml 引用 @mipmap/ic launcher ，但 res/mipmap- 已删除； - build.ps1 的资源阶段会引用图标/启动图； - res/raw 已删除； - assets/www 的图片/字体已删除。 资源编译（aapt2）会报找不到资源。 1.4 缺少私有构建参数 build.ps1 还会要求： - -serverbase ：开放包示例是 https://app.invalid ，不是可用服务； - -signingprops ：签名配置； - -superadminsidfile ：超管学号私密文件； - -bathrelaykeyfile ：洗浴中继密钥； - -drinksignurl + -drinksignkeyfile 或 -drinkrelayurl ：饮水签名/中继； - -capath （可选）：测试 ca。 这些文件/值不在包内。 1.5 发布证书校验会失败 build.ps1 里： 真实发布证书指纹已移除。脚本会用实际签名证书的 sha-256 与这个占位符比较，必然不相等，从而拒绝发布包。 2. 运行阶段 即使你绕过构建（例如自己补资源、自己签名），运行仍会失败： 2.1 没有服务端 - app server base 为空，构建时本应由 -serverbase 注入； - 配置、控制面、更新清单、推送、订单、登录校验都不在包内； - 所有业务域名是 .invalid ，dns 不会解析。 2.2 h5 入口引用了缺失模块 index.html 仍加载： - md5.js （已删除）； - domains/bathvendor.js （已桩化，不能完成真实登录/下单）； - 其他被移除的页面/样式。 浏览器会在加载阶段直接报 404/脚本错误，主程序无法正常启动。 2.3 页面依赖缺失资源 - 图标、字体、图片缺失，界面不完整； - 管理后台、校园地图、教室目录不在包内； - 验证码模型/样本不在包内。 2.4 关键常量是占位符 - pay public key placeholder 不能验签； - xg aes key placeholder 不能解密； - drink sign salt placeholder 不能生成有效签名； - campuspinnedtrust 的 pin placeholder 不匹配任何证书； - 银行账号/项目号是占位符。 2.5 原生签名能力被桩化 mainactivity 的 octsign 分支返回： 饮水开局/结束签名链路不会成功。 2.6 包名/签名与参考应用不一致 - 包名改为 io.example.campusdesk ； - 原签名证书不在包内； - 参考应用的服务端会拒绝这个包的身份/签名/版本。 3. 表单与写操作已删除 - 教务的通用表单提交入口已删除； - 学工的请假提交、撤销、补办申请、证明打印、留言发送、奖助申请、通用表单提交已删除； - 页面上仍可能看到对应按钮，但点击只会提示“源码开放包已删除该提交/写操作”； - 只保留页面、解析和只读逻辑，不保留字段收集与提交代码。 4. 空教室只读页面 - 页面、日期/大节选择、按教室/按楼栋切换仍保留； - 空教室请求参数、会话同步、批量查询、html 解析已删除； - 页面会明确提示“仅保留只读页面结构”，不会请求教务； - 教室目录和真实课表数据不在包内。 5. 法律与授权层面 即使技术上补齐，也不代表可以： - 访问任何学校系统； - 调用第三方洗浴/饮水/支付/课程服务； - 使用第三方商标、图标、sdk； - 处理真实用户数据。 这些需要独立的授权、商户资质、隐私合规和安全评估。本包不提供，也不代为授权。 6. 如果你只是想学习 不要尝试“修到能跑”。建议： 1. 读 02-架构与关键流程.md ； 2. 选一个模块（ble 单飞、结束转后台、控制面、弱网缓存）； 3. 用伪代码/小实验重写核心状态机； 4. 用假数据验证； 5. 不要接真实服务。 7. 如果你确实要二次开发 你需要自己准备： - 自己的服务端和 api； - 自己的域名、证书、签名； - 自己的第三方 sdk 授权； - 自己的隐私政策、用户协议、合规评估； - 自己的图标/字体/图片/文案； - 自己的测试和安全审计。 并且要遵守 license ：不允许商业使用、部署、saas、再分发，除非获得书面授权。"><h2>为什么不能直接运行</h2><div class="src">docs/03-为什么不能直接运行.md</div><h3>为什么不能直接运行</h3>
+<p>本包的目标是“可读、可学、不可直接使用”。下面按构建/运行顺序列出会失败的地方。</p>
+<h4>1. 构建阶段</h4>
+<h5>1.1 缺少 Android 工具链</h5>
+<p><code>build.ps1</code> 需要：</p>
+<ul><li>Android build-tools 34；</li><li><code>android.jar</code>（platform-34）；</li><li>JDK；</li><li>Node.js（构建脚本使用的 JS 压缩工具未包含）；</li><li>可用的签名配置（<code>storeFile</code> / <code>storePassword</code> / <code>keyAlias</code> / <code>keyPassword</code>）。</li></ul>
+<p>这些都不在包内。脚本会给出明确错误，而不是静默失败。</p>
+<h5>1.2 缺少第三方 SDK 二进制</h5>
+<p><code>libs/README.md</code> 列出 9 个文件：</p>
+<ul><li>高德 3D 地图 <code>.jar</code> + 两个 ABI 的 <code>.so</code>；</li><li>ONNX Runtime <code>.jar</code> + 两个 ABI 的 <code>.so</code>；</li><li>ZXing core <code>.jar</code>。</li></ul>
+<p>开放包只有 <code>libs/README.md</code>，没有二进制。Java 编译/资源链接会失败。</p>
+<h5>1.3 缺少资源</h5>
+<ul><li><code>AndroidManifest.xml</code> 引用 <code>@mipmap/ic_launcher</code>，但 <code>res/mipmap-*</code> 已删除；</li><li><code>build.ps1</code> 的资源阶段会引用图标/启动图；</li><li><code>res/raw</code> 已删除；</li><li><code>assets/www</code> 的图片/字体已删除。</li></ul>
+<p>资源编译（aapt2）会报找不到资源。</p>
+<h5>1.4 缺少私有构建参数</h5>
+<p><code>build.ps1</code> 还会要求：</p>
+<ul><li><code>-ServerBase</code>：开放包示例是 <code>https://app.invalid</code>，不是可用服务；</li><li><code>-SigningProps</code>：签名配置；</li><li><code>-SuperAdminSidFile</code>：超管学号私密文件；</li><li><code>-BathRelayKeyFile</code>：洗浴中继密钥；</li><li><code>-DrinkSignUrl</code> + <code>-DrinkSignKeyFile</code> 或 <code>-DrinkRelayUrl</code>：饮水签名/中继；</li><li><code>-CaPath</code>（可选）：测试 CA。</li></ul>
+<p>这些文件/值不在包内。</p>
+<h5>1.5 发布证书校验会失败</h5>
+<p><code>build.ps1</code> 里：</p>
+<pre class="code" data-lang="text"><code>$pinnedReleaseCert = "REPLACE_WITH_RELEASE_CERT_SHA256_64_HEX"</code></pre>
+<p>真实发布证书指纹已移除。脚本会用实际签名证书的 SHA-256 与这个占位符比较，必然不相等，从而拒绝发布包。</p>
+<h4>2. 运行阶段</h4>
+<p>即使你绕过构建（例如自己补资源、自己签名），运行仍会失败：</p>
+<h5>2.1 没有服务端</h5>
+<ul><li><code>APP_SERVER_BASE</code> 为空，构建时本应由 <code>-ServerBase</code> 注入；</li><li>配置、控制面、更新清单、推送、订单、登录校验都不在包内；</li><li>所有业务域名是 <code>.invalid</code>，DNS 不会解析。</li></ul>
+<h5>2.2 H5 入口引用了缺失模块</h5>
+<p><code>index.html</code> 仍加载：</p>
+<ul><li><code>md5.js</code>（已删除）；</li><li><code>domains/bathvendor.js</code>（已桩化，不能完成真实登录/下单）；</li><li>其他被移除的页面/样式。</li></ul>
+<p>浏览器会在加载阶段直接报 404/脚本错误，主程序无法正常启动。</p>
+<h5>2.3 页面依赖缺失资源</h5>
+<ul><li>图标、字体、图片缺失，界面不完整；</li><li>管理后台、校园地图、教室目录不在包内；</li><li>验证码模型/样本不在包内。</li></ul>
+<h5>2.4 关键常量是占位符</h5>
+<ul><li><code>PAY_PUBLIC_KEY_PLACEHOLDER</code> 不能验签；</li><li><code>XG_AES_KEY_PLACEHOLDER</code> 不能解密；</li><li><code>DRINK_SIGN_SALT_PLACEHOLDER</code> 不能生成有效签名；</li><li><code>CampusPinnedTrust</code> 的 <code>PIN_PLACEHOLDER_*</code> 不匹配任何证书；</li><li>银行账号/项目号是占位符。</li></ul>
+<h5>2.5 原生签名能力被桩化</h5>
+<p><code>MainActivity</code> 的 <code>octSign</code> 分支返回：</p>
+<pre class="code" data-lang="json"><code>{ "ok": false, "msg": "饮水原生签名未包含在源码快照中" }</code></pre>
+<p>饮水开局/结束签名链路不会成功。</p>
+<h5>2.6 包名/签名与参考应用不一致</h5>
+<ul><li>包名改为 <code>io.example.campusdesk</code>；</li><li>原签名证书不在包内；</li><li>参考应用的服务端会拒绝这个包的身份/签名/版本。</li></ul>
+<h4>3. 表单与写操作已删除</h4>
+<ul><li>教务的通用表单提交入口已删除；</li><li>学工的请假提交、撤销、补办申请、证明打印、留言发送、奖助申请、通用表单提交已删除；</li><li>页面上仍可能看到对应按钮，但点击只会提示“源码开放包已删除该提交/写操作”；</li><li>只保留页面、解析和只读逻辑，不保留字段收集与提交代码。</li></ul>
+<h4>4. 空教室只读页面</h4>
+<ul><li>页面、日期/大节选择、按教室/按楼栋切换仍保留；</li><li>空教室请求参数、会话同步、批量查询、HTML 解析已删除；</li><li>页面会明确提示“仅保留只读页面结构”，不会请求教务；</li><li>教室目录和真实课表数据不在包内。</li></ul>
+<h4>5. 法律与授权层面</h4>
+<p>即使技术上补齐，也不代表可以：</p>
+<ul><li>访问任何学校系统；</li><li>调用第三方洗浴/饮水/支付/课程服务；</li><li>使用第三方商标、图标、SDK；</li><li>处理真实用户数据。</li></ul>
+<p>这些需要独立的授权、商户资质、隐私合规和安全评估。本包不提供，也不代为授权。</p>
+<h4>6. 如果你只是想学习</h4>
+<p>不要尝试“修到能跑”。建议：</p>
+<ol><li>读 <code>02-架构与关键流程.md</code>；</li><li>选一个模块（BLE 单飞、结束转后台、控制面、弱网缓存）；</li><li>用伪代码/小实验重写核心状态机；</li><li>用假数据验证；</li><li>不要接真实服务。</li></ol>
+<h4>7. 如果你确实要二次开发</h4>
+<p>你需要自己准备：</p>
+<ul><li>自己的服务端和 API；</li><li>自己的域名、证书、签名；</li><li>自己的第三方 SDK 授权；</li><li>自己的隐私政策、用户协议、合规评估；</li><li>自己的图标/字体/图片/文案；</li><li>自己的测试和安全审计。</li></ul>
+<p>并且要遵守 <code>LICENSE</code>：不允许商业使用、部署、SaaS、再分发，除非获得书面授权。</p></section><section class="card" id="s7" data-text="阅读与二次开发建议 1. 先读什么 想学 h5 架构 - assets/www/core/ ：桥、运行时、存储、路由、ui 原语； - assets/www/domains/ ：按业务域拆分； - assets/www/app.js ：主程序如何组织页面、账号、网络和业务； - assets/www/index.html ：加载顺序和缺失模块。 想学原生桥 - src/io/example/campusdesk/mainactivity.java 的 bridge 内部类； - call id, name, argsjson 的白名单分发； - core/bridge.js 的 promise/超时/回调； - 重点看参数校验、url/host 校验、日志脱敏、失败关闭。 想学 ble 状态机 - app.js 的 bathbleauto 、 bathblelinkbusy 、 bathbleabortauto 、 bathblemaybestartpending ； - bath-v3.js 的 mustdelegate 、 bathv3leaveending 、 bathv3showending 、结束页/总览页； - bleshower.java 、 blecommandqueue.java （注意：gatt 映射、业务帧、回执解析已删除，只能看框架）； - 重点看“单飞、序号、同步占位、finally 释放、pendingstart 只接手一次”。 想学弱网/缓存 - hyhttpcache.java 、 hywritequeue.java 、 hystoredb.java ； - app.js 的配置/公告/课表缓存、账号 scope 隔离； - 重点看“读可以回退，写不能盲排队”。 想学控制面 - servicesuspended 、 serversuspendednow 、 applymaintenance 、 controlassertsensitive 、 opencontrolrescue ； - mainactivity 的 controlhttp 与普通 http 的分工； - 重点看“救援路径独立、兜底动作放行、服务端才是权威”。 2. 不要照搬的地方 - 不要照搬域名/密钥/证书 ：全部是占位符或已删除。 - 不要照搬第三方协议 ：源码中的互操作逻辑不代表你有授权。 - 支付模块不在包内 ：需要自行实现并取得商户资质。 - 不要照搬包名/签名 ：会与参考应用冲突，也无法通过参考服务校验。 - 不要把客户端的 fail-open 当成安全边界 ：真正的权威在服务端；服务端不在包内。 - 不要忽略已知限制 ：客户端无法阻止改包、root、直接调用第三方 app。 3. 可以怎么练 3.1 用伪服务端 自己写一个本地 mock： - 返回配置/控制文档； - 返回设备列表/订单； - 用假数据驱动 h5 页面； - 不接真实学校或第三方服务。 3.2 重写状态机 选一个真实问题： - 连接单飞； - 连接中开始排队； - 退出重进重连； - 结束转后台； - 控制器 ack 与云端状态分离。 先用假 ble 适配器写单元测试，再考虑真实设备。 3.3 做安全评审 把这份源码当成评审对象，找出： - 哪些地方依赖客户端判断？ - 哪些写操作缺少幂等？ - 哪些日志可能泄露敏感信息？ - 哪些证书/域名校验可以被绕过？ - 哪些 ui 状态可能让用户误以为“已关阀”？ 这比“把它跑起来”更有价值。 4. 二次开发的边界 license 允许个人非商业学习/修改；不允许： - 商业使用； - 部署上线； - saas； - 再分发； - 绕过第三方授权； - 移除声明。 如果你要做商业产品或对外服务，需要先获得书面授权，并自行完成合规、安全和第三方授权。 5. 工程建议 如果你基于这些思路做自己的项目： - 先定义服务端权威状态，再写客户端； - 所有敏感写都要有幂等键和唯一 owner； - 物理设备操作只认设备 ack，不认云端“看起来结束了”； - 读缓存可以 last-good，写路径不要盲目排队； - 控制面/救援路径要与业务 tls 解耦； - 日志默认脱敏； - 桥只暴露白名单方法，参数在原生侧二次校验； - 任何“结束/关闭”都要有可验证的回执和失败兜底。"><h2>阅读与二次开发建议</h2><div class="src">docs/04-阅读与二次开发建议.md</div><h3>阅读与二次开发建议</h3>
+<h4>1. 先读什么</h4>
+<h5>想学 H5 架构</h5>
+<ul><li><code>assets/www/core/</code>：桥、运行时、存储、路由、UI 原语；</li><li><code>assets/www/domains/</code>：按业务域拆分；</li><li><code>assets/www/app.js</code>：主程序如何组织页面、账号、网络和业务；</li><li><code>assets/www/index.html</code>：加载顺序和缺失模块。</li></ul>
+<h5>想学原生桥</h5>
+<ul><li><code>src/io/example/campusdesk/MainActivity.java</code> 的 <code>Bridge</code> 内部类；</li><li><code>call(id, name, argsJson)</code> 的白名单分发；</li><li><code>core/bridge.js</code> 的 Promise/超时/回调；</li><li>重点看参数校验、URL/host 校验、日志脱敏、失败关闭。</li></ul>
+<h5>想学 BLE 状态机</h5>
+<ul><li><code>app.js</code> 的 <code>bathBleAuto</code>、<code>bathBleLinkBusy</code>、<code>bathBleAbortAuto</code>、<code>bathBleMaybeStartPending</code>；</li><li><code>bath-v3.js</code> 的 <code>mustDelegate</code>、<code>bathV3LeaveEnding</code>、<code>bathV3ShowEnding</code>、结束页/总览页；</li><li><code>BleShower.java</code>、<code>BleCommandQueue.java</code>（注意：GATT 映射、业务帧、回执解析已删除，只能看框架）；</li><li>重点看“单飞、序号、同步占位、finally 释放、pendingStart 只接手一次”。</li></ul>
+<h5>想学弱网/缓存</h5>
+<ul><li><code>HyHttpCache.java</code>、<code>HyWriteQueue.java</code>、<code>HyStoreDb.java</code>；</li><li><code>app.js</code> 的配置/公告/课表缓存、账号 scope 隔离；</li><li>重点看“读可以回退，写不能盲排队”。</li></ul>
+<h5>想学控制面</h5>
+<ul><li><code>serviceSuspended</code>、<code>serverSuspendedNow</code>、<code>applyMaintenance</code>、<code>controlAssertSensitive</code>、<code>openControlRescue</code>；</li><li><code>MainActivity</code> 的 <code>controlHttp</code> 与普通 <code>http</code> 的分工；</li><li>重点看“救援路径独立、兜底动作放行、服务端才是权威”。</li></ul>
+<h4>2. 不要照搬的地方</h4>
+<ul><li><strong>不要照搬域名/密钥/证书</strong>：全部是占位符或已删除。</li><li><strong>不要照搬第三方协议</strong>：源码中的互操作逻辑不代表你有授权。</li><li><strong>支付模块不在包内</strong>：需要自行实现并取得商户资质。</li><li><strong>不要照搬包名/签名</strong>：会与参考应用冲突，也无法通过参考服务校验。</li><li><strong>不要把客户端的 fail-open 当成安全边界</strong>：真正的权威在服务端；服务端不在包内。</li><li><strong>不要忽略已知限制</strong>：客户端无法阻止改包、root、直接调用第三方 App。</li></ul>
+<h4>3. 可以怎么练</h4>
+<h5>3.1 用伪服务端</h5>
+<p>自己写一个本地 mock：</p>
+<ul><li>返回配置/控制文档；</li><li>返回设备列表/订单；</li><li>用假数据驱动 H5 页面；</li><li>不接真实学校或第三方服务。</li></ul>
+<h5>3.2 重写状态机</h5>
+<p>选一个真实问题：</p>
+<ul><li>连接单飞；</li><li>连接中开始排队；</li><li>退出重进重连；</li><li>结束转后台；</li><li>控制器 ACK 与云端状态分离。</li></ul>
+<p>先用假 BLE 适配器写单元测试，再考虑真实设备。</p>
+<h5>3.3 做安全评审</h5>
+<p>把这份源码当成评审对象，找出：</p>
+<ul><li>哪些地方依赖客户端判断？</li><li>哪些写操作缺少幂等？</li><li>哪些日志可能泄露敏感信息？</li><li>哪些证书/域名校验可以被绕过？</li><li>哪些 UI 状态可能让用户误以为“已关阀”？</li></ul>
+<p>这比“把它跑起来”更有价值。</p>
+<h4>4. 二次开发的边界</h4>
+<p><code>LICENSE</code> 允许个人非商业学习/修改；不允许：</p>
+<ul><li>商业使用；</li><li>部署上线；</li><li>SaaS；</li><li>再分发；</li><li>绕过第三方授权；</li><li>移除声明。</li></ul>
+<p>如果你要做商业产品或对外服务，需要先获得书面授权，并自行完成合规、安全和第三方授权。</p>
+<h4>5. 工程建议</h4>
+<p>如果你基于这些思路做自己的项目：</p>
+<ul><li>先定义服务端权威状态，再写客户端；</li><li>所有敏感写都要有幂等键和唯一 owner；</li><li>物理设备操作只认设备 ACK，不认云端“看起来结束了”；</li><li>读缓存可以 last-good，写路径不要盲目排队；</li><li>控制面/救援路径要与业务 TLS 解耦；</li><li>日志默认脱敏；</li><li>桥只暴露白名单方法，参数在原生侧二次校验；</li><li>任何“结束/关闭”都要有可验证的回执和失败兜底。</li></ul></section><section class="card" id="s8" data-text="许可与法律边界 1. 这不是 osi 开源 本包使用 campus desk source-available license v1.0 ，属于“源码可见”（source-available），不是 osi 定义的开源许可证。 允许： - 阅读、学习； - 个人非商业修改； - 在保留声明的前提下，与同学/课堂分享。 不允许（未经书面授权）： - 商业使用； - 部署上线、saas、内部商业部署； - 再分发、转售、子许可； - 移除版权/许可/安全/隐私声明； - 用这些代码访问、绕过或干扰第三方服务、设备、认证、计费、支付或访问控制。 完整条款见根目录 license 。 2. 为什么采用源码可见而不是 mit 这份代码来自内部工程整理，包含： - 参考业务结构、状态机和原生能力； - 与第三方系统的互操作结构； - 安全/支付/设备控制相关逻辑； - 可能被误用的工程细节。 mit 会允许任何人直接商用、部署、再分发，不符合“公开但不交付产品”的目标。源码可见许可 + 技术上的不可运行，构成双重边界。 3. 第三方名称与商标 - 文中出现的学校、公司、服务、sdk、产品名称归各自权利人所有； - 本包不包含第三方 logo、图标、字体、图片、源代码、二进制或证书； - 名称只用于识别和互操作性说明，不表示隶属、代理、授权、合作或背书； - 如果你要使用任何第三方 sdk/服务，请自行获取官方授权并遵守其条款。 详见 notice.md 。 4. 隐私与数据 - 本包不包含真实用户数据； - 源码中的账号、cookie、洗浴、饮水、推送逻辑仅用于展示； - 不要用这些代码处理真实用户数据，除非你已完成合法授权、隐私政策、同意、数据最小化、安全存储和删除机制； - 不要绕过学校或第三方系统的访问控制。 详见 privacy.md 。 5. 安全 - 本包不是可运行产品，不提供安全保证； - 源码中的安全设计不等于完整安全边界； - 客户端无法阻止改包、root、直接调用第三方 app 等绕过； - 不要把占位符替换成真实生产配置后公开分发； - 发现敏感内容遗漏，请按 security.md 私下报告。 6. 免责声明 本包按“现状”提供，不提供任何明示或暗示的保证，包括但不限于适销性、特定用途适用性、不侵权、安全性或准确性。 在适用法律允许的最大范围内，作者不对因使用本包产生的任何直接、间接、附带、特殊或后果性损害承担责任。 7. 不是法律意见 本文档是工程和许可说明，不是法律意见。你需要根据所在地区法律、学校规定、第三方条款和实际业务场景，自行咨询专业律师并完成合规评估。 8. 联系 商业授权、删除请求、侵权投诉或其他许可问题，请通过获取本包的仓库/分发渠道联系维护者。"><h2>许可与法律边界</h2><div class="src">docs/05-许可与法律边界.md</div><h3>许可与法律边界</h3>
+<h4>1. 这不是 OSI 开源</h4>
+<p>本包使用 <strong>Campus Desk Source-Available License v1.0</strong>，属于“源码可见”（source-available），不是 OSI 定义的开源许可证。</p>
+<p>允许：</p>
+<ul><li>阅读、学习；</li><li>个人非商业修改；</li><li>在保留声明的前提下，与同学/课堂分享。</li></ul>
+<p>不允许（未经书面授权）：</p>
+<ul><li>商业使用；</li><li>部署上线、SaaS、内部商业部署；</li><li>再分发、转售、子许可；</li><li>移除版权/许可/安全/隐私声明；</li><li>用这些代码访问、绕过或干扰第三方服务、设备、认证、计费、支付或访问控制。</li></ul>
+<p>完整条款见根目录 <code>LICENSE</code>。</p>
+<h4>2. 为什么采用源码可见而不是 MIT</h4>
+<p>这份代码来自内部工程整理，包含：</p>
+<ul><li>参考业务结构、状态机和原生能力；</li><li>与第三方系统的互操作结构；</li><li>安全/支付/设备控制相关逻辑；</li><li>可能被误用的工程细节。</li></ul>
+<p>MIT 会允许任何人直接商用、部署、再分发，不符合“公开但不交付产品”的目标。源码可见许可 + 技术上的不可运行，构成双重边界。</p>
+<h4>3. 第三方名称与商标</h4>
+<ul><li>文中出现的学校、公司、服务、SDK、产品名称归各自权利人所有；</li><li>本包不包含第三方 Logo、图标、字体、图片、源代码、二进制或证书；</li><li>名称只用于识别和互操作性说明，不表示隶属、代理、授权、合作或背书；</li><li>如果你要使用任何第三方 SDK/服务，请自行获取官方授权并遵守其条款。</li></ul>
+<p>详见 <code>NOTICE.md</code>。</p>
+<h4>4. 隐私与数据</h4>
+<ul><li>本包不包含真实用户数据；</li><li>源码中的账号、Cookie、洗浴、饮水、推送逻辑仅用于展示；</li><li>不要用这些代码处理真实用户数据，除非你已完成合法授权、隐私政策、同意、数据最小化、安全存储和删除机制；</li><li>不要绕过学校或第三方系统的访问控制。</li></ul>
+<p>详见 <code>PRIVACY.md</code>。</p>
+<h4>5. 安全</h4>
+<ul><li>本包不是可运行产品，不提供安全保证；</li><li>源码中的安全设计不等于完整安全边界；</li><li>客户端无法阻止改包、root、直接调用第三方 App 等绕过；</li><li>不要把占位符替换成真实生产配置后公开分发；</li><li>发现敏感内容遗漏，请按 <code>SECURITY.md</code> 私下报告。</li></ul>
+<h4>6. 免责声明</h4>
+<p>本包按“现状”提供，不提供任何明示或暗示的保证，包括但不限于适销性、特定用途适用性、不侵权、安全性或准确性。</p>
+<p>在适用法律允许的最大范围内，作者不对因使用本包产生的任何直接、间接、附带、特殊或后果性损害承担责任。</p>
+<h4>7. 不是法律意见</h4>
+<p>本文档是工程和许可说明，不是法律意见。你需要根据所在地区法律、学校规定、第三方条款和实际业务场景，自行咨询专业律师并完成合规评估。</p>
+<h4>8. 联系</h4>
+<p>商业授权、删除请求、侵权投诉或其他许可问题，请通过获取本包的仓库/分发渠道联系维护者。</p></section><section class="card" id="s9" data-text="服务端边界与接口契约 1. 服务端不在包内 本包只包含客户端源码。以下内容全部不在包内： - 服务端程序、数据库、sqlcipher 密钥； - 配置/控制面签发、版本发布、测试名单、管理后台； - 推送/sse、反馈、错误日志、使用事件、订单对账； - 部署脚本、nginx/systemd、备份、监控； - 任何真实密钥、令牌、证书、商户号、账号。 因此， 不能 从客户端源码还原出一个完整可用的服务端。客户端只是调用方；服务端契约、数据模型、鉴权、签名、风控、审计都不在包内。 2. 客户端期望的服务端能力 从 app.js 、 mainactivity 、 pushservice 等代码可以看到客户端期望的服务端能力，按域大致如下。 2.1 配置与控制面 能力 客户端用途 --- --- 公共配置 维护状态、公告、功能开关、版本提示、下载地址 签名控制文档 停服、kill、强制更新、最低版本、救援地址 控制检查接入 客户端上报已应用的 revision/nonce/build/code 救援页 停服/升级失败时仍可达的更新与说明页 客户端会缓存配置/控制文档，并做过期、revision、nonce、签名校验的辅助判断。 服务端才是权威 ；客户端检查只是减少误操作，不是安全边界。 2.2 版本与更新 能力 客户端用途 --- --- 版本清单 最新版本、最低版本、下载地址、sha-256、更新说明 apk 下载 支持整包/差量、哈希、签名证书校验 热补丁 补丁版本、目标版本、sha-256、过期时间、回滚 发布/撤回 服务端决定哪些版本可见、是否强制 开放包中发布证书指纹是占位符，下载/安装链路无法通过真实校验。 2.3 账号与设备 能力 客户端用途 --- --- hello/设备注册 设备标识、版本、渠道、能力上报 设备令牌 推送、配置、控制面、写操作的身份 账号资料 姓名、学号、班级、学院等（客户端按最小化原则处理） 测试名单 指定测试用户可见的版本/通道 源码中可以看到客户端如何保存/使用设备令牌、如何避免把密码和验证码上传。具体服务端鉴权、令牌轮换、撤销、审计不在包内。 2.4 推送与通知 能力 客户端用途 --- --- 推送轮询/sse 公告、审核结果、订单状态、系统消息 事件游标 避免重复、支持断线恢复 页面关联 点击通知回到对应 h5 页面 pushservice 会处理会话失效、token 被拒、重连和退避；服务端实现不在包内。 2.5 业务写操作 域 客户端注意事项 --- --- 洗浴 开阀/关阀/结束必须有设备 ack；云端订单用于对账，不单独证明阀门已关 饮水 签名/中继、幂等、唯一 owner；开放包中签名能力被桩化 反馈/错误 日志脱敏，不包含密码、验证码、令牌、cookie 这些域的 服务端幂等键、状态机、对账、风控、审计 都不在包内。不要仅根据客户端代码推断服务端已经安全。 3. 客户端中的边界设计 - 控制面 http 与业务 http 分离 ：控制面走系统信任链，业务走自有域名证书固定；业务 tls 出问题时，配置/更新/救援仍可达。 - 敏感写前检查控制文档 ： controlassertsensitive 对 kill/过期做检查；关闭/结束/查询/救援白名单放行。 - 停服判断优先豁免 ：测试名单/管理员豁免优先于本地旧锁；命中豁免时清本地停服锁。 - 救援入口独立 ： opencontrolrescue 使用控制文档中的救援地址或默认 /rescue 。 - 失败关闭 ：签名、哈希、证书固定、安装包校验失败时拒绝继续。 4. 不能从客户端推断的内容 - 服务端如何签发/轮换密钥； - 数据库结构和加密； - 管理后台权限模型； - 版本发布/撤回/审计流程； - 测试名单的授权与撤销； - 订单幂等、对账、退款、风控； - 推送/sse 的鉴权和限流； - 任何真实配置、密钥、证书、商户号。 如果要做自己的服务端，请从 自己的业务需求 出发重新设计，不要把客户端代码当成服务端规范。 5. 最小 mock 建议 如果你只是想跑通 ui 学习，建议写一个本地 mock： - 返回最小配置和控制文档； - 返回假设备/假订单； - 用固定假数据驱动页面； - 不接真实学校、第三方设备或支付； - 不把 mock 部署到公网。 这仍然受 license 约束：仅限个人非商业学习，不允许部署/商用/再分发。"><h2>服务端边界与接口契约</h2><div class="src">docs/06-服务端边界与接口契约.md</div><h3>服务端边界与接口契约</h3>
+<h4>1. 服务端不在包内</h4>
+<p>本包只包含客户端源码。以下内容全部不在包内：</p>
+<ul><li>服务端程序、数据库、SQLCipher 密钥；</li><li>配置/控制面签发、版本发布、测试名单、管理后台；</li><li>推送/SSE、反馈、错误日志、使用事件、订单对账；</li><li>部署脚本、Nginx/systemd、备份、监控；</li><li>任何真实密钥、令牌、证书、商户号、账号。</li></ul>
+<p>因此，<strong>不能</strong>从客户端源码还原出一个完整可用的服务端。客户端只是调用方；服务端契约、数据模型、鉴权、签名、风控、审计都不在包内。</p>
+<h4>2. 客户端期望的服务端能力</h4>
+<p>从 <code>app.js</code>、<code>MainActivity</code>、<code>PushService</code> 等代码可以看到客户端期望的服务端能力，按域大致如下。</p>
+<h5>2.1 配置与控制面</h5>
+<div class="tw"><table><thead><tr><th>能力</th><th>客户端用途</th></tr></thead><tbody><tr><td>公共配置</td><td>维护状态、公告、功能开关、版本提示、下载地址</td></tr><tr><td>签名控制文档</td><td>停服、kill、强制更新、最低版本、救援地址</td></tr><tr><td>控制检查接入</td><td>客户端上报已应用的 revision/nonce/build/code</td></tr><tr><td>救援页</td><td>停服/升级失败时仍可达的更新与说明页</td></tr></tbody></table></div>
+<p>客户端会缓存配置/控制文档，并做过期、revision、nonce、签名校验的辅助判断。<strong>服务端才是权威</strong>；客户端检查只是减少误操作，不是安全边界。</p>
+<h5>2.2 版本与更新</h5>
+<div class="tw"><table><thead><tr><th>能力</th><th>客户端用途</th></tr></thead><tbody><tr><td>版本清单</td><td>最新版本、最低版本、下载地址、SHA-256、更新说明</td></tr><tr><td>APK 下载</td><td>支持整包/差量、哈希、签名证书校验</td></tr><tr><td>热补丁</td><td>补丁版本、目标版本、SHA-256、过期时间、回滚</td></tr><tr><td>发布/撤回</td><td>服务端决定哪些版本可见、是否强制</td></tr></tbody></table></div>
+<p>开放包中发布证书指纹是占位符，下载/安装链路无法通过真实校验。</p>
+<h5>2.3 账号与设备</h5>
+<div class="tw"><table><thead><tr><th>能力</th><th>客户端用途</th></tr></thead><tbody><tr><td>hello/设备注册</td><td>设备标识、版本、渠道、能力上报</td></tr><tr><td>设备令牌</td><td>推送、配置、控制面、写操作的身份</td></tr><tr><td>账号资料</td><td>姓名、学号、班级、学院等（客户端按最小化原则处理）</td></tr><tr><td>测试名单</td><td>指定测试用户可见的版本/通道</td></tr></tbody></table></div>
+<p>源码中可以看到客户端如何保存/使用设备令牌、如何避免把密码和验证码上传。具体服务端鉴权、令牌轮换、撤销、审计不在包内。</p>
+<h5>2.4 推送与通知</h5>
+<div class="tw"><table><thead><tr><th>能力</th><th>客户端用途</th></tr></thead><tbody><tr><td>推送轮询/SSE</td><td>公告、审核结果、订单状态、系统消息</td></tr><tr><td>事件游标</td><td>避免重复、支持断线恢复</td></tr><tr><td>页面关联</td><td>点击通知回到对应 H5 页面</td></tr></tbody></table></div>
+<p><code>PushService</code> 会处理会话失效、token 被拒、重连和退避；服务端实现不在包内。</p>
+<h5>2.5 业务写操作</h5>
+<div class="tw"><table><thead><tr><th>域</th><th>客户端注意事项</th></tr></thead><tbody><tr><td>洗浴</td><td>开阀/关阀/结束必须有设备 ACK；云端订单用于对账，不单独证明阀门已关</td></tr><tr><td>饮水</td><td>签名/中继、幂等、唯一 owner；开放包中签名能力被桩化</td></tr><tr><td>反馈/错误</td><td>日志脱敏，不包含密码、验证码、令牌、Cookie</td></tr></tbody></table></div>
+<p>这些域的<strong>服务端幂等键、状态机、对账、风控、审计</strong>都不在包内。不要仅根据客户端代码推断服务端已经安全。</p>
+<h4>3. 客户端中的边界设计</h4>
+<ul><li><strong>控制面 HTTP 与业务 HTTP 分离</strong>：控制面走系统信任链，业务走自有域名证书固定；业务 TLS 出问题时，配置/更新/救援仍可达。</li><li><strong>敏感写前检查控制文档</strong>：<code>controlAssertSensitive</code> 对 kill/过期做检查；关闭/结束/查询/救援白名单放行。</li><li><strong>停服判断优先豁免</strong>：测试名单/管理员豁免优先于本地旧锁；命中豁免时清本地停服锁。</li><li><strong>救援入口独立</strong>：<code>openControlRescue</code> 使用控制文档中的救援地址或默认 <code>/rescue</code>。</li><li><strong>失败关闭</strong>：签名、哈希、证书固定、安装包校验失败时拒绝继续。</li></ul>
+<h4>4. 不能从客户端推断的内容</h4>
+<ul><li>服务端如何签发/轮换密钥；</li><li>数据库结构和加密；</li><li>管理后台权限模型；</li><li>版本发布/撤回/审计流程；</li><li>测试名单的授权与撤销；</li><li>订单幂等、对账、退款、风控；</li><li>推送/SSE 的鉴权和限流；</li><li>任何真实配置、密钥、证书、商户号。</li></ul>
+<p>如果要做自己的服务端，请从<strong>自己的业务需求</strong>出发重新设计，不要把客户端代码当成服务端规范。</p>
+<h4>5. 最小 mock 建议</h4>
+<p>如果你只是想跑通 UI 学习，建议写一个本地 mock：</p>
+<ul><li>返回最小配置和控制文档；</li><li>返回假设备/假订单；</li><li>用固定假数据驱动页面；</li><li>不接真实学校、第三方设备或支付；</li><li>不把 mock 部署到公网。</li></ul>
+<p>这仍然受 <code>LICENSE</code> 约束：仅限个人非商业学习，不允许部署/商用/再分发。</p></section>
+    <div id="none" class="empty" style="display:none">没有匹配的内容</div>
+  </div>
+</main>
+<footer>
+  <span>源码开放，不是可直接上线运行的完整产品</span>
+  <span class="sp"></span>
+  <a href="https://github.com/Mistweir/hy_affair-public">GitHub</a>
+  <a href="https://github.com/Mistweir/hy_affair-public/blob/main/LICENSE">License</a>
+  <span>© 2026 Mistweir</span>
+</footer>
+<script>
+(function(){
+  var root=document.documentElement;
+  var saved=localStorage.getItem('theme');
+  if(saved) root.dataset.theme=saved;
+  document.getElementById('theme').onclick=function(){
+    var t=root.dataset.theme==='light'?'dark':'light';
+    root.dataset.theme=t; localStorage.setItem('theme',t);
+  };
+  var bar=document.getElementById('bar');
+  addEventListener('scroll',function(){
+    var h=document.body.scrollHeight-innerHeight;
+    bar.style.width=(h>0?(scrollY/h*100):0)+'%';
+  },{passive:true});
+  var side=document.querySelector('.side'), menu=document.getElementById('menu');
+  if(menu) menu.onclick=function(){side.classList.toggle('open')};
+  var links=[].slice.call(document.querySelectorAll('.side a[href^="#"]'));
+  var secs=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+  function active(){
+    var y=scrollY+120, idx=0;
+    secs.forEach(function(s,i){ if(s && s.offsetTop<=y) idx=i; });
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx)});
+  }
+  addEventListener('scroll',active,{passive:true}); active();
+  var q=document.getElementById('q');
+  function search(){
+    var v=(q.value||'').trim().toLowerCase();
+    var shown=0;
+    document.querySelectorAll('section.card').forEach(function(s){
+      var ok=!v || s.dataset.text.indexOf(v)>=0;
+      s.style.display=ok?'':'none'; s.classList.toggle('hit',!!v&&ok); if(ok) shown++;
+    });
+    links.forEach(function(a){
+      var id=a.getAttribute('href').slice(1); var s=document.getElementById(id);
+      var ok=!v || (s && s.dataset.text.indexOf(v)>=0);
+      a.style.display=ok?'':'none';
+    });
+    var badge=document.getElementById('hits');
+    if(badge) badge.textContent=v?shown+' 个结果':'';
+    if(v && shown===0) document.getElementById('none').style.display='block';
+    else document.getElementById('none').style.display='none';
+  }
+  if(q){ q.addEventListener('input',search); addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();q.focus();}
+    if(e.key==='Escape'){q.value='';search();q.blur();}
+  });}
+  search();
+})();
+</script>
+</body>
+</html>

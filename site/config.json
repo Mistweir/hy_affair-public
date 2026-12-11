@@ -1,0 +1,16 @@
+{
+  "repo": "Mistweir/hy_affair-public",
+  "title": "校园事务台 · 源码开放包",
+  "brand": "Campus Desk",
+  "eyebrow": "ANDROID WEBVIEW · SOURCE-AVAILABLE",
+  "tagline": "H5 + Java 原生桥的校园事务客户端：连接单飞、状态可验证、失败关闭、读写路径分离。",
+  "description": "校园事务台 Android WebView 客户端源码开放包：混合架构、BLE 状态机、弱网与回滚设计、许可边界。",
+  "accent": "#a78bfa",
+  "sources": ["README.md", "docs/*.md"],
+  "group_of": {"README.md": "总览", "docs": "文档"},
+  "group_order": ["总览", "文档"],
+  "order": ["README.md", "docs/README.md", "docs/00-阅读前必看.md", "docs/01-源码地图.md", "docs/02-架构与关键流程.md", "docs/03-为什么不能直接运行.md", "docs/04-阅读与二次开发建议.md", "docs/05-许可与法律边界.md", "docs/06-服务端边界与接口契约.md"],
+  "stats": [["7", "篇文档"], ["H5 + Java", "技术栈"], ["Source-Available", "许可证"]],
+  "hero_art": "<span class=\"c\">// 分层</span>\n  H5 页面 / 状态机 / 设计系统\n  ─────────────────────────\n  core/bridge  · 白名单 call()\n  domains/     · bath / life / timetable\n  ─────────────────────────\n  Java：WebView · BLE · 缓存 · 写队列\n\n  <span class=\"k\">连接单飞</span> · <span class=\"k\">失败关闭</span> · <span class=\"k\">只认 ACK</span>",
+  "footer": "源码开放，不是可直接上线运行的完整产品"
+}
