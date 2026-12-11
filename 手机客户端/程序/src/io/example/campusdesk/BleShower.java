@@ -33,21 +33,21 @@ import java.util.concurrent.TimeUnit;
 /**
  * 校园洗浴入户淋浴的原生 BLE 通道。
  *
- * 源码展示版：具体设备 GATT 服务/特征映射已删除，
+ * 源码开放包：具体设备 GATT 服务/特征映射已删除，
  * 只保留标准 BLE 连接、发现和状态机框架。
  */
 public final class BleShower {
     public static final String SERVICE_UUID = "REDACTED_BATH_SERVICE_UUID";
     public static final String WRITE_UUID = "REDACTED_BATH_WRITE_UUID";
     public static final String NOTIFY_UUID = "REDACTED_BATH_NOTIFY_UUID";
-    /* 源码展示版：备用控制器服务映射已删除。 */
+    /* 源码开放包：备用控制器服务映射已删除。 */
     /* 旧版备用服务；不再作为首选。 */
     public static final String SERVICE_LEGACY_UUID = "REDACTED_LEGACY_SERVICE_UUID";
-    /* 源码展示版：饮水表 GATT 映射已删除。 */
+    /* 源码开放包：饮水表 GATT 映射已删除。 */
     public static final String WATER_SERVICE_UUID = "REDACTED_WATER_SERVICE_UUID";
     public static final String WATER_WRITE_UUID = "REDACTED_WATER_WRITE_UUID";
     public static final String WATER_NOTIFY_UUID = "REDACTED_WATER_NOTIFY_UUID";
-    /* 源码展示版：备用控制器映射同样只保留占位符，实际连接走动态服务发现。 */
+    /* 源码开放包：备用控制器映射同样只保留占位符，实际连接走动态服务发现。 */
     public static final String SERVICE_ALT_A_UUID = "REDACTED_ALT_A_SERVICE_UUID";
     public static final String ALT_A_WRITE_UUID = "REDACTED_ALT_A_WRITE_UUID";
     public static final String ALT_A_NOTIFY_UUID = "REDACTED_ALT_A_NOTIFY_UUID";
@@ -344,11 +344,11 @@ public final class BleShower {
                     bindKnownService(g, preferredService, "", "");
                 }
             }
-            // 2) 备用控制器映射已删除（源码展示版）。
+            // 2) 备用控制器映射已删除（源码开放包）。
             if (writeChar == null || notifyChar == null) {
                 bindKnownService(g, SERVICE_ALT_A_UUID, ALT_A_WRITE_UUID, ALT_A_NOTIFY_UUID);
             }
-            // 3) 另一组备用控制器映射已删除（源码展示版）。
+            // 3) 另一组备用控制器映射已删除（源码开放包）。
             if (writeChar == null || notifyChar == null) {
                 bindKnownService(g, SERVICE_ALT_B_UUID, ALT_B_WRITE_UUID, ALT_B_NOTIFY_UUID);
             }
@@ -465,8 +465,8 @@ public final class BleShower {
 
     @SuppressLint("MissingPermission")
     public synchronized JSONObject write(String hex, boolean noResponse, int timeoutMs) throws Exception {
-        /* 源码展示版：BLE 写入通道已删除。 */
-        return err("源码展示版已删除 BLE 写入通道");
+        /* 源码开放包：BLE 写入通道已删除。 */
+        return err("源码开放包已删除 BLE 写入通道");
     }
 
     @SuppressLint("MissingPermission")

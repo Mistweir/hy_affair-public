@@ -46,9 +46,9 @@ final class BleCommandQueue {
 
     JSONObject enqueue(String hex, boolean noResponse, int timeoutMs,
                        String idempotencyKey, String purpose) throws Exception {
-        /* 源码展示版：BLE 命令队列写入已删除。 */
+        /* 源码开放包：BLE 命令队列写入已删除。 */
         try { return new JSONObject().put("ok", false)
-                .put("msg", "源码展示版已删除 BLE 命令队列写入"); }
+                .put("msg", "源码开放包已删除 BLE 命令队列写入"); }
         catch (Exception e) { return new JSONObject(); }
     }
 

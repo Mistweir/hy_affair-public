@@ -79,7 +79,7 @@ public class WebViewActivity extends Activity {
         String title = getIntent().getStringExtra("title");
         wxMode = getIntent().getBooleanExtra("wx", false);
         boolean noExternal = getIntent().getBooleanExtra("noExternal", false);
-        /* 源码展示版：不再接收 WebView 自动填充账号密码。 */
+        /* 源码开放包：不再接收 WebView 自动填充账号密码。 */
         autoClickText = getIntent().getStringExtra("autoClick");
         if (autoClickText == null) autoClickText = "";
         profileImport = getIntent().getBooleanExtra("profileImport", false);
@@ -350,7 +350,7 @@ public class WebViewActivity extends Activity {
                         if (web != null) web.loadUrl(fixed);
                         return true;
                     }
-                    // 源码展示版：银行页面处理已删除。
+                    // 源码开放包：银行页面处理已删除。
                     return false;
                 }
                 // 网页只能拉起已知支付/拨号类深链；禁止 intent:// 间接启动任意
@@ -452,9 +452,9 @@ public class WebViewActivity extends Activity {
                         u.toLowerCase(Locale.ROOT).contains("app_studentinfo")) {
                     captureXgStudentInfo(view);
                 }
-                // 源码展示版：支付页自动点击/银行深链提取已删除。
+                // 源码开放包：支付页自动点击/银行深链提取已删除。
                 if (isBankOpenTag(u)) {
-                    // 源码展示版：银行页面处理已删除。
+                    // 源码开放包：银行页面处理已删除。
                 }
                 if (profileImport) {
                     profileTries = 0;
@@ -488,12 +488,12 @@ public class WebViewActivity extends Activity {
     }
 
     private void capturePsychProfile(final WebView view) {
-        /* 源码展示版：页面注入/资料提取实现已删除。 */
+        /* 源码开放包：页面注入/资料提取实现已删除。 */
     }
 
     /** 学工“学生信息”壳页：把顶层文档和同源 iframe 的 HTML 存下来，回到 App 解析。 */
     private void captureXgStudentInfo(final WebView view) {
-        /* 源码展示版：页面注入/资料提取实现已删除。 */
+        /* 源码开放包：页面注入/资料提取实现已删除。 */
     }
 
     /** HYCapture 只服务心理平台和学工学生信息两个页面，范围再收窄一层。 */
@@ -534,26 +534,26 @@ public class WebViewActivity extends Activity {
      * 不要填账号密码再点“登录”，否则会触发平台的风控“请求过于频繁”。
      * 其他独立登录页仍保留账号密码自动填入。 */
     private void maybeAutoLogin(WebView view, String url) {
-        /* 源码展示版：自动填充/自动登录实现已删除。 */
+        /* 源码开放包：自动填充/自动登录实现已删除。 */
     }
 
     /** 学生信息管理页：在顶层文档和同源 iframe 里找到左侧“个人信息”并点开。 */
     private void injectAutoClick(final WebView view, final String text) {
-        /* 源码展示版：页面注入/资料提取实现已删除。 */
+        /* 源码开放包：页面注入/资料提取实现已删除。 */
     }
 
     private void launchBankFromPage() {
-        /* 源码展示版：银行深链提取实现已删除。 */
+        /* 源码开放包：银行深链提取实现已删除。 */
     }
 
-    /* 源码展示版：银行深链拉起已删除。 */
+    /* 源码开放包：银行深链拉起已删除。 */
     private boolean tryOpenBankWithExt(String extinfo, String appid, String fallbackUrl) {
-        /* 源码展示版：银行 App 拉起实现已删除。 */
+        /* 源码开放包：银行 App 拉起实现已删除。 */
         return false;
     }
 
     private boolean isBankOpenTag(String url) {
-        /* 源码展示版：银行收银台/深链识别已删除。 */
+        /* 源码开放包：银行收银台/深链识别已删除。 */
         return false;
     }
 
@@ -624,7 +624,7 @@ public class WebViewActivity extends Activity {
      * 读不到就明确失败，不伪造微信身份。
      */
     private void readProfileFromPage(boolean auto) {
-        /* 源码展示版：页面注入/资料提取实现已删除。 */
+        /* 源码开放包：页面注入/资料提取实现已删除。 */
     }
 
     /** 主框架加载失败时替换内容区，避免用户面对无提示的白屏。 */

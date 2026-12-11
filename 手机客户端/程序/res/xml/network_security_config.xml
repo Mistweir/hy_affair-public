@@ -10,5 +10,5 @@
         <domain includeSubdomains="true">zhstsg.jx.library.invalid</domain>
         <domain includeSubdomains="true">192.0.2.10</domain>
     </domain-config>
-    <!-- 源码展示版：原先为第三方域名追加根证书，相关域名与证书文件已移除。 -->
+    <!-- 源码开放包：原先为第三方域名追加根证书，相关域名与证书文件已移除。 -->
 </network-security-config>

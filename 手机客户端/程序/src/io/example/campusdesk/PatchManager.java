@@ -207,9 +207,9 @@ final class PatchManager {
      */
     JSONObject install(String manifestText, String signatureB64, String urlStr,
                        String expectedSha, String expectedVersion) {
-        /* 源码展示版：热补丁下载/校验/应用实现已删除。 */
+        /* 源码开放包：热补丁下载/校验/应用实现已删除。 */
         return new JSONObject().put("ok", false)
-                .put("msg", "源码展示版已删除热补丁安装能力");
+                .put("msg", "源码开放包已删除热补丁安装能力");
     }
 
     private boolean verify(String text, String sigB64) {

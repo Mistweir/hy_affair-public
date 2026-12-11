@@ -1049,9 +1049,9 @@ public class MainActivity extends Activity {
      * 如果拿不到，就退回用同一个收银台 URL 显式启动示例银行包。
      */
     private JSONObject openBank(String extinfo, String appid, String fallbackUrl) throws Exception {
-        /* 源码展示版：银行 App 拉起/安装器实现已删除。 */
+        /* 源码开放包：银行 App 拉起/安装器实现已删除。 */
         return new JSONObject().put("ok", false)
-                .put("msg", "源码展示版已删除该原生支付/安装能力");
+                .put("msg", "源码开放包已删除该原生支付/安装能力");
     }
 
     /**
@@ -1060,14 +1060,14 @@ public class MainActivity extends Activity {
      * 打不开时前端会显示官方二维码作为兜底。
      */
     private JSONObject openBankQr(String url, String imageUri, String imagePath) throws Exception {
-        /* 源码展示版：银行 App 拉起/安装器实现已删除。 */
+        /* 源码开放包：银行 App 拉起/安装器实现已删除。 */
         return new JSONObject().put("ok", false)
-                .put("msg", "源码展示版已删除该原生支付/安装能力");
+                .put("msg", "源码开放包已删除该原生支付/安装能力");
     }
 
     private void launchBankProbe(String pkg, String cls, String data, String qr,
                                  boolean wxExtras) throws Exception {
-        /* 源码展示版：银行 App 拉起实现已删除。 */
+        /* 源码开放包：银行 App 拉起实现已删除。 */
     }
 
     /**
@@ -1075,9 +1075,9 @@ public class MainActivity extends Activity {
      * 打开指定缴费项目的入口。正式版本只保留验证成功的那一条。
      */
     private JSONObject openBankProbe(int idx, String url) throws Exception {
-        /* 源码展示版：银行 App 拉起/安装器实现已删除。 */
+        /* 源码开放包：银行 App 拉起/安装器实现已删除。 */
         return new JSONObject().put("ok", false)
-                .put("msg", "源码展示版已删除该原生支付/安装能力");
+                .put("msg", "源码开放包已删除该原生支付/安装能力");
     }
 
     /**
@@ -1085,9 +1085,9 @@ public class MainActivity extends Activity {
      * 示例银行扫相册后会自动把姓名、学工号、校园卡号填进缴费页。
      */
     private JSONObject makeQr(String text, String name) throws Exception {
-        /* 源码展示版：缴费二维码生成实现已删除。 */
+        /* 源码开放包：缴费二维码生成实现已删除。 */
         return new JSONObject().put("ok", false)
-                .put("msg", "源码展示版已删除缴费二维码生成");
+                .put("msg", "源码开放包已删除缴费二维码生成");
     }
 
     /**
@@ -1096,9 +1096,9 @@ public class MainActivity extends Activity {
      * 若微信版本彻底不开放，会返回 ok=false，由前端明确提示改用支付宝。
      */
     private JSONObject openWeChatPay(String code) throws Exception {
-        /* 源码展示版：微信收款码拉起实现已删除。 */
+        /* 源码开放包：微信收款码拉起实现已删除。 */
         return new JSONObject().put("ok", false)
-                .put("msg", "源码展示版已删除微信收款码拉起");
+                .put("msg", "源码开放包已删除微信收款码拉起");
     }
 
     /**
@@ -1106,9 +1106,9 @@ public class MainActivity extends Activity {
      * 这是支付宝官方扫码协议，qrcode 参数就是二维码里的 URL 原文。
      */
     private JSONObject openAlipayQr(String qr) throws Exception {
-        /* 源码展示版：支付宝收款码拉起实现已删除。 */
+        /* 源码开放包：支付宝收款码拉起实现已删除。 */
         return new JSONObject().put("ok", false)
-                .put("msg", "源码展示版已删除支付宝收款码拉起");
+                .put("msg", "源码开放包已删除支付宝收款码拉起");
     }
 
     private JSONObject saveAssetImage(String path, String name) throws Exception {
@@ -2189,9 +2189,9 @@ public class MainActivity extends Activity {
     }
 
     private JSONObject installApk(String path, boolean allowDowngrade, String expectedSha) {
-        /* 源码展示版：银行 App 拉起/安装器实现已删除。 */
+        /* 源码开放包：银行 App 拉起/安装器实现已删除。 */
         return new JSONObject().put("ok", false)
-                .put("msg", "源码展示版已删除该原生支付/安装能力");
+                .put("msg", "源码开放包已删除该原生支付/安装能力");
     }
 
 
@@ -2350,13 +2350,13 @@ public class MainActivity extends Activity {
                             res = new JSONObject().put("ok", false)
                                     .put("msg", "饮水原生签名未包含在源码快照中");
                         } else if ("hmacSha256".equals(name)) {
-                            /* 源码展示版：HMAC 签名能力已删除。 */
+                            /* 源码开放包：HMAC 签名能力已删除。 */
                             res = new JSONObject().put("ok", false)
-                                    .put("msg", "源码展示版已删除 HMAC 签名能力");
+                                    .put("msg", "源码开放包已删除 HMAC 签名能力");
                         } else if ("aesEcb".equals(name)) {
-                            /* 源码展示版：AES 能力已删除。 */
+                            /* 源码开放包：AES 能力已删除。 */
                             res = new JSONObject().put("ok", false)
-                                    .put("msg", "源码展示版已删除 AES 能力");
+                                    .put("msg", "源码开放包已删除 AES 能力");
                         } else if ("save".equals(name)) {
                             saveSecret(a.getString(0), a.getString(1));
                             res = new JSONObject().put("ok", true);
@@ -2802,7 +2802,7 @@ public class MainActivity extends Activity {
                                 final String t = a.optString(1, "校园服务");
                                 final boolean wx = a.optBoolean(2, false);
                                 final boolean noExternal = a.optBoolean(3, false);
-                                /* 源码展示版：不再从 H5 接收账号密码。 */
+                                /* 源码开放包：不再从 H5 接收账号密码。 */
                                 final String autoClick = a.optString(6, "");
                                 runOnUiThread(new Runnable() {
                                     @Override public void run() {
@@ -2812,7 +2812,7 @@ public class MainActivity extends Activity {
                                             it.putExtra("title", t);
                                             it.putExtra("wx", wx);
                                             it.putExtra("noExternal", noExternal);
-                                            /* 源码展示版：不再把账号密码传给 WebView。 */
+                                            /* 源码开放包：不再把账号密码传给 WebView。 */
                                             it.putExtra("autoClick", autoClick);
                                             startActivity(it);
                                         } catch (Exception ignored) {}

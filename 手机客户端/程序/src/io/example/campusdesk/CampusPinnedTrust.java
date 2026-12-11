@@ -25,7 +25,7 @@ import javax.net.ssl.X509TrustManager;
  * 只有整条 CA 链被换掉才会失败。WebView 自己的网络栈不受这里影响。
  */
 final class CampusPinnedTrust {
-    // 源码展示版：真实证书公钥哈希已移除，仅保留结构示例。
+    // 源码开放包：真实证书公钥哈希已移除，仅保留结构示例。
     // 替换为实际证书链的 SPKI SHA-256 后，证书固定才可能通过。
     private static final String[] PINS = {
             "PIN_PLACEHOLDER_1",
