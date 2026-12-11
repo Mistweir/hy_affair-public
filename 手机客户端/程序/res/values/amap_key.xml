@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 构建时由 build.ps1 -AmapKey 覆盖 build\res 副本；源码这里只是占位符。 -->
+    <string name="amap_key">AMAP_KEY_PLACEHOLDER</string>
+</resources>

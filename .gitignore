@@ -1,0 +1,41 @@
+# 构建产物
+build/
+out/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.jar
+*.so
+*.aar
+
+# 签名与密钥
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+release-signing.properties
+signing.properties
+
+# 本地私有配置
+local.properties
+*.local
+*.secret
+*.private
+
+# IDE / 系统
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 运行缓存
+__pycache__/
+*.pyc
+node_modules/
+.tmp/
+.cache/

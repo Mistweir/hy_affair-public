@@ -1,0 +1,91 @@
+# Campus Desk Source-Available License v1.0
+
+Copyright (c) 2026 Campus Desk Showcase authors. All rights reserved.
+
+This license applies to the source files in this package unless a file states otherwise.
+It is a **source-available** license, not an OSI-approved open-source license.
+
+中文摘要：本许可允许阅读、学习、个人非商业修改；不允许商业使用、部署上线、SaaS、再分发、转售或移除声明。完整条款以英文为准。
+
+## 1. Grant
+
+Subject to the terms of this license, the copyright holder grants you a limited,
+non-exclusive, non-transferable, royalty-free license to:
+
+- read and study the source code;
+- reproduce the source code for personal, non-commercial learning;
+- modify the source code for personal, non-commercial learning.
+
+No other rights are granted. All rights not expressly granted are reserved.
+
+## 2. Conditions
+
+If you reproduce or modify a substantial portion of the source code for a permitted
+purpose, you must:
+
+- keep this license and all copyright, attribution, and disclaimer notices;
+- clearly mark any modified files and the nature of the modification;
+- not represent the source code, modified or unmodified, as an official product of
+  any school, company, service provider, or the original author;
+- not remove or obscure warnings about security, privacy, third-party services, or
+  the fact that this is a source showcase rather than a runnable product.
+
+## 3. Prohibited uses
+
+Without prior written permission from the copyright holder, you may not:
+
+- use the source code, in whole or in part, in a commercial product, paid service,
+  internal commercial deployment, or revenue-generating activity;
+- deploy the source code as a public or private online service, application, or SaaS;
+- distribute, publish, sublicense, sell, rent, lease, or otherwise make the source
+  code available as a standalone product or as part of another product;
+- use the source code to access, interfere with, reverse engineer, bypass, or
+  circumvent any third-party service, device, authentication, authorization,
+  billing, payment, or access-control system;
+- use the source code to collect, process, or disclose personal data without a
+  lawful basis and all necessary consents;
+- remove, alter, or conceal this license or any copyright, trademark, or
+  attribution notice;
+- use the names, trademarks, logos, or branding of any school, company, or service
+  provider in a way that suggests affiliation or endorsement.
+
+## 4. Third-party materials
+
+This package may refer to third-party names, protocols, SDKs, services, or
+trademarks for identification and interoperability discussion only. No third-party
+source code, binary SDK, certificate, key, or proprietary asset is granted under
+this license. You are responsible for obtaining your own licenses and authorizations
+for any third-party component or service.
+
+## 5. No warranty
+
+THE SOURCE CODE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. THE COPYRIGHT HOLDER DOES
+NOT WARRANT THAT THE SOURCE CODE IS COMPLETE, ACCURATE, SECURE, OR FIT FOR ANY
+PURPOSE.
+
+## 6. Limitation of liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE COPYRIGHT
+HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE
+SOURCE CODE OR THE USE OR OTHER DEALINGS IN THE SOURCE CODE.
+
+## 7. Termination
+
+Any breach of this license terminates your rights under it automatically. On
+termination, you must stop using the source code and destroy all copies in your
+possession or control, except copies required by law.
+
+## 8. Governing law
+
+This license is governed by the laws of the People's Republic of China, without
+regard to conflict-of-law rules, and subject to any mandatory consumer or public
+law protections that apply to you. Courts located in the copyright holder's
+domicile shall have jurisdiction, unless mandatory law requires otherwise.
+
+## 9. Contact
+
+For commercial licensing or other permissions, contact the copyright holder
+through the repository or distribution channel where this package was obtained.

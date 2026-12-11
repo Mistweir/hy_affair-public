@@ -1,0 +1,335 @@
+/* V3 山河入卷 · 启动覆盖层（全屏，覆盖 WebView 内的应用） */
+#hySplash3{
+  position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;overflow:hidden;
+  color:#fff;isolation:isolate;
+  background:linear-gradient(160deg,#14243A 0%,#17243B 38%,#0A121D 100%);
+  font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+}
+#hySplash3.done{display:none}
+/* 兜底：即使脚本没执行，5 秒后也必须让出屏幕，绝不永久盖住应用。 */
+@keyframes s3AutoHide{to{opacity:0;visibility:hidden}}
+#hySplash3.play:not(.exit){animation:s3AutoHide .01s 5s forwards}
+#hySplash3 .photo{
+  position:absolute;top:-3%;right:-3%;bottom:-3%;left:-3%;z-index:0;
+  background:url("img/hero_gate.jpg") center 38%/cover no-repeat;
+  filter:grayscale(1) brightness(.7) contrast(1.08);
+  opacity:.32;transform:scale(1.06);
+}
+#hySplash3 .photo::after{
+  content:"";position:absolute;top:0;right:0;bottom:0;left:0;
+  background:
+    linear-gradient(180deg,rgba(10,18,29,.45) 0%,rgba(10,18,29,.24) 38%,rgba(10,18,29,.9) 100%),
+    radial-gradient(700px 500px at 50% 32%,rgba(47,107,94,.18),transparent 70%);
+}
+#hySplash3 .grain{
+  position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;pointer-events:none;opacity:.55;
+  background-image:
+    linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+  background-size:34px 34px;
+  -webkit-mask-image:radial-gradient(ellipse at 42% 40%,#000 0%,transparent 76%);
+  mask-image:radial-gradient(ellipse at 42% 40%,#000 0%,transparent 76%);
+}
+#hySplash3 .emblem{
+  position:absolute;z-index:2;right:-16%;top:-10%;width:72%;max-width:430px;
+  opacity:.13;filter:grayscale(1) brightness(1.8);
+  transform:rotate(-8deg);pointer-events:none;
+}
+#hySplash3 .horizon{
+  position:absolute;z-index:3;left:0;right:0;top:69%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(201,176,122,.28) 18%,rgba(255,255,255,.12) 52%,transparent);
+  transform:scaleX(0);transform-origin:left center;
+}
+#hySplash3 .light{
+  position:absolute;z-index:5;top:-30%;left:-35%;width:46%;height:160%;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.05) 32%,
+    rgba(255,255,255,.13) 50%,rgba(255,255,255,.05) 68%,transparent 100%);
+  transform:rotate(18deg);pointer-events:none;opacity:0;
+}
+#hySplash3 .scanline{
+  position:absolute;z-index:5;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(201,176,122,.32),transparent);
+  opacity:0;pointer-events:none;
+}
+#hySplash3 .topbar{
+  position:absolute;z-index:20;top:26px;left:24px;right:22px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:9px;letter-spacing:.22em;color:rgba(255,255,255,.52);
+}
+#hySplash3 .mark{display:flex;align-items:center}
+#hySplash3 .mark::before{content:"";width:5px;height:5px;border-radius:50%;
+  background:#9A7534;box-shadow:0 0 0 3px rgba(154,117,52,.14);margin-right:8px}
+#hySplash3 .skip{
+  appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.03);
+  color:rgba(255,255,255,.68);border-radius:999px;padding:0 14px;min-height:32px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:9px;letter-spacing:.12em;cursor:pointer;opacity:.7;font-family:inherit;
+}
+/* 首帧就完整可见：动画只做轻微上浮/加深，绝不能出现“只有照片和顶栏”的空画面。 */
+#hySplash3 .hero{position:absolute;z-index:20;left:26px;right:26px;bottom:210px;opacity:1}
+#hySplash3 .kicker{display:flex;align-items:center;margin-bottom:18px;opacity:1}
+#hySplash3 .kicker::before{content:"";width:34px;height:1px;background:#C9B07A;opacity:.7;margin-right:10px}
+#hySplash3 .kicker span{font-size:8px;letter-spacing:.3em;color:rgba(255,255,255,.42)}
+#hySplash3 .title-row{display:block;position:relative}
+#hySplash3 .app-icon{
+  display:block;width:64px;height:64px;border-radius:16px;object-fit:cover;
+  margin:0 0 14px 0;box-shadow:0 14px 30px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.14);
+  opacity:1;
+}
+#hySplash3 .title-cn{
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  font-size:72px;line-height:.92;font-weight:700;letter-spacing:-.02em;color:#FFFDF8;
+  opacity:1;text-shadow:0 2px 24px rgba(0,0,0,.25);
+}
+#hySplash3 .title-sub{
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  font-size:25px;line-height:1;letter-spacing:.28em;color:rgba(255,253,248,.92);
+  margin-top:10px;opacity:1;
+}
+#hySplash3 .motto-v{
+  position:absolute;z-index:6;right:26px;top:30%;display:flex;flex-direction:column;
+  align-items:flex-end;opacity:1;
+}
+#hySplash3 .motto-v-label{
+  font-size:8px;letter-spacing:.2em;color:rgba(196,90,74,.92);
+  border:1px solid rgba(166,65,53,.55);border-radius:2px;padding:2px 4px;margin-bottom:8px;
+}
+#hySplash3 .motto-v-cols{display:flex;flex-direction:row-reverse}
+#hySplash3 .motto-v-cols span{
+  writing-mode:vertical-rl;text-orientation:upright;
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  font-size:14px;letter-spacing:.28em;line-height:1.9;color:rgba(201,176,122,.78);
+  margin-left:8px;
+}
+#hySplash3 .motto-v-cols span:first-child{margin-left:0}
+#hySplash3 .tags2{display:flex;align-items:center;margin-top:20px;opacity:1}
+#hySplash3 .tags2 span{
+  font-size:10px;letter-spacing:.12em;color:rgba(255,255,255,.72);
+  padding:0 13px;border-right:1px solid rgba(255,255,255,.18);
+}
+#hySplash3 .tags2 span:first-child{padding-left:0}
+#hySplash3 .tags2 span:last-child{border-right:0}
+#hySplash3 .seal2{
+  position:absolute;right:0;top:-8px;width:56px;height:56px;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid rgba(166,65,53,.9);border-radius:10px;
+  color:#C45A4A;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  font-size:28px;line-height:1;transform:rotate(-7deg);opacity:0;
+  box-shadow:0 0 0 3px rgba(166,65,53,.08) inset;
+}
+#hySplash3 .seal2::after{content:"";position:absolute;top:3px;right:3px;bottom:3px;left:3px;
+  border:1px solid rgba(196,90,74,.42);border-radius:6px}
+#hySplash3 .loading2{
+  position:absolute;z-index:21;left:26px;bottom:44px;display:flex;align-items:center;
+  font-size:9px;letter-spacing:.12em;color:rgba(255,255,255,.38);opacity:1;
+}
+#hySplash3 .loading2 i{width:6px;height:6px;border-radius:50%;background:#2F6B5E;
+  margin-right:8px;animation:s3Pulse 1.35s infinite}
+#hySplash3 .progress2{
+  position:absolute;z-index:21;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,#2F6B5E,#C9B07A 62%,rgba(201,176,122,.1));
+  transform:scaleX(0);transform-origin:left center;
+}
+#hySplash3 .wipe2{
+  position:absolute;z-index:30;top:0;right:0;bottom:0;left:0;
+  background:linear-gradient(180deg,#F8F4EB 0%,#F2EEE5 55%,#EFE8DC 100%);
+  transform:translateY(100%);pointer-events:none;box-shadow:0 -20px 60px rgba(0,0,0,.25);
+}
+#hySplash3 .custom-brand,
+#hySplash3 .custom-quote,
+#hySplash3 .custom-foot,
+#hySplash3 .custom-watermark{display:none}
+
+/* 自定义照片模式：照片优先，不压暗整张图；只在顶部品牌区和底部文字区做局部渐变。
+ * 文字底衬按区域亮度与方差自适应：亮图、花图加重，暗图保持轻；中间画面始终不动。 */
+#hySplash3.has-photo{
+  background:#080D14;
+  --hy-text-shadow:0 1px 2px rgba(0,0,0,.92),0 2px 10px rgba(0,0,0,.74),0 0 26px rgba(0,0,0,.5);
+}
+#hySplash3.has-photo .photo{
+  background-position:center center;
+  filter:brightness(var(--hy-photo-brightness,1)) saturate(1.02) contrast(1.02);
+  opacity:1;
+  transform:scale(1.03);
+}
+#hySplash3.has-photo .photo::after{
+  background:
+    linear-gradient(180deg,
+      rgba(5,9,14,var(--hy-top-scrim,.42)) 0%,
+      rgba(5,9,14,0) 28%,
+      rgba(5,9,14,0) 54%,
+      rgba(5,9,14,var(--hy-mid-scrim,.26)) 72%,
+      rgba(5,9,14,var(--hy-bottom-scrim,.78)) 100%);
+}
+#hySplash3.has-photo .grain{opacity:.16}
+#hySplash3.has-photo .emblem,
+#hySplash3.has-photo .motto-v,
+#hySplash3.has-photo .hero,
+#hySplash3.has-photo .loading2,
+#hySplash3.has-photo .horizon,
+#hySplash3.has-photo .light,
+#hySplash3.has-photo .scanline{display:none}
+#hySplash3.has-photo .topbar{
+  top:calc(16px + env(safe-area-inset-top,0px));left:20px;right:18px;
+  justify-content:flex-end;
+}
+#hySplash3.has-photo .topbar .mark{display:none}
+#hySplash3.has-photo .skip{
+  background:rgba(8,13,20,.34);border-color:rgba(255,255,255,.28);
+}
+#hySplash3.has-photo .custom-brand{
+  display:flex;position:absolute;z-index:22;left:22px;right:96px;
+  top:calc(18px + env(safe-area-inset-top,0px));align-items:center;gap:10px;
+  color:#FFFDF8;pointer-events:none;
+}
+#hySplash3.has-photo .custom-icon{
+  width:38px;height:38px;border-radius:11px;object-fit:cover;flex:none;
+  border:1px solid rgba(255,255,255,.26);
+  box-shadow:0 8px 22px rgba(0,0,0,.38);
+}
+#hySplash3.has-photo .custom-brand-text{min-width:0}
+#hySplash3.has-photo .custom-brand-text b{
+  display:block;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  font-size:15.5px;line-height:1.15;font-weight:700;letter-spacing:.01em;
+  text-shadow:var(--hy-text-shadow);
+}
+#hySplash3.has-photo .custom-brand-text span{
+  display:block;margin-top:4px;font-size:8px;letter-spacing:.16em;
+  color:rgba(255,255,255,.82);white-space:nowrap;
+  text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.6);
+}
+#hySplash3.has-photo .custom-quote{
+  display:block;position:absolute;z-index:22;left:24px;right:70px;bottom:124px;
+  color:#FFFDF8;pointer-events:none;
+}
+#hySplash3.has-photo .custom-quote-text{
+  margin:0;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  font-size:19px;line-height:1.55;letter-spacing:.03em;
+  text-shadow:var(--hy-text-shadow);
+  overflow-wrap:anywhere;
+}
+#hySplash3.has-photo .custom-quote-source{
+  display:flex;align-items:center;gap:8px;margin-top:10px;
+  font-size:10px;letter-spacing:.08em;color:rgba(255,253,248,.86);
+  text-shadow:0 1px 3px rgba(0,0,0,.92),0 0 12px rgba(0,0,0,.6);
+}
+#hySplash3.has-photo .custom-quote-source i{
+  width:22px;height:1px;background:#C9B07A;opacity:.9;flex:none;
+}
+#hySplash3.has-photo .custom-foot{
+  display:flex;position:absolute;z-index:22;left:24px;right:22px;bottom:52px;
+  align-items:center;justify-content:space-between;gap:10px;pointer-events:none;
+}
+#hySplash3.has-photo .custom-motto{
+  display:flex;align-items:center;gap:6px;min-width:0;
+  color:#E2C68E;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  font-size:11px;letter-spacing:.07em;white-space:nowrap;
+  text-shadow:0 1px 3px rgba(0,0,0,.94),0 0 14px rgba(0,0,0,.62);
+}
+#hySplash3.has-photo .custom-motto span{
+  font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:8px;
+  color:rgba(255,255,255,.78);border:1px solid rgba(201,176,122,.5);
+  border-radius:3px;padding:1px 3px;letter-spacing:.06em;
+  background:rgba(5,9,14,.3);
+}
+#hySplash3.has-photo .custom-motto b{font-weight:600}
+#hySplash3.has-photo .custom-status{
+  display:flex;align-items:center;gap:6px;flex:none;
+  font-size:9.5px;letter-spacing:.04em;color:rgba(255,255,255,.82);
+  white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.94),0 0 12px rgba(0,0,0,.62);
+}
+#hySplash3.has-photo .custom-status i{
+  width:5px;height:5px;border-radius:50%;background:#5FBF9E;flex:none;
+  box-shadow:0 0 0 3px rgba(95,191,158,.2),0 0 10px rgba(95,191,158,.45);
+  animation:s3Pulse 1.35s infinite;
+}
+#hySplash3.has-photo .custom-watermark{
+  display:block;position:absolute;z-index:4;left:20px;right:20px;bottom:7px;
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  font-size:clamp(26px,7vw,34px);line-height:1;letter-spacing:.1em;
+  color:rgba(255,255,255,.055);white-space:nowrap;pointer-events:none;
+}
+#hySplash3.has-photo.play .photo{animation:s3PhotoCustom .6s cubic-bezier(.18,.72,.22,1) both}
+#hySplash3.has-photo.play .custom-brand{animation:s3CustomIn .5s .1s both}
+#hySplash3.has-photo.play .custom-quote{animation:s3CustomIn .55s .35s both}
+#hySplash3.has-photo.play .custom-foot{animation:s3CustomIn .5s .2s both}
+#hySplash3.has-photo.play .custom-watermark{animation:s3WatermarkIn .8s .5s both}
+#hySplash3.exit .custom-brand,
+#hySplash3.exit .custom-quote,
+#hySplash3.exit .custom-foot,
+#hySplash3.exit .custom-watermark{
+  opacity:0;transform:translateY(-6px);
+  transition:opacity .35s ease,transform .35s ease;
+}
+/* 全屏照片不做 Ken Burns：滤镜 + 全屏缩放每帧重栅格化，是中低端机卡顿主因。 */
+/* 校徽带滤镜且面积大，不做持续漂浮，避免每帧重新栅格化。 */
+#hySplash3 .horizon{transform:scaleX(1)}
+#hySplash3.play .horizon{animation:s3Line .7s .1s cubic-bezier(.2,.75,.25,1) both}
+/* 低端机不再跑扫光和扫描线：省两个全屏/全高合成层。 */
+#hySplash3 .light,#hySplash3 .scanline{display:none}
+#hySplash3.play .skip{animation:s3Fade .4s .35s both}
+#hySplash3.play .hero{animation:s3HeroIn .5s .06s cubic-bezier(.18,.72,.22,1) both}
+/* 除主标题和顶部细线外，其余元素直接静态显示，减少逐项动画的合成层。 */
+#hySplash3.play .progress2{animation:s3Progress 2.2s .15s cubic-bezier(.3,.1,.2,1) both}
+#hySplash3.exit .hero,
+#hySplash3.exit .topbar,
+#hySplash3.exit .motto-v,
+#hySplash3.exit .footer2{opacity:0;transform:translateY(-6px);transition:opacity .35s ease,transform .35s ease}
+#hySplash3.exit .emblem{opacity:0;transition:opacity .5s ease}
+#hySplash3.exit .photo{opacity:0;transition:opacity .5s ease}
+#hySplash3.exit .light,#hySplash3.exit .scanline{opacity:0;transition:opacity .3s ease}
+#hySplash3.exit .loading2{opacity:0;transition:opacity .3s ease}
+/* 退出改成整层淡出：不再铺米色纸面，避免首页绘制前空出一整片奶油色。 */
+#hySplash3.exit{pointer-events:none;animation:s3Leave .5s ease both}
+#hySplash3.exit .wipe2{display:none!important}
+#hySplash3.done{display:none}
+
+@keyframes s3Ken{from{transform:scale(1.13)}to{transform:scale(1.04)}}
+@keyframes s3Float{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(-6deg) scale(1.035)}}
+@keyframes s3Line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes s3Fade{from{opacity:.75}to{opacity:1}}
+@keyframes s3Sweep{0%{opacity:0;transform:rotate(18deg) translateX(-10%)}
+  20%{opacity:.9}100%{opacity:0;transform:rotate(18deg) translateX(430%)}}
+@keyframes s3Scan{0%{opacity:0;transform:translateY(0)}12%{opacity:.8}
+  100%{opacity:0;transform:translateY(100vh)}}
+@keyframes s3HeroIn{from{opacity:.82;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes s3Up{from{opacity:.82;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes s3Icon{from{opacity:.82;transform:scale(.92) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes s3Title{from{opacity:.8;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}}
+@keyframes s3Stamp{0%{opacity:0;transform:scale(1.55) rotate(-14deg)}
+  62%{opacity:1;transform:scale(.93) rotate(-6deg)}100%{opacity:1;transform:scale(1) rotate(-7deg)}}
+@keyframes s3Pulse{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.5);opacity:1}}
+@keyframes s3Progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes s3Wipe{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes s3Leave{from{opacity:1}to{opacity:0}}
+@keyframes s3PhotoCustom{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:scale(1)}}
+@keyframes s3CustomIn{from{opacity:.78;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes s3WatermarkIn{from{opacity:0}to{opacity:1}}
+
+@media (max-width:370px){
+  #hySplash3 .title-cn{font-size:62px}
+  #hySplash3 .hero{bottom:188px}
+  #hySplash3.has-photo .custom-brand{left:18px;right:88px}
+  #hySplash3.has-photo .custom-quote{left:20px;right:54px;bottom:112px}
+  #hySplash3.has-photo .custom-quote-text{font-size:18px}
+  #hySplash3.has-photo .custom-motto{font-size:9.5px}
+  #hySplash3.has-photo .custom-status{font-size:8px}
+  #hySplash3.has-photo .custom-watermark{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  #hySplash3.play .photo,#hySplash3.play .emblem,#hySplash3.play .horizon,
+  #hySplash3.play .light,#hySplash3.play .scanline,#hySplash3.play .skip,
+  #hySplash3.play .hero,#hySplash3.play .kicker,#hySplash3.play .app-icon,
+  #hySplash3.play .title-cn,#hySplash3.play .title-sub,#hySplash3.play .motto-v,
+  #hySplash3.play .tags2,#hySplash3.play .seal2,#hySplash3.play .loading2,
+  #hySplash3.play .progress2,#hySplash3.play .custom-brand,
+  #hySplash3.play .custom-quote,#hySplash3.play .custom-foot,
+  #hySplash3.play .custom-watermark{animation:none!important;opacity:1!important;transform:none!important}
+  #hySplash3 .hero{opacity:1}
+  #hySplash3.exit .hero,#hySplash3.exit .motto-v,#hySplash3.exit .photo,
+  #hySplash3.exit .emblem,#hySplash3.exit .custom-brand,
+  #hySplash3.exit .custom-quote,#hySplash3.exit .custom-foot,
+  #hySplash3.exit .custom-watermark{opacity:0;transition:opacity .2s ease}
+  #hySplash3.exit .wipe2{animation:none!important;transform:translateY(0)}
+}

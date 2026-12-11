@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 原生启动窗口只铺深海底色，不再显示黑底＋图标；
+     进入 WebView 后由 V3「山河入卷」接管，颜色衔接不会闪白/闪黑。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <color android:color="@color/splash_bg" />
+    </item>
+</layer-list>

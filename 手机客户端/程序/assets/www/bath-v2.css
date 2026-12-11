@@ -1,0 +1,210 @@
+/* 洗浴 v2：生活服务界面。只作用于 .bx 根节点，不覆盖现有页面。 */
+#page-bath > .page-hero{display:none}
+#page-bath{padding-top:6px}
+#page-bath #bathBleBox{margin:0}
+#page-bath #bathLoginBox:empty{display:none}
+.bx{
+  --bx-ink:#1E2A27; --bx-muted:#77817C; --bx-jade:#2F6B5E; --bx-deep:#173C36;
+  --bx-soft:#E4EEE9; --bx-line:#E5E0D5; --bx-paper:#FFFDF8; --bx-amber:#B07A2A;
+  --bx-coral:#B04A3F; color:var(--bx-ink);
+  padding:4px 2px 96px;
+}
+.bx *{box-sizing:border-box}
+.bx-top{display:grid;grid-template-columns:38px 1fr 38px;align-items:center;gap:8px;padding:2px 2px 0}
+.bx-kicker{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--bx-jade);text-transform:uppercase}
+.bx-back{width:32px;height:32px;border:1px solid var(--bx-line);border-radius:50%;background:var(--bx-paper);
+  color:var(--bx-ink);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0 0 2px}
+.bx-title{text-align:center;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.bx-help{width:32px;height:32px;border-radius:50%;border:1px solid var(--bx-line);background:var(--bx-paper);
+  color:#7C857F;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0}
+.bx-room{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 0}
+.bx-room b{font-size:13px;font-weight:700;letter-spacing:.01em}
+.bx-room small{display:block;color:var(--bx-muted);font-size:11px;margin-top:3px}
+.bx-change{border:1px solid var(--bx-line);border-radius:999px;background:var(--bx-paper);
+  color:var(--bx-jade);font-size:12px;font-weight:700;padding:6px 12px;font-family:inherit}
+.bx-change:active{background:#EFF6F2}
+.bx-h1{font-size:24px;line-height:1.2;letter-spacing:-.03em;margin:20px 2px 8px;font-weight:800}
+.bx-lead{font-size:13px;line-height:1.75;color:#69736E;margin:0 2px}
+.bx-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 10px 2px}
+.bx-orb{width:116px;height:116px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 34% 28%,#F4FAF7 0%,#DDEBE5 44%,#C9DDD5 100%);
+  box-shadow:0 18px 36px rgba(47,107,94,.16),inset 0 0 0 1px rgba(255,255,255,.7)}
+.bx-orb:before,.bx-orb:after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(47,107,94,.17)}
+.bx-orb:before{inset:12px}.bx-orb:after{inset:25px;border-style:dashed;opacity:.7}
+.bx-orb svg{width:40px;height:40px;color:var(--bx-jade)}
+.bx-hero h2{font-size:21px;letter-spacing:-.03em;margin:14px 0 6px}
+.bx-hero p{font-size:12.5px;line-height:1.6;color:#69736E;margin:0;max-width:300px}
+.bx-hero .bx-note{margin-top:8px;font-size:11px;color:#8B948E}
+.bx-card{background:var(--bx-paper);border:1px solid var(--bx-line);border-radius:22px;padding:13px;margin-top:10px}
+.bx-card.ok{border-color:#CFE0D8;background:linear-gradient(160deg,#FFFDF8,#EFF6F2)}
+.bx-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bx-muted{color:var(--bx-muted)}.bx-tiny{font-size:11px}.bx-small{font-size:12px}
+.bx-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.bx-pill.ok{background:var(--bx-soft);color:var(--bx-jade)}
+.bx-pill.warn{background:#F7EEDC;color:var(--bx-amber)}
+.bx-pill.bad{background:#F7E3DF;color:var(--bx-coral)}
+.bx-dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(47,107,94,.1)}
+.bx-btn{width:100%;border:0;border-radius:17px;padding:15px 18px;font-size:15px;font-weight:800;
+  letter-spacing:.02em;font-family:inherit;cursor:pointer;transition:transform .15s ease,filter .15s ease}
+.bx-btn:active{transform:scale(.985)}
+.bx-btn.primary{background:var(--bx-jade);color:#fff;box-shadow:0 12px 24px rgba(47,107,94,.2)}
+.bx-btn.coral{background:var(--bx-coral);color:#fff;box-shadow:0 12px 24px rgba(176,74,63,.18)}
+.bx-btn.soft{background:#EEF4F1;color:var(--bx-jade);border:1px solid #DCE8E1}
+/* 次要按钮不能做成“一行小字”：透明底会让人不知道能不能点。 */
+.bx-btn.ghost{background:#F7F4EC;color:#3E4A45;font-weight:700;font-size:14px;
+  padding:13px 16px;border:1px solid #E5E0D5;box-shadow:0 6px 14px rgba(30,42,39,.05)}
+.bx-btn.ghost:active{background:#EFEADF;filter:none}
+.bx-btn[disabled]{opacity:.5;pointer-events:none;box-shadow:none}
+.bx-actions{margin-top:12px;display:flex;flex-direction:column;gap:4px}
+.bx-dual{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 2px 0}
+.bx-dual-opt{border:1px solid var(--bx-line);background:var(--bx-paper);border-radius:20px;
+  padding:14px 13px;text-align:left;display:flex;flex-direction:column;gap:6px;font-family:inherit;
+  color:var(--bx-ink);min-height:150px;box-shadow:0 8px 18px rgba(30,42,39,.05);cursor:pointer}
+.bx-dual-opt:active{transform:scale(.985)}
+.bx-dual-ic{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  background:var(--bx-soft);color:var(--bx-jade);margin-bottom:4px;flex:none}
+.bx-dual-opt:nth-child(2) .bx-dual-ic{background:#F7EEDC;color:var(--bx-amber)}
+.bx-dual-ic svg{width:21px;height:21px}
+.bx-dual-opt b{font-size:14px;letter-spacing:.01em}
+.bx-dual-opt small{font-size:10.5px;line-height:1.55;color:var(--bx-muted);font-weight:500}
+.bx-footnote{text-align:center;font-size:10px;line-height:1.6;color:#8B948E;margin-top:10px}
+.bx-device{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:17px;background:#F4F1E9;
+  border:1px solid #E7E1D5;margin-top:12px}
+.bx-device .ic{width:38px;height:38px;border-radius:12px;background:var(--bx-paper);display:flex;align-items:center;
+  justify-content:center;color:var(--bx-jade);flex:none;font-size:18px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.bx-device b{display:block;font-size:13px}.bx-device small{display:block;font-size:11px;color:#818A84;margin-top:2px}
+.bx-signal{display:flex;align-items:flex-end;gap:2px;height:14px;flex:none}
+.bx-signal i{width:3px;border-radius:2px;background:var(--bx-jade);opacity:.9}
+.bx-signal i:nth-child(1){height:5px}.bx-signal i:nth-child(2){height:8px}
+.bx-signal i:nth-child(3){height:11px}.bx-signal i:nth-child(4){height:14px}
+.bx-steps{margin:16px 2px 0}
+.bx-step{display:flex;gap:13px;padding:13px 0;position:relative}
+.bx-step:not(:last-child):after{content:"";position:absolute;left:14px;top:40px;bottom:-3px;width:1px;background:#DDE3DE}
+.bx-step .sd{width:29px;height:29px;border-radius:50%;flex:0 0 29px;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;background:#EEF1EC;color:#8B948E;position:relative;z-index:1}
+.bx-step .sd.ok{background:var(--bx-jade);color:#fff}
+.bx-step .sd.now{background:var(--bx-soft);color:var(--bx-jade);box-shadow:0 0 0 5px rgba(47,107,94,.07)}
+.bx-step b{display:block;font-size:13px;margin-top:3px}
+.bx-step small{display:block;font-size:11px;color:#818A84;margin-top:3px;line-height:1.55}
+.bx-spin{width:13px;height:13px;border:2px solid rgba(47,107,94,.2);border-top-color:var(--bx-jade);border-radius:50%;
+  animation:bxspin 1s linear infinite}
+@keyframes bxspin{to{transform:rotate(360deg)}}
+.bx-section{font-size:11px;font-weight:800;letter-spacing:.13em;color:#909891;margin:14px 2px 7px}
+.bx-balance{background:linear-gradient(145deg,#173C36,#24574D);color:#fff;border-radius:22px;padding:14px;
+  box-shadow:0 16px 30px rgba(23,60,54,.18)}
+.bx-balance small{color:rgba(255,255,255,.64);font-size:11px}
+.bx-balance b{font-size:24px;letter-spacing:-.03em}
+.bx-balance .clock{font-size:11px;color:rgba(255,255,255,.72);line-height:1.7;text-align:right}
+.bx-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.bx-tags span{font-size:10px;padding:4px 8px;border-radius:9px;background:rgba(255,255,255,.09);color:rgba(255,255,255,.82)}
+.bx-session{background:linear-gradient(155deg,#14352F 0%,#245A4F 58%,#2D6B5E 100%);color:#fff;border-radius:28px;
+  padding:24px 20px 20px;margin-top:14px;position:relative;overflow:hidden;
+  box-shadow:0 22px 42px rgba(20,53,47,.26)}
+.bx-session:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-90px;top:-105px;background:rgba(255,255,255,.07)}
+.bx-session:after{content:"";position:absolute;width:145px;height:145px;border-radius:50%;left:-80px;bottom:-85px;background:rgba(255,255,255,.05)}
+.bx-session .live{display:inline-flex;align-items:center;gap:8px;font-size:11px;color:#CFEDE3}
+.bx-session .live i{width:6px;height:6px;border-radius:50%;background:#8EE0C4;box-shadow:0 0 0 5px rgba(142,224,196,.12)}
+.bx-timer{font-size:50px;font-weight:800;letter-spacing:-.05em;margin:16px 0 3px;font-variant-numeric:tabular-nums}
+.bx-session .state{font-size:12px;color:rgba(255,255,255,.75)}
+.bx-stats{display:flex;gap:10px;margin-top:20px;position:relative;z-index:1}
+.bx-stats div{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:15px;padding:11px}
+.bx-stats small{display:block;font-size:10px;color:rgba(255,255,255,.6)}
+.bx-stats b{display:block;font-size:15px;margin-top:4px}
+.bx-session .hint{margin-top:14px;font-size:10px;color:rgba(255,255,255,.55);line-height:1.6;position:relative;z-index:1}
+.bx-result{padding:8px 2px 0}
+.bx-success{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 10px 0}
+.bx-ring{width:86px;height:86px;border-radius:50%;background:var(--bx-soft);display:flex;align-items:center;justify-content:center;
+  color:var(--bx-jade);box-shadow:0 14px 28px rgba(47,107,94,.13)}
+.bx-success h2{font-size:23px;margin:18px 0 7px;letter-spacing:-.03em}
+.bx-success p{font-size:12px;color:#77817C;margin:0;line-height:1.7}
+.bx-summary{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.bx-summary div{background:#F4F1E9;border:1px solid #E7E1D5;border-radius:16px;padding:12px}
+.bx-summary small{display:block;font-size:10px;color:#858E88}
+.bx-summary b{display:block;font-size:16px;margin-top:4px;letter-spacing:-.02em}
+.bx-statusline{margin-top:12px;display:flex;align-items:center;gap:7px;font-size:11px;color:#6C7771}
+.bx-error{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 2px 0}
+.bx-error-orb{width:136px;height:136px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF9F2,#F4E8D8);
+  display:flex;align-items:center;justify-content:center;color:var(--bx-amber);margin:10px auto 0;
+  box-shadow:0 18px 36px rgba(176,122,42,.12)}
+.bx-error h2{font-size:22px;margin:20px 0 7px;letter-spacing:-.03em}
+.bx-error p{font-size:12px;color:#77817C;line-height:1.7;margin:0;max-width:290px}
+.bx-checks{margin-top:16px;width:100%;display:flex;flex-direction:column;gap:8px}
+.bx-check{display:flex;gap:10px;align-items:flex-start;font-size:11px;color:#5F6A64;line-height:1.55;
+  background:var(--bx-paper);border:1px solid var(--bx-line);border-radius:14px;padding:11px 12px;text-align:left}
+.bx-check i{width:17px;height:17px;border-radius:50%;background:var(--bx-soft);color:var(--bx-jade);font-style:normal;
+  font-size:10px;display:flex;align-items:center;justify-content:center;flex:0 0 17px;margin-top:1px;font-weight:800}
+.bx-tech{margin-top:18px;border-top:1px solid var(--bx-line);padding-top:10px}
+.bx-tech summary{font-size:10px;color:#98A09B;cursor:pointer;list-style:none;text-align:center}
+.bx-tech summary::-webkit-details-marker{display:none}
+.bx-tech .bx-muted{font-size:10px;line-height:1.7;margin-top:8px;word-break:break-all}
+.bx-roomlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.bx-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;
+  background:var(--bx-paper);border:1px solid var(--bx-line);border-radius:16px;padding:13px 14px;font-family:inherit}
+.bx-choice b{font-size:13px;display:block;color:var(--bx-ink)}
+.bx-choice small{font-size:10px;color:var(--bx-muted);display:block;margin-top:3px}
+.bx-choice .go{color:var(--bx-jade);font-size:18px;flex:none}
+.bx-choice.on{border-color:#CFE0D8;background:#EFF6F2}
+.bx-crumb{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--bx-muted);margin:12px 2px 0;flex-wrap:wrap}
+.bx-crumb b{color:var(--bx-jade)}
+.bx-loading{display:flex;align-items:center;justify-content:center;gap:9px;padding:26px 0;color:var(--bx-muted);font-size:12px}
+.bx-empty{padding:22px 10px;text-align:center;font-size:12px;color:var(--bx-muted);line-height:1.7}
+.bx-warn{background:#FBF3E5;border:1px solid #EFDFC4;border-radius:15px;padding:11px 12px;font-size:11px;
+  line-height:1.6;color:#7A5B2A;margin-top:12px}
+/* 只有账单页的面包屑返回用胶囊样式；顶部圆形返回按钮由 .bx-top .bx-back 控制。 */
+.bx-crumb .bx-back{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--bx-line);
+  border-radius:999px;background:var(--bx-paper);color:var(--bx-jade);
+  font-size:12px;font-weight:700;padding:6px 12px;font-family:inherit}
+
+/* P8：换寝室多级页面：一个返回、路径导航、方向性转场 */
+.bx-back svg{width:17px;height:17px}
+.bx-pick-head{margin:16px 2px 2px}
+.bx-pick-head .bx-kicker{display:block;margin-bottom:5px}
+.bx-pick-head .bx-h1{margin:0}
+.bx-trail{display:flex;align-items:center;gap:7px;margin:11px 2px 0;
+  font-size:11.5px;color:var(--bx-muted);flex-wrap:wrap}
+.bx-trail span{white-space:nowrap}
+.bx-trail span.now{color:var(--bx-jade);font-weight:800}
+.bx-trail span.done{color:#3E4A45;font-weight:600}
+.bx-trail i{font-style:normal;color:#BFC8C2}
+.bx-roomlist{margin-top:13px;gap:9px}
+.bx-choice{min-height:62px;border-radius:18px;padding:11px 13px;
+  box-shadow:0 5px 14px rgba(30,42,39,.045);transition:transform .15s ease,background .15s ease}
+.bx-choice:active{transform:scale(.988);background:#F5F2EA}
+.bx-choice-no{width:31px;height:31px;border-radius:11px;background:#F2F0E8;
+  color:var(--bx-muted);display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:800;flex:none}
+.bx-choice-main{flex:1;min-width:0}
+.bx-choice.on .bx-choice-no{background:var(--bx-jade);color:#fff}
+.bx-choice.on{box-shadow:0 8px 20px rgba(47,107,94,.12)}
+/* 只有返回按钮用圆形；账单面包屑里的返回改成文字链接，不再叠成一坨 */
+.bx-crumb .bx-back{border:0;background:none;padding:0;border-radius:0;font-size:12px}
+.bx-in-next{animation:bxSlideNext .26s cubic-bezier(.22,1,.36,1) both}
+.bx-in-back{animation:bxSlideBack .24s cubic-bezier(.22,1,.36,1) both}
+.bx-in-fade{animation:bxFadeIn .2s ease both}
+.bx-in-next .bx-choice,.bx-in-back .bx-choice{animation:bxChoiceIn .26s cubic-bezier(.22,1,.36,1) both;
+  animation-delay:calc(var(--i) * 26ms)}
+@keyframes bxSlideNext{from{opacity:.25;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes bxSlideBack{from{opacity:.25;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes bxFadeIn{from{opacity:.4}to{opacity:1}}
+@keyframes bxChoiceIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+body.reduce-motion .bx-in-next,body.reduce-motion .bx-in-back,body.reduce-motion .bx-in-fade,
+body.reduce-motion .bx-in-next .bx-choice,body.reduce-motion .bx-in-back .bx-choice{animation:none}
+
+/* 连接/重连页：用一个稳定的进度条代替整块大圆盘反复闪烁。 */
+.bx-connect{margin:18px 2px 0;padding:26px 20px 22px;border-radius:24px;text-align:center;
+  background:linear-gradient(165deg,#FFFDF8,#F1F6F3);border:1px solid var(--bx-line);
+  box-shadow:0 14px 30px rgba(30,42,39,.06)}
+.bx-connect-ring{width:62px;height:62px;margin:0 auto 14px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;background:var(--bx-soft);color:var(--bx-jade)}
+.bx-connect-ring .bx-spin{width:22px;height:22px;border-width:2px}
+.bx-connect h2{margin:0 0 6px;font-size:19px;letter-spacing:-.02em}
+.bx-connect p{margin:0;font-size:12px;line-height:1.65;color:var(--bx-muted)}
+.bx-connect-bar{height:4px;margin:18px auto 12px;max-width:220px;border-radius:999px;overflow:hidden;
+  background:rgba(47,107,94,.12)}
+.bx-connect-bar i{display:block;width:38%;height:100%;border-radius:999px;background:var(--bx-jade);
+  animation:bxConnectBar 1.6s ease-in-out infinite}
+.bx-connect-msg{font-size:11px;line-height:1.6;color:#7D8882;min-height:17px}
+@keyframes bxConnectBar{0%{transform:translateX(-110%)}55%{transform:translateX(120%)}100%{transform:translateX(260%)}}
+.bx-dual-opt{min-height:132px}
+body.mode-dark .bx-connect{background:linear-gradient(165deg,#1B2431,#16231F);border-color:var(--bx-line)}
+body.reduce-motion .bx-connect-bar i{animation:none;width:100%}

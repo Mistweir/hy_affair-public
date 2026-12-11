@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">校园事务台</string>
+    <string name="shortcut_tt_short">本周课表</string>
+    <string name="shortcut_tt_long">打开本周课表</string>
+    <string name="shortcut_xg_short">学工事务</string>
+    <string name="shortcut_xg_long">打开学工事务</string>
+    <string name="shortcut_pay_short">缴费</string>
+    <string name="shortcut_pay_long">打开缴费入口</string>
+</resources>

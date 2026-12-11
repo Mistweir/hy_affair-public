@@ -1,0 +1,129 @@
+/* ============================================================
+   校园事务台 · Design System
+   在既有风格之上补一层统一语言：间距、圆角、状态、焦点、动效。
+   只新增 token 与状态组件，不重写既有页面；style.css 仍负责布局主体。
+   ============================================================ */
+:root{
+  /* 间距：4 的倍数，窄屏不靠魔法数字 */
+  --ds-s1:4px;  --ds-s2:8px;  --ds-s3:12px; --ds-s4:16px;
+  --ds-s5:20px; --ds-s6:24px; --ds-s7:32px;
+
+  /* 圆角与层级 */
+  --ds-r-xs:8px; --ds-r-sm:10px; --ds-r-md:14px; --ds-r-lg:20px; --ds-r-pill:999px;
+  --ds-shadow-1:0 1px 2px rgba(23,32,51,.06),0 4px 14px rgba(23,32,51,.04);
+  --ds-shadow-2:0 10px 30px rgba(23,32,51,.12),0 2px 8px rgba(23,32,51,.06);
+
+  /* 动效：短、稳、可关闭 */
+  --ds-ease:cubic-bezier(.22,.61,.36,1);
+  --ds-dur-1:140ms; --ds-dur-2:220ms; --ds-dur-3:360ms;
+
+  /* 语义色（与既有主题变量同源，深色/高对比下自动跟随） */
+  --ds-bg:var(--paper);
+  --ds-surface:var(--card);
+  --ds-surface-2:var(--paper-2);
+  --ds-text:var(--ink);
+  --ds-text-2:var(--ink-2);
+  --ds-text-muted:var(--muted);
+  --ds-border:var(--line);
+  --ds-border-soft:var(--line-2);
+  --ds-accent:var(--seal);
+  --ds-accent-soft:var(--seal-soft);
+  --ds-ok:var(--ok);
+  --ds-ok-soft:var(--jade-soft);
+  --ds-warn:var(--warn);
+  --ds-danger:var(--danger);
+
+  /* 焦点：内层纸色 + 外层校印红，深色下也清楚 */
+  --ds-focus:0 0 0 2px var(--card),0 0 0 4px var(--seal);
+  --ds-focus-inset:inset 0 0 0 2px var(--seal);
+}
+
+/* 可访问焦点：只对键盘可见，不改变鼠标/触摸手感 */
+:where(button,a,[role="button"],input,select,textarea,[tabindex]):focus-visible{
+  outline:none;
+  box-shadow:var(--ds-focus);
+  border-radius:var(--ds-r-sm);
+}
+:where(.btn,.chip,.seg button,.tab,.notif,[role="button"]){
+  touch-action:manipulation;
+}
+
+/* 状态语言：加载 / 空 / 错误 / 离线 / 禁用 共用一个骨架 */
+.ds-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:var(--ds-s2);padding:var(--ds-s6) var(--ds-s4);text-align:center;
+  color:var(--ds-text-muted);font-size:12.5px;line-height:1.65;
+}
+.ds-state.ds-state-inline{flex-direction:row;justify-content:flex-start;text-align:left;padding:var(--ds-s3)}
+.ds-state .ds-state-icon{
+  display:grid;place-items:center;width:42px;height:42px;flex:none;
+  border-radius:var(--ds-r-md);background:var(--ds-surface-2);
+  border:1px solid var(--ds-border-soft);color:var(--ds-accent);
+}
+.ds-state .ds-state-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.ds-state b{font-size:13.5px;color:var(--ds-text);font-weight:600}
+.ds-state p{margin:0;max-width:34em}
+.ds-state .ds-state-actions{display:flex;gap:var(--ds-s2);margin-top:var(--ds-s1);flex-wrap:wrap;justify-content:center}
+.ds-state-error .ds-state-icon{color:var(--ds-danger);background:var(--seal-soft)}
+.ds-state-offline .ds-state-icon{color:var(--ds-warn)}
+.ds-state-loading .ds-state-icon{color:var(--ds-accent)}
+
+/* 骨架屏：只在状态区使用，避免整页闪烁 */
+.ds-skeleton{position:relative;overflow:hidden;background:var(--ds-surface-2);
+  border:1px solid var(--ds-border-soft);border-radius:var(--ds-r-sm)}
+.ds-skeleton::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.46),transparent);
+  transform:translateX(-100%);animation:dsShimmer 1.4s var(--ds-ease) infinite}
+@keyframes dsShimmer{to{transform:translateX(100%)}}
+
+/* 徽标 / 胶囊 / 行：统一状态色，不靠单一红绿 */
+.ds-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;
+  border-radius:var(--ds-r-pill);font-size:10.5px;font-weight:600;
+  background:var(--ds-surface-2);color:var(--ds-text-muted);border:1px solid var(--ds-border-soft)}
+.ds-badge-ok{background:var(--ds-ok-soft);color:var(--ds-ok);border-color:transparent}
+.ds-badge-warn{background:#F6EBD8;color:var(--ds-warn);border-color:transparent}
+.ds-badge-danger{background:var(--seal-soft);color:var(--ds-danger);border-color:transparent}
+.ds-badge-accent{background:var(--ds-accent-soft);color:var(--ds-accent);border-color:transparent}
+
+.ds-card{background:var(--ds-surface);border:1px solid var(--ds-border-soft);
+  border-radius:var(--ds-r-md);box-shadow:var(--ds-shadow-1)}
+.ds-card-flat{box-shadow:none}
+.ds-divider{height:1px;background:var(--ds-border-soft);border:0;margin:var(--ds-s3) 0}
+
+/* 排版刻度：长标题换行、数字等宽 */
+.ds-t1{font-size:19px;line-height:1.35;font-weight:650;letter-spacing:-.01em;overflow-wrap:anywhere}
+.ds-t2{font-size:15px;line-height:1.45;font-weight:600;overflow-wrap:anywhere}
+.ds-t3{font-size:13px;line-height:1.55;font-weight:500;overflow-wrap:anywhere}
+.ds-meta{font-size:11px;line-height:1.5;color:var(--ds-text-muted);overflow-wrap:anywhere}
+.ds-num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+/* 仅屏幕阅读器 */
+.ds-sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* 禁用态：只降透明，不改变布局；按钮仍可由读屏识别 disabled */
+.ds-disabled,[aria-disabled="true"],:disabled{opacity:.52;pointer-events:none}
+
+/* 动效降级：系统设置或应用内“减少动态效果”都生效 */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{
+  animation-duration:.01ms!important;animation-iteration-count:1!important;
+  transition-duration:.01ms!important;scroll-behavior:auto!important
+}
+
+/* 高对比：不换色，只加强边界 */
+@media (prefers-contrast:more){
+  :root{--ds-border:var(--ink-2);--ds-border-soft:var(--muted)}
+  .ds-card,.ds-state .ds-state-icon{outline:1px solid var(--ds-border)}
+}
+
+/* 窄屏：状态区不横向溢出 */
+@media (max-width:340px){
+  .ds-state{padding:var(--ds-s5) var(--ds-s3)}
+  .ds-state .ds-state-actions{flex-direction:column;width:100%}
+  .ds-state .ds-state-actions .btn{width:100%}
+}

@@ -1,0 +1,299 @@
+/* 洗浴 V5 · 精简版
+   保留纸面与细刻度，但去掉大段英文、装饰性剖面图和重复状态表。
+   目标：一页只留一个主信息区 + 一个主操作，字号和触控不打折。 */
+
+#page-bath .hs {
+  background: #F7F8F4;
+  background-image: linear-gradient(180deg, #FAFBF7 0%, #F2F5EF 100%);
+}
+body.mode-dark #page-bath .hs {
+  background: #101715;
+  background-image: linear-gradient(180deg, #121A18 0%, #0F1614 100%);
+}
+
+/* 左侧只保留细轴和小圆点，不再有红色游标和刻度噪声。 */
+#page-bath .hs-rail { width: 12px; }
+#page-bath .hs-axis { left: 6px; top: 18px; bottom: 18px; }
+#page-bath .hs-stop { left: -16px; }
+#page-bath .hs-stop i {
+  left: 17px; top: 17px; width: 6px; height: 6px;
+  border: 0; background: var(--hs-line2);
+}
+#page-bath .hs-stop.on i {
+  background: var(--hs-blue);
+  box-shadow: 0 0 0 4px var(--hs-blue-soft);
+}
+#page-bath .hs-marker { display: none; }
+#page-bath .hs-pager { margin-left: 12px; }
+#page-bath .hs-page { padding: 14px 16px 18px; }
+#page-bath .hs-page + .hs-page { border-top: 0; }
+#page-bath .hs-page-surface,
+#page-bath .hs-page-room { background: none; }
+
+#page-bath .hs-foot {
+  margin-top: auto; padding-top: 12px; border-top: 0;
+  font: 10px var(--hs-sans); letter-spacing: 0; color: var(--hs-faint);
+}
+#page-bath .hs-foot b,
+#page-bath .hs-foot span { font: 10px var(--hs-sans); color: var(--hs-muted); letter-spacing: 0; }
+
+/* 统一页头：小标签 + 标题 + 一句说明。 */
+#page-bath .hs-mast {
+  padding: 4px 0 12px; border-top: 2px solid var(--hs-blue);
+  background: none;
+}
+#page-bath .hs-mast h1 {
+  margin: 6px 0 0; font: 650 30px/1.1 var(--hs-sans);
+  letter-spacing: -.03em;
+}
+#page-bath .hs-mast-sm h1 { font-size: 26px; }
+#page-bath .hs-mast p {
+  margin: 6px 0 0; max-width: none;
+  font: 13px/1.5 var(--hs-sans); color: var(--hs-muted);
+}
+#page-bath .hs-kicker {
+  font: 11px var(--hs-sans); letter-spacing: .04em;
+  color: var(--hs-muted); text-transform: none;
+}
+#page-bath .hs-rule,
+#page-bath .hs-depth { display: none; }
+
+/* 概览：余额卡、消费小折线、记录。 */
+#page-bath .hs-balance {
+  margin-top: 14px; padding: 14px;
+  border: 1px solid var(--hs-line); border-radius: 14px;
+  background: rgba(255, 255, 255, .56);
+}
+body.mode-dark #page-bath .hs-balance { background: rgba(255, 255, 255, .035); }
+#page-bath .hs-balance-top {
+  font: 12px var(--hs-sans); letter-spacing: 0; color: var(--hs-muted);
+}
+#page-bath .hs-refresh {
+  margin: -10px -8px -10px 0; min-width: 44px; min-height: 44px;
+  font: 12px var(--hs-sans);
+}
+#page-bath .hs-balance-row { margin-top: 2px; gap: 12px; align-items: flex-start; }
+#page-bath .hs-balance-value {
+  font: 650 38px/1.1 var(--hs-sans); letter-spacing: -.04em; color: var(--hs-ink);
+}
+#page-bath .hs-balance-value small {
+  margin-left: 4px; font: 12px var(--hs-sans); color: var(--hs-muted);
+}
+#page-bath .hs-balance-note {
+  margin-top: 6px; font: 12px/1.5 var(--hs-sans); color: var(--hs-muted);
+}
+#page-bath .hs-scan {
+  width: auto; height: 44px; padding: 0 12px; border-radius: 10px;
+  flex-direction: row; gap: 6px; background: var(--hs-plate2);
+}
+#page-bath .hs-scan svg { width: 18px; height: 18px; }
+#page-bath .hs-scan span { font: 12px var(--hs-sans); }
+#page-bath .hs-recharge {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hs-line);
+}
+#page-bath .hs-recharge::before {
+  content: "热水充值"; margin-right: auto;
+  font: 12px var(--hs-sans); color: var(--hs-muted);
+}
+#page-bath .hs-recharge button {
+  min-width: 64px; min-height: 44px; padding: 0 14px;
+  border-radius: 10px; font: 600 13px var(--hs-sans);
+}
+#page-bath .hs-recharge button i { display: none; }
+
+#page-bath .hs-profile {
+  margin-top: 14px; padding: 12px 14px 8px;
+  border: 1px solid var(--hs-line); border-radius: 14px;
+  background: rgba(255, 255, 255, .56);
+}
+body.mode-dark #page-bath .hs-profile { background: rgba(255, 255, 255, .035); }
+#page-bath .hs-profile-head {
+  font: 12px var(--hs-sans); letter-spacing: 0; color: var(--hs-muted);
+}
+#page-bath .hs-profile-head span:last-child { color: var(--hs-ink2); }
+#page-bath .hs-profile svg { height: 58px; margin-top: 6px; }
+#page-bath .hs-profile-note { display: none; }
+
+#page-bath .hs-ledger { margin-top: 16px; }
+#page-bath .hs-sec-head {
+  padding: 0 0 2px; border-top: 0;
+  font: 12px var(--hs-sans); letter-spacing: 0; color: var(--hs-muted);
+}
+#page-bath .hs-sec-head b { font-size: 15px; color: var(--hs-ink); }
+#page-bath .hs-sec-head button {
+  min-width: 44px; min-height: 44px; padding: 0 4px;
+  font: 12px var(--hs-sans); color: var(--hs-blue);
+}
+#page-bath .hs-layer {
+  grid-template-columns: 86px minmax(0, 1fr) auto 12px;
+  gap: 8px; min-height: 48px; padding: 10px 0;
+  border-top: 1px solid var(--hs-line);
+}
+#page-bath .hs-layer::before { display: none; }
+#page-bath .hs-layer-date { font: 11px var(--hs-sans); color: var(--hs-muted); }
+#page-bath .hs-layer b { font: 13px var(--hs-sans); color: var(--hs-ink2); }
+#page-bath .hs-layer-amt { font: 13px var(--hs-sans); color: var(--hs-ink); }
+#page-bath .hs-layer i { font-size: 14px; color: var(--hs-faint); }
+#page-bath .hs-rec-empty b { font-size: 13px; }
+#page-bath .hs-rec-empty small { font-size: 12px; }
+
+/* 我的寝室：房间摘要 + 右滑。 */
+#page-bath .hs-room-head {
+  align-items: flex-end; padding: 4px 0 12px;
+  border-top: 2px solid var(--hs-blue);
+}
+#page-bath .hs-room-head h1 {
+  margin: 6px 0 0; font: 650 30px/1.1 var(--hs-sans); letter-spacing: -.03em;
+}
+#page-bath .hs-room-head p {
+  margin: 6px 0 0; font: 12px/1.5 var(--hs-sans); color: var(--hs-muted);
+}
+#page-bath .hs-room-coord { font: 12px var(--hs-sans); color: var(--hs-muted); }
+#page-bath .hs-room-summary {
+  margin-top: 12px; padding: 0 14px;
+  border: 1px solid var(--hs-line); border-radius: 14px;
+  background: rgba(255, 255, 255, .56);
+}
+body.mode-dark #page-bath .hs-room-summary { background: rgba(255, 255, 255, .035); }
+#page-bath .hs-room-status {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 0; border-bottom: 1px solid var(--hs-line);
+  font: 13px var(--hs-sans);
+}
+#page-bath .hs-room-status b { font-weight: 600; }
+#page-bath .hs-state {
+  margin-left: auto; padding: 3px 8px; border-radius: 999px;
+  background: var(--hs-plate2); color: var(--hs-muted);
+  font: 11px var(--hs-sans);
+}
+#page-bath .hs-state.on { background: var(--hs-algae-soft); color: var(--hs-algae); }
+#page-bath .hs-specs { gap: 0 16px; border-top: 0; }
+#page-bath .hs-specs div {
+  padding: 10px 0; border-bottom: 1px solid var(--hs-line);
+  font: 11px var(--hs-sans); color: var(--hs-muted);
+}
+#page-bath .hs-specs b { font: 12px var(--hs-sans); color: var(--hs-ink2); }
+
+#page-bath .hs-slide { margin-top: 16px; padding-top: 0; }
+#page-bath .hs-slide-head span:first-child { font: 600 13px var(--hs-sans); }
+#page-bath .hs-slide-head span:last-child { font: 13px var(--hs-sans); color: var(--hs-blue); }
+#page-bath .hs-slide-track { height: 52px; margin-top: 6px; border-radius: 12px; }
+#page-bath .hs-slide-knob {
+  left: calc(var(--p) * (100% - 46px)); top: 2px;
+  width: 46px; height: 46px; font-size: 15px;
+}
+#page-bath .hs-slide-hint { left: 60px; font: 12px var(--hs-sans); letter-spacing: 0; }
+#page-bath .hs-slide-reason { font: 12px/1.55 var(--hs-sans); }
+#page-bath .hs-recent-line {
+  grid-template-columns: auto 1fr auto;
+  margin-top: 14px; padding-top: 12px;
+  font: 12px var(--hs-sans);
+}
+#page-bath .hs-recent-line b { font: 12px var(--hs-sans); }
+#page-bath .hs-recent-line button {
+  min-height: 44px; padding: 0 4px; font: 12px var(--hs-sans);
+}
+
+/* 蓝牙：一个状态卡 + 一个主操作。 */
+#page-bath .hs-card {
+  margin-top: 14px; padding: 0 14px;
+  border: 1px solid var(--hs-line); border-radius: 14px;
+  background: rgba(255, 255, 255, .56);
+}
+body.mode-dark #page-bath .hs-card { background: rgba(255, 255, 255, .035); }
+#page-bath .hs-ble-card .hs-status {
+  margin-top: 0; padding: 13px 0; border-bottom: 1px solid var(--hs-line);
+  font: 13px var(--hs-sans);
+}
+#page-bath .hs-ble-card .hs-status b { font: 12px var(--hs-sans); }
+#page-bath .hs-actions { margin-top: 14px; padding-top: 0; }
+#page-bath .hs-warn { margin-top: 10px; font: 12px/1.6 var(--hs-sans); }
+#page-bath .hs-load { padding: 12px 0; font: 12px var(--hs-sans); }
+
+/* 联网：两段式选择 + 当前系统寝室列表。 */
+#page-bath .hs-seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  margin-top: 14px; padding: 4px;
+  border: 1px solid var(--hs-line); border-radius: 12px;
+  background: var(--hs-plate2);
+}
+#page-bath .hs-seg button {
+  min-height: 44px; padding: 0 8px;
+  border: 0; border-radius: 9px; background: none;
+  font: 600 13px var(--hs-sans); color: var(--hs-muted);
+}
+#page-bath .hs-seg button.on { background: var(--hs-blue); color: #F7F8F3; }
+#page-bath .hs-seg button.on.pine { background: var(--hs-algae); }
+body.mode-dark #page-bath .hs-seg button.on { background: #2F6F86; color: #F7F8F3; }
+body.mode-dark #page-bath .hs-seg button.on.pine { background: #3F6B52; color: #F7F8F3; }
+#page-bath .hs-branch { margin-top: 14px; }
+#page-bath .hs-branch-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 0 0 6px; border-top: 0; border-bottom: 0;
+}
+#page-bath .hs-branch-head b { font: 650 17px/1.2 var(--hs-sans); color: var(--hs-ink); }
+#page-bath .hs-branch-head span { font: 12px var(--hs-sans); color: var(--hs-muted); }
+#page-bath .hs-branch-meta {
+  margin: 0 0 8px; font: 12px var(--hs-sans); color: var(--hs-faint);
+}
+#page-bath .hs-roomrow { min-height: 56px; padding: 10px 0; }
+#page-bath .hs-roomrow b { font: 600 15px var(--hs-sans); }
+#page-bath .hs-roomrow small { margin-top: 3px; font: 11px var(--hs-sans); }
+#page-bath .hs-roomrow em { font: 600 12px var(--hs-sans); }
+#page-bath .hs-roomwrap { border-top: 0; }
+#page-bath .hs-remove { min-width: 44px; min-height: 44px; font: 11px var(--hs-sans); }
+#page-bath .hs-emptyrow { padding: 12px 0; border-top: 1px solid var(--hs-line); }
+#page-bath .hs-emptyrow b { font: 13px var(--hs-sans); }
+#page-bath .hs-emptyrow p { font: 12px/1.55 var(--hs-sans); }
+#page-bath .hs-syshead { border-top: 1px solid var(--hs-line); }
+#page-bath .hs-syshead b { font: 13px var(--hs-sans); }
+#page-bath .hs-syshead span { font: 11px var(--hs-sans); }
+
+/* 通用按钮与链接行。 */
+#page-bath .hs-btn {
+  min-height: 48px; padding: 0 16px; border-radius: 12px;
+  font: 600 14px var(--hs-sans);
+}
+body.mode-dark #page-bath .hs-btn { background: #2F6F86; color: #F7F8F3; }
+body.mode-dark #page-bath .hs-btn.pine { background: #3F6B52; color: #F7F8F3; }
+body.mode-dark #page-bath .hs-btn.red { background: #B8553E; color: #FFF8F4; }
+body.mode-dark #page-bath .hs-slide-knob { color: #201310; }
+#page-bath .hs-btn i { font: 12px var(--hs-sans); }
+#page-bath .hs-btn.ghost { border-radius: 12px; }
+#page-bath .hs-linkrow {
+  min-height: 48px; margin-top: 10px; padding: 0;
+  font: 12px var(--hs-sans); color: var(--hs-muted);
+}
+#page-bath .hs-linkrow i { font-size: 14px; color: var(--hs-blue); }
+#page-bath .hs-linkrow svg { display: none; }
+#page-bath .hs-note { margin-top: 12px; font: 12px/1.6 var(--hs-sans); }
+
+/* 登录页也收一下：去掉刻度装饰，表单更紧凑。 */
+#page-bath .b3-ruler,
+#page-bath .b3-arc { display: none; }
+#page-bath .b3-hero { padding: 8px 0 4px; }
+#page-bath .b3-display,
+#page-bath .b3-display.sm { font-size: 28px; letter-spacing: -.03em; }
+#page-bath .b3-sub { font-size: 12px; line-height: 1.6; }
+#page-bath .b3-seg button { min-height: 44px; font-size: 13px; }
+#page-bath .b3-field input { min-height: 44px; font-size: 14px; }
+#page-bath .b3-act { min-height: 48px; border-radius: 10px; font-size: 14px; }
+#page-bath .b3-note { font-size: 11px; line-height: 1.6; }
+
+@media (max-height: 720px) {
+  #page-bath .hs-mast { padding-top: 2px; padding-bottom: 10px; }
+  #page-bath .hs-mast h1 { font-size: 27px; }
+  #page-bath .hs-balance,
+  #page-bath .hs-profile { margin-top: 10px; }
+  #page-bath .hs-profile svg { height: 48px; }
+  #page-bath .hs-ledger { margin-top: 12px; }
+  #page-bath .hs-page { padding-bottom: 16px; }
+}
+
+/* 小屏先保余额、充值和记录；消费小折线让位，不再挤成一团。 */
+@media (max-height: 680px) {
+  #page-bath .hs-profile { display: none; }
+  #page-bath .hs-balance { margin-top: 10px; }
+  #page-bath .hs-ledger { margin-top: 12px; }
+}

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="tt"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_tt_short"
+        android:shortcutLongLabel="@string/shortcut_tt_long">
+        <intent
+            android:action="io.example.campusdesk.SHORTCUT"
+            android:targetPackage="io.example.campusdesk"
+            android:targetClass="io.example.campusdesk.MainActivity">
+            <extra android:name="page" android:value="tt" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="xgxt"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_xg_short"
+        android:shortcutLongLabel="@string/shortcut_xg_long">
+        <intent
+            android:action="io.example.campusdesk.SHORTCUT"
+            android:targetPackage="io.example.campusdesk"
+            android:targetClass="io.example.campusdesk.MainActivity">
+            <extra android:name="page" android:value="xgxt" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="pay"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_pay_short"
+        android:shortcutLongLabel="@string/shortcut_pay_long">
+        <intent
+            android:action="io.example.campusdesk.SHORTCUT"
+            android:targetPackage="io.example.campusdesk"
+            android:targetClass="io.example.campusdesk.MainActivity">
+            <extra android:name="page" android:value="pay" />
+        </intent>
+    </shortcut>
+</shortcuts>

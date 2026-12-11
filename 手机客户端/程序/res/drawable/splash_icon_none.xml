@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ 系统启动画面要求有图标；用全透明图形把图标区隐掉，
+     只保留与 V3 同色的深海背景，避免出现“黑屏＋大图标”的中间态。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@android:color/transparent" />
+</shape>

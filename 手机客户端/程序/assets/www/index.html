@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0b1730">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: https://app.invalid; font-src 'self' data:; connect-src *; frame-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>校园事务台</title>
+<!-- 首帧兜底：应用正文准备好之前，页面底色始终是启动页的深海色，绝不闪米色空白。 -->
+<style>body:not(.app-ready){background:#0B1D3A!important;min-height:100vh}
+/* 启动页播放期间不绘制背后的首页，把 GPU/主线程全留给启动动画。 */
+body:not(.app-ready) #app{visibility:hidden;animation:appAutoShow .01s 5.2s forwards}
+@keyframes appAutoShow{to{visibility:visible}}</style>
+<link rel="stylesheet" href="style.css?v=668">
+<link rel="stylesheet" href="design-system.css?v=1">
+<link rel="stylesheet" href="bath-v2.css?v=6">
+<link rel="stylesheet" href="bath-v3.css?v=12">
+<link rel="stylesheet" href="bath-v4.css?v=7">
+<link rel="stylesheet" href="bath-v5.css?v=1">
+<link rel="stylesheet" href="bath-v6.css?v=13">
+<link rel="stylesheet" href="splash-v3.css?v=9">
+<link rel="preload" href="fonts/lxgw-wenkai.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/logo.png" as="image">
+<link rel="preload" href="img/hero_gate.jpg" as="image">
+<style>
+/* 控制台方向 B · 全屏内嵌页（旧控制台不受影响） */
+#page-console-b { padding: 0 !important; background: #F5F6F8; }
+#consoleBFrame {
+  position: fixed; inset: 0; z-index: 80;
+  width: 100%; height: 100%; border: 0;
+  background: #F5F6F8;
+}
+body.console-b-mode .tabbar,
+body.console-b-mode .top-wrap,
+body.console-b-mode .page-back { display: none !important; }
+body.console-b-mode { padding-bottom: 0 !important; background: #F5F6F8 !important; }
+</style>
+</head>
+<body>
+
+<div id="hySplash3" class="hy-splash3 play" role="dialog" aria-label="校园事务台启动页">
+  <div class="photo"></div>
+  <div class="grain"></div>
+  <img class="emblem" src="img/logo.png" alt="">
+  <div class="motto-v">
+    <span class="motto-v-label">校训</span>
+    <div class="motto-v-cols"><span>明德 笃学</span><span>笃行致远</span></div>
+  </div>
+  <div class="horizon"></div>
+  <div class="light"></div>
+  <div class="scanline"></div>
+
+  <div class="topbar">
+    <span class="mark">某高校 · 学生事务</span>
+    <button class="skip" id="hySplash3Skip" type="button">跳过</button>
+  </div>
+
+  <div class="custom-brand">
+    <img class="custom-icon" src="img/app-icon.png" alt="">
+    <div class="custom-brand-text">
+      <b>校园事务台</b>
+      <span>CAMPUS DESK · SHOWCASE</span>
+    </div>
+  </div>
+  <div class="custom-quote">
+    <p class="custom-quote-text"></p>
+    <div class="custom-quote-source"><i></i><span></span></div>
+  </div>
+  <div class="custom-foot">
+    <div class="custom-motto"><span>校训</span><b>明德 笃学 力行</b></div>
+    <div class="custom-status"><i></i><span>正在准备今天的校园</span></div>
+  </div>
+  <div class="custom-watermark">明德 笃学 力行</div>
+
+  <div class="hero">
+    <div class="kicker"><span>CAMPUS DESK · SHOWCASE</span></div>
+    <div class="title-row">
+      <img class="app-icon" src="img/app-icon.png" alt="">
+      <div>
+        <div class="title-cn">校园</div>
+        <div class="title-sub">学生事务台</div>
+      </div>
+    </div>
+    <div class="tags2"><span>课表</span><span>学工</span><span>缴费</span></div>
+  </div>
+
+  <div class="loading2"><i></i><span>正在整理你的校园事务</span></div>
+  <div class="progress2"></div>
+  <div class="wipe2"></div>
+</div>
+<script src="core/bridge.js?v=3"></script>
+<script src="core/runtime.js?v=1"></script>
+<script src="core/ui.js?v=1"></script>
+<script src="core/store.js?v=2"></script>
+<script src="core/router.js?v=1"></script>
+<script src="domains/payment.js?v=1"></script>
+<script src="domains/notifications.js?v=1"></script>
+<script src="domains/timetable.js?v=1"></script>
+<script src="domains/life.js?v=2"></script>
+<script>
+(function () {
+  try {
+    var hasPhoto = (window.HY && HY.store && HY.store.getItem('hy_splash_mode_v1') || '') === 'photo' &&
+      !!(window.HY && HY.store && HY.store.getItem('hy_splash_photo_v1'));
+    if (hasPhoto) document.getElementById('hySplash3').classList.add('has-photo');
+  } catch (e) {}
+})();
+</script>
+<script src="splash-quotes.js?v=3"></script>
+<script src="splash-v3.js?v=11"></script>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M4.6 20c.8-4 3.8-6 7.4-6s6.6 2 7.4 6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-3 8.5h18C20.5 16 18 15 18 9"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><rect x="8" y="7" width="8" height="12" rx="4"/><path d="M8 10H4.5M19.5 10H16M8 14H4.5M19.5 14H16M9 7 7.5 4.5M15 7l1.5-2.5M12 19v2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></symbol>
+  <symbol id="i-policy" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5"/><rect x="9" y="13" width="6" height="5" rx="1.2"/><path d="M10.2 13v-1.3a1.8 1.8 0 0 1 3.6 0V13"/></symbol>
+  <symbol id="i-terms" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 11.5h6M9 15h4"/><path d="M9 19c1.4-1 2.2-1 3 0s1.6 1 3 0"/></symbol>
+  <symbol id="i-leave" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m8.5 15 2.2 2.2 4.3-4.4"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10.5V17M12 7.2v.2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.2"/><path d="M20 5v6h-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 11.2c2.7 3.3 5.7 5 9 5s6.3-1.7 9-5"/><path d="M6.1 14.1l-1.3 2.4M12 16.2v2.7M17.9 14.1l1.3 2.4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10M12 14v2.5"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 19 12 5l7 14M8.2 14h7.6"/></symbol>
+  <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M7 10l4 4H8l3 3"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.4 2"/></symbol>
+  <symbol id="i-alarm" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M5 4 2.5 6.5M19 4l2.5 2.5M7 20l-1.5 1.5M17 20l1.5 1.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4Z"/><path d="M20 4.5h-6a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6Z"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5H3Z"/><path d="M5 10.5V19M9.5 10.5V19M14.5 10.5V19M19 10.5V19M3.5 20h17"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.4"/><path d="M2.5 9.5h19M6 15h4"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.5 18.3 12 21M12 3c-2.5 2.7-3.8 5.7-3.8 9S9.5 18.3 12 21"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2.5 2.5M14 9l2.5 2.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a13 13 0 0 0 6 6l1.5-2 4 1.5v3c0 1.1-.9 2-2 2A16.5 16.5 0 0 1 4.5 5.5c0-1.1.9-2 2-2Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="13" rx="2.6"/><path d="M8 17.5v3l3.6-3M8 9.2h8M8 12.7h5.5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.9L12 3.5Z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 8l2.5 3L12 8l2.5 3L17 8"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="3" cy="6" r="1"/><circle cx="3" cy="12" r="1"/><circle cx="3" cy="18" r="1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-4.7-8-10.2C4 6.6 6.2 5 8.5 5c1.4 0 2.7.7 3.5 1.8A4.3 4.3 0 0 1 15.5 5C17.8 5 20 6.6 20 9.8 20 15.3 12 20 12 20Z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.2c3.2 4.1 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.3-5.9 5.5-10Z"/><path d="M9.2 13.8a2.8 2.8 0 0 0 2.8 2.8"/></symbol>
+  <symbol id="i-drink-device" viewBox="0 0 24 24"><path d="M9 3h6v5H9zM7.2 8h9.6v13H7.2z"/><path d="M10 12h4v4h-4zM12 12v4M10 18h4"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="5.5" r="2"/><path d="M18.5 7.5c0 5-4 3.5-8 5s-5 2.5-5 5"/></symbol>
+  <symbol id="i-location" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-steps" viewBox="0 0 24 24"><path d="M8 20c-2 0-3-1.6-3-3.8 0-2.7 2-4.2 2-7.2C7 6.7 8.2 5 10 5c1.7 0 2.8 1.4 2.8 3.5 0 2.5-1.8 3.8-1.8 6.2 0 1.7.9 2.8.9 3.8 0 .9-.7 1.5-1.9 1.5H8Z"/><path d="M16 19c-1.6 0-2.4-1.2-2.4-2.8 0-2 1.5-3.1 1.5-5.2 0-1.7.9-3 2.3-3 1.3 0 2.1 1 2.1 2.6 0 1.9-1.4 2.9-1.4 4.8 0 1.2.7 2 .7 2.8 0 .7-.6 1.1-1.5 1.1H16Z"/></symbol>
+  <symbol id="i-shower" viewBox="0 0 24 24"><path d="M4.5 8.5h9a4 4 0 0 0 4-4V4"/><path d="M6 8.5v2.2h7V8.5M7.3 14v1M10.5 15v1M13.7 14v1M8.9 18.2v1M12.1 19.2v1"/></symbol>
+  <symbol id="i-feather" viewBox="0 0 24 24"><path d="M20 4c-6 0-11 4-13 9l-2 7 7-2c5-2 9-7 8-14Z"/><path d="M4 20 16 8M8 16l3-3M11 13l3-3"/></symbol>
+  <symbol id="i-bottle" viewBox="0 0 24 24"><path d="M9 3h6M10 3v3l-2.2 3.2A5 5 0 0 0 7 11.9V19a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-7.1a5 5 0 0 0-.8-2.7L14 6V3"/><path d="M8 13h8M9.5 16h5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13H10l-1 9 8.5-11H13l1-9Z"/></symbol>
+  <symbol id="i-hot" viewBox="0 0 24 24"><path d="M12 3c2.5 3.5 5.5 6.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.6 1.3-4.3 2.8-6.2"/><path d="M12 14c-1.2 1.2-1.7 2.1-1.7 3.1a1.7 1.7 0 0 0 3.4 0c0-1-.5-1.9-1.7-3.1Z"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="m2.5 9 9.5-5 9.5 5-9.5 5-9.5-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M21 9v5"/></symbol>
+  <symbol id="i-ac" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="8" rx="2"/><path d="M6.5 8.5h11M7 16c1.2 0 1.2 1.5 2.4 1.5S10.6 16 11.8 16s1.2 1.5 2.4 1.5S15.4 16 16.6 16 17.8 17.5 19 17.5"/></symbol>
+  <symbol id="i-home-dorm" viewBox="0 0 24 24"><path d="m3 10 9-6 9 6"/><path d="M5.5 9.2V20h13V9.2"/><path d="M8.2 20v-5.2h7.6V20"/><path d="M8.2 17.2h7.6"/><circle cx="17.8" cy="6.2" r="1.6"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2v-17Z"/><path d="M9 8h6M9 11.5h6M9 15h4"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 20V5.5L12 3l8 2.5V20M2.5 20h19"/><path d="M8 8.5h1.5M14.5 8.5H16M8 12h1.5M14.5 12H16M8 15.5h1.5M14.5 15.5H16M10 20v-3h4v3"/></symbol>
+  <symbol id="i-repair" viewBox="0 0 24 24"><path d="M14.5 5.5a4 4 0 0 0-5.2 5.2L3 17v4h4l6.3-6.3a4 4 0 0 0 5.2-5.2l-2.5 2.5-2.5-2.5 2.5-2.5Z"/></symbol>
+  <symbol id="i-exam" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h5M8.5 18h3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><circle cx="17" cy="9" r="2.3"/><path d="M15 14.5c2.8-.3 5 1.5 5.5 4.5"/></symbol>
+  <symbol id="i-list-check" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.2 1.2L6.5 4.8M3 12l1.2 1.2 2.3-2.4M3 18l1.2 1.2 2.3-2.4"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M14 4 20 10 11 19H5v-6L14 4Z"/><path d="m12 6 6 6M5 19c-2 1-3 2-3 2"/></symbol>
+  <symbol id="i-lines" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></symbol>
+  <symbol id="i-page" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v5h5M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.6" cy="9.8" r="1.6"/><path d="m5.6 17 4.7-4.3 3 2.7 2.2-2 3 2.6"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10"/></symbol>
+  <symbol id="i-cx-math" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></symbol>
+  <symbol id="i-cx-code" viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M13.5 4l-3 16"/></symbol>
+  <symbol id="i-cx-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5M12 3.5C9.6 5.9 8.4 8.7 8.4 12s1.2 6.1 3.6 8.5"/></symbol>
+  <symbol id="i-cx-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/></symbol>
+  <symbol id="i-cx-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v5.2L4.6 17.6A2.2 2.2 0 0 0 6.5 21h11a2.2 2.2 0 0 0 1.9-3.4L14 8.2V3"/><path d="M7.4 15h9.2"/></symbol>
+  <symbol id="i-cx-leaf" viewBox="0 0 24 24"><path d="M20 4C11.5 4 5 8 5 15c0 2.3 1 4.2 2.6 5.5C14 20 20 14 20 4Z"/><path d="M4.5 21c2-6.2 6.2-9.8 11.5-12"/></symbol>
+  <symbol id="i-cx-chart" viewBox="0 0 24 24"><path d="M3 20h18M6 20v-6M11 20V9M16 20v-4M21 20V6"/><path d="m5 11 5-4 5 3 5-6"/></symbol>
+  <symbol id="i-cx-case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7M3 12h18M10 12v2h4v-2"/></symbol>
+  <symbol id="i-cx-law" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M4 7h16M6 7l-3 6h6L6 7ZM18 7l-3 6h6l-3-6Z"/><path d="M3 13c0 1.7 1.3 3 3 3s3-1.3 3-3M15 13c0 1.7 1.3 3 3 3s3-1.3 3-3"/></symbol>
+  <symbol id="i-cx-med" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z"/></symbol>
+  <symbol id="i-cx-history" viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M6 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2M18 4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-cx-map" viewBox="0 0 24 24"><path d="m9 4-6 2.5v14L9 18l6 2.5 6-2.5v-14L15 6.5 9 4Z"/><path d="M9 4v14M15 6.5v14"/></symbol>
+  <symbol id="i-cx-idea" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.5 14.5c-.9.8-1.5 1.8-1.5 3.5h-4c0-1.7-.6-2.7-1.5-3.5Z"/></symbol>
+  <symbol id="i-cx-art" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4.5A4.5 4.5 0 0 0 21 7.5C21 4.8 17 3 12 3Z"/><path d="M7.5 9h.01M10 6.5h.01M14 6.5h.01M17 9h.01"/></symbol>
+  <symbol id="i-cx-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path d="M9 8l11-2"/></symbol>
+  <symbol id="i-cx-sport" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10l4-3Z"/><path d="M12 3v4M3.5 9l4.5 1M20.5 9 16 10M6 20l3.5-5M18 20l-3.5-5"/></symbol>
+  <symbol id="i-cx-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol>
+  <symbol id="i-cx-psych" viewBox="0 0 24 24"><path d="M15 21v-3c3-1.2 5-4 5-7.5A7.5 7.5 0 0 0 12 3a7.5 7.5 0 0 0-7.5 7.5c0 2.4 1.1 4.5 2.8 5.9L9 18v3"/><path d="M9 12c0-1.5 1.2-2.5 2.5-2.5S14 10.5 14 12s-1.2 2.5-2.5 2.5"/><path d="M12 9.5V8"/></symbol>
+  <symbol id="i-cx-edu" viewBox="0 0 24 24"><path d="m2.5 9 9.5-5 9.5 5-9.5 5-9.5-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M21 9v5"/></symbol>
+  <symbol id="i-cx-general" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></symbol>
+</svg>
+
+<div id="app">
+  <div class="top-wrap">
+    <header class="top">
+      <div class="brand">
+        <span class="logo"><img src="img/logo.png" alt="某高校校徽"></span>
+        <div><b><span class="brand-long">某高校 · 学生事务台</span><span class="brand-short">校园 · 学生事务台</span></b><small id="brandStatus">在线</small></div>
+      </div>
+      <div class="top-actions">
+        <button class="bell search-top" data-feature="search" onclick="openSearch()" aria-label="全局搜索">
+          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        </button>
+        <button class="bell" data-feature="notif" onclick="openNotifs()" aria-label="通知">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <span class="badge" id="notifBadge" style="display:none">0</span>
+        </button>
+        <button class="me" onclick="openPage('me')" aria-label="打开个人信息">
+          <img id="topAvatarImg" src="img/avatar-default.png" alt="" onerror="this.style.display='none'">
+          <span id="topName" class="secret">未登录</span>
+        </button>
+      </div>
+    </header>
+    <button class="maint-banner" id="maintBanner" style="display:none" onclick="maintenanceShowInfo()">
+      <span class="mb-ic" aria-hidden="true">!</span>
+      <span class="mb-tx"><b id="maintBannerTitle">维护提示</b><small id="maintBannerText"></small></span>
+      <i aria-hidden="true">›</i>
+    </button>
+  </div>
+
+  <main id="main">
+    <div class="pull-refresh" id="pullRefresh">
+      <svg class="pr-ring" viewBox="0 0 24 24" aria-hidden="true">
+        <circle class="pr-track" cx="12" cy="12" r="10"></circle>
+        <circle class="pr-fill" id="pullRingFill" cx="12" cy="12" r="10"></circle>
+      </svg>
+      <span id="pullText">下拉刷新</span>
+    </div>
+
+    <!-- 首页 -->
+    <section class="page on" id="page-home">
+      <div class="home-pin" id="homePin" style="display:none" data-link="announce" onclick="openPinnedAnnounce()">
+        <span class="hp-ic" aria-hidden="true">!</span>
+        <div class="hp-tx"><b id="homePinTitle">重要公告</b><small id="homePinSub">置顶 · 点击查看</small></div>
+        <i id="homePinArrow" aria-hidden="true">›</i>
+      </div>
+      <div class="home-hero">
+        <img class="hero-photo" src="img/hero_gate.jpg" alt="某高校东校区校门">
+        <div class="hero-shade"></div>
+        <div class="hero-top">
+          <span class="hero-seal">校园</span>
+          <span>HUAIYUAN UNIVERSITY · 学生事务台</span>
+        </div>
+        <div class="hero-body">
+          <div class="hero-k" id="heroDate"></div>
+          <h1 id="hello">你好</h1>
+          <p id="heroSub">课表、成绩与缴费，装进一个应用。</p>
+          <div class="hello-badges glass">
+            <span id="homeWeekBadge">教学周</span>
+            <span id="homeSyncBadge" class="capsule-btn" role="button" tabindex="0"
+              onclick="openSyncSheet(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSyncSheet(this)}">已同步</span>
+          </div>
+        </div>
+        <div class="hero-avatar"><img id="heroAvatarImg" src="img/avatar-default.png" alt="" onerror="this.style.display='none'"></div>
+        <!-- 底部 LED 屏：不滚动时只显示天气；每分钟把提醒从左向右滚一遍。 -->
+        <div class="hero-marquee" id="heroMarquee" aria-live="polite">
+          <span class="hm-dot" aria-hidden="true"></span>
+          <div class="hm-track">
+            <span class="hero-weather" id="heroWeather" style="display:none"></span>
+            <span class="hm-remind" id="hmRemind"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-stack">
+        <div class="now-card" id="nowCard" onclick="openPage('tt')">
+          <div class="now-k"><span id="nowK">现在</span><i></i></div>
+          <div class="now-main">
+            <div class="now-title" id="nowTitle">正在读取课表</div>
+            <div class="now-meta" id="nowMeta">登录后显示下一节课</div>
+          </div>
+          <div class="now-side"><b id="nowTime">--:--</b><span id="nowSub">下一节</span></div>
+        </div>
+        <div class="home-announce" id="homeAnnounce" data-feature="announce">
+          <div class="ha-head" onclick="openPage('me-announce')"><span class="ha-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bell"></use></svg></span><b>公告</b><small>最新</small></div>
+          <div class="ha-list" id="homeAnnounceList" data-stagger></div>
+        </div>
+      </div>
+
+      <div class="feature-strip">
+        <div class="fs-head"><b>常用服务</b><span>高频入口</span></div>
+        <div class="fs-grid">
+          <button data-feature="drink" onclick="openPage('drink')"><span class="fs-ic tone-blue">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-drop"></use></svg>
+          </span><b>饮水</b><small>健康</small></button>
+          <button data-feature="bath" onclick="openPage('bath')"><span class="fs-ic tone-amber">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shower"></use></svg>
+          </span><b>洗浴</b><small>养肤</small></button>
+          <button data-feature="laundry" onclick="openPage('laundry')"><span class="fs-ic tone-sea">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M3 9h18"/><circle cx="12" cy="15" r="4"/><circle cx="17.2" cy="6" r=".9" fill="currentColor" stroke="none"/></svg>
+          </span><b>洗烘</b><small>扫码启动</small></button>
+          <button data-feature="ac" onclick="openPage('ac')"><span class="fs-ic tone-sea">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="8.5" rx="2.2"/><path d="M7 8.7h10"/><path d="M6.5 16.6c1.2 0 1.2 1 2.4 1s1.2-1 2.4-1 1.2 1 2.4 1 1.2-1 2.4-1"/></svg>
+          </span><b>空调</b><small>红外遥控</small></button>
+        </div>
+      </div>
+
+      <div class="poem-strip" id="homePoem" onclick="loadPoem(true)" title="点击换一首">
+        <div class="poem-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-feather"></use></svg></div>
+        <div class="poem-body">
+          <div class="poem-lines" id="poemLines"><span class="pl-row">长风破浪会有时，直挂云帆济沧海。</span></div>
+          <div class="poem-meta" id="poemMeta">李白《行路难·其一》 · 唐</div>
+        </div>
+        <span class="poem-art" aria-hidden="true">
+          <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.3"
+               stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="52" cy="25" r="13" opacity=".55"></circle>
+            <path d="M6 63c10-2 14-13 24-13s14 9 23 6 9-11 21-14" opacity=".7"></path>
+            <path d="M18 46c5 0 8 2 10 6" opacity=".45"></path>
+            <path d="M14 26c7 0 11 4 12 9" opacity=".35"></path>
+          </svg>
+        </span>
+      </div>
+
+      <div class="study-strip" id="studyStrip" data-feature="study" onclick="openPage('study')">
+        <div class="ss-k">学业</div>
+        <div class="ss-main"><b id="studyMiniAvg">—</b><span id="studyMiniAvgLabel">加权均分</span></div>
+        <span class="ss-go">看板 ›</span>
+      </div>
+
+      <div class="home-hub">
+        <div class="home-hub-card">
+          <div class="hh-head"><span class="hh-k">学习</span><small>课表 · 成绩 · 教务</small></div>
+          <div class="hh-grid">
+            <button onclick="openPage('tt')"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-page"></use></svg></span><b>本周课表</b><small>课程与空档</small></button>
+            <button onclick="openPage('study')"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-cap"></use></svg></span><b>学业看板</b><small>均分与学分</small></button>
+            <button onclick="openPage('grades')"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-list-check"></use></svg></span><b>成绩</b><small>按学期</small></button>
+            <button onclick="openEduService(['考试安排查询','考试安排'])"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-exam"></use></svg></span><b>考试安排</b><small>时间地点</small></button>
+          </div>
+        </div>
+        <div class="home-hub-card">
+          <div class="hh-head"><span class="hh-k">生活</span><small>缴费 · 借阅 · 服务</small></div>
+          <div class="hh-grid">
+            <button onclick="openPage('pay')"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-card"></use></svg></span><b>缴费中心</b><small>账单与记录</small></button>
+            <button onclick="openPage('library')"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-book"></use></svg></span><b>图书馆</b><small>座位与借阅</small></button>
+            <button onclick="openPage('repair')"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-repair"></use></svg></span><b>宿舍报修</b><small>本楼电话</small></button>
+            <button class="hh-map" onclick="openPage('campus-map')"><span class="hh-ic"><svg viewBox="0 0 24 24"><use href="#i-cx-map"></use></svg></span><b>校园地图</b><small>离线影像 · 自动定位</small></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 课表 -->
+    <section class="page" id="page-tt">
+      <div class="tt-headline">
+        <div><h2>课表</h2><small id="ttDateRange">教学周历同步中</small></div>
+        <div class="tt-head-btns">
+          <button class="btn sm" onclick="openAgenda()">日程</button>
+          <button class="btn sm" onclick="openCalendar()">校历</button>
+        </div>
+      </div>
+      <button class="tt-credit" onclick="openJwCredits()">
+        <span class="tt-credit-ic"><svg aria-hidden="true"><use href="#i-cap"></use></svg></span>
+        <span class="tt-credit-main"><b id="ttCreditValue">—</b><small>正修读学分 · 教务学习完成情况</small></span>
+        <span class="tt-credit-go">详情 ›</span>
+      </button>
+      <div class="tt-toolbar">
+        <button class="tt-nav" onclick="changeWeek(-1)">‹</button>
+        <div class="tt-week"><b id="ttWeekLabel">第 — 周</b><small id="ttSub">正在读取教学周</small></div>
+        <button class="tt-nav" onclick="changeWeek(1)">›</button>
+        <button class="tt-btn" onclick="goCurrentWeek()">本周</button>
+        <button class="tt-btn" id="ttWeekendBtn" onclick="toggleWeekend()">周末</button>
+        <button class="tt-btn" onclick="refreshTT()">刷新</button>
+      </div>
+      <div class="tt-wrap" id="ttWrap">
+        <div class="tt-scroll" id="ttScroll" onscroll="updateTTEdges()">
+          <div class="tt-grid" id="ttGrid"><div class="empty">正在读取课表…</div></div>
+        </div>
+        <div class="tt-edge left" id="ttEdgeL"></div>
+        <div class="tt-edge right" id="ttEdgeR"></div>
+      </div>
+      <div class="tt-legend"><span>点课程看详情</span><span id="ttSwipeHint">左右滑动查看整周</span></div>
+      <div class="card">
+        <div class="card-head"><h3 id="ttDayTitle">今日课程</h3><span id="ttDaySub"></span></div>
+        <div id="ttDayList"><div class="empty">—</div></div>
+      </div>
+      <div id="ttDetail"></div>
+    </section>
+
+    <!-- 日程（本机月历） -->
+    <section class="page" id="page-agenda">
+      <div class="sub-head cal-head">
+        <button class="btn back-nav sub-head-back" onclick="navBack()">‹ 返回</button>
+        <div class="sub-head-copy"><h2>日程</h2><small id="agendaSub">本机日程 · 不写回学校</small></div>
+        <div class="sub-head-actions">
+          <button class="btn" onclick="agendaFormNew()">新建</button>
+        </div>
+      </div>
+      <div class="card" id="agendaFormCard" style="display:none">
+        <div class="card-head"><h3 id="agendaFormTitle">新建日程</h3><span class="cap">仅本机</span></div>
+        <div class="field"><label>日期</label><input id="agDate" type="date"></div>
+        <div class="row">
+          <div class="field"><label>开始</label><input id="agStart" type="time" value="08:00"></div>
+          <div class="field"><label>结束</label><input id="agEnd" type="time" value="09:00"></div>
+        </div>
+        <div class="field"><label>标题</label><input id="agTitle" maxlength="40" placeholder="例如：交实验报告"></div>
+        <div class="field"><label>地点 / 备注（可选）</label><input id="agPlace" maxlength="60" placeholder="例如：教学楼 B601"></div>
+        <p class="tip sm" id="agFormMsg"></p>
+        <div class="row"><button class="btn pri" onclick="agendaSave()">保存日程</button><button class="btn" onclick="agendaToggleForm(!1)">取消</button></div>
+      </div>
+      <div class="card ag-card">
+        <div class="ag-head">
+          <button class="btn sm ag-nav" onclick="agendaShiftMonth(-1)">‹</button>
+          <b id="agendaMonth">—</b>
+          <button class="btn sm ag-nav" onclick="agendaShiftMonth(1)">›</button>
+          <button class="btn sm" onclick="agendaGoToday()">今天</button>
+        </div>
+        <div class="ag-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="ag-grid" id="agendaGrid"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3 id="agendaDayTitle">今天</h3><span class="cap" id="agendaDaySub"></span></div>
+        <div id="agendaList"><div class="empty">还没有日程</div></div>
+        <div class="row" style="margin-top:10px"><button class="btn pri" onclick="calendarWriteAgenda()">写入系统日历</button></div>
+        <p class="tip sm">写入本机系统日历后会保留提醒；已写入的日程再次写入会更新，不会重复添加。需要允许日历权限。</p>
+      </div>
+    </section>
+
+    <!-- 校历 -->
+    <section class="page" id="page-calendar">
+      <div class="sub-head cal-head">
+        <button class="btn back-nav sub-head-back" onclick="navBack()">‹ 返回</button>
+        <div class="sub-head-copy"><h2>校历</h2><small id="calSemester">教学周历</small></div>
+        <div class="sub-head-actions">
+          <button class="btn" onclick="loadCalendar(true)">刷新</button>
+        </div>
+      </div>
+      <div id="calBox"><div class="empty">正在读取教学周历…</div></div>
+    </section>
+
+    <!-- 学工 -->
+    <section class="page" id="page-xgxt">
+      <div class="page-hero">
+        <img src="img/library.jpg" alt="某高校图书馆" loading="lazy" decoding="async">
+        <div class="ph-shade jade"></div>
+        <div class="ph-copy">
+          <span class="ph-k">STUDENT AFFAIRS</span>
+          <h2>学工一体化服务</h2>
+          <p>办事、通知、公示</p>
+        </div>
+      </div>
+      <div class="xg-direct-row" data-feature="xg">
+        <button onclick="openLearningNative()">
+          <span class="xd-ic tone-red"><svg aria-hidden="true"><use href="#i-book"></use></svg></span>
+          <span class="xd-tx"><b>课程平台</b><small>课程资料</small></span></button>
+        <button onclick="openLibraryBorrowNative()">
+          <span class="xd-ic tone-amber"><svg aria-hidden="true"><use href="#i-library"></use></svg></span>
+          <span class="xd-tx"><b>图书馆</b><small>借阅馆藏</small></span></button>
+        <button onclick="openPage('edu-hub')">
+          <span class="xd-ic tone-jade"><svg aria-hidden="true"><use href="#i-cap"></use></svg></span>
+          <span class="xd-tx"><b>教务系统</b><small>成绩课表</small></span></button>
+      </div>
+      <div id="xgxtBox"><div class="empty">正在读取学工…</div></div>
+    </section>
+
+    <!-- 学工子应用 -->
+    <section class="page" id="page-xgapp">
+      <div class="sub-head">
+        <button class="btn" onclick="xgBack()">← 返回学工</button>
+        <h2 id="xgappTitle">服务</h2>
+      </div>
+      <div id="xgappBox"></div>
+    </section>
+
+    <!-- 课程平台（课程平台）· 我的课程 -->
+    <section class="page" id="page-learning">
+      <div class="sub-head">
+        <button class="btn" onclick="navBack()">← 返回</button>
+        <h2>课程平台</h2>
+        <span class="cap" id="cxHeadCap">课程与资料</span>
+      </div>
+      <div id="learningBox"><div class="empty">正在同步课程平台…</div></div>
+    </section>
+
+    <!-- 课程平台 · 课程（独立页面，只有一条返回路径） -->
+    <section class="page" id="page-cx-course">
+      <div class="sub-head">
+        <button class="btn" onclick="cxBackToList()">‹ 返回</button>
+        <h2 id="cxCourseTitle">课程</h2>
+        <span class="cap" id="cxCourseCap">任务</span>
+      </div>
+      <div id="cxCourseBox"></div>
+    </section>
+
+    <!-- 课程平台 · 任务/讨论/作业/考试详情（独立页面） -->
+    <section class="page" id="page-cx-item">
+      <div class="sub-head">
+        <button class="btn" onclick="cxBackToCourse()">‹ 返回</button>
+        <h2 id="cxItemTitle">详情</h2>
+        <span class="cap" id="cxItemCap">课程平台</span>
+      </div>
+      <div id="cxItemBox"></div>
+    </section>
+
+    <!-- 教务功能页（原生渲染） -->
+    <section class="page" id="page-eduapp">
+      <div class="sub-head">
+        <button class="btn" onclick="navBack()">← 返回</button>
+        <h2 id="eduappTitle">教务服务</h2>
+      </div>
+      <div id="eduappBox"></div>
+    </section>
+
+    <!-- 学业看板 -->
+    <section class="page" id="page-study">
+      <div class="page-hero small">
+        <img src="img/library_wide.jpg" alt="某高校图书馆" loading="lazy" decoding="async">
+        <div class="ph-shade jade"></div>
+        <div class="ph-copy">
+          <span class="ph-k">ACADEMIC</span>
+          <h2>学业看板</h2>
+          <p>均分、学分与风险课程，按学期汇总</p>
+        </div>
+        <button class="ph-btn" onclick="refreshStudy()">刷新</button>
+      </div>
+      <div id="studyBox"><div class="empty">正在汇总成绩…</div></div>
+    </section>
+
+    <!-- 正修读学分（教务 · 学习完成情况） -->
+    <section class="page" id="page-credits">
+      <div class="sub-head">
+        <button class="btn back-nav" onclick="backTo('tt')">‹ 课表</button>
+        <h2>正修读学分</h2>
+        <small>教务 · 学习完成情况</small>
+        <button class="btn" onclick="loadJwCreditsDetail(true)">刷新</button>
+      </div>
+      <div id="jwCreditsBox"><div class="empty">正在读取教务学分…</div></div>
+    </section>
+
+    <!-- 全局搜索 -->
+    <section class="page" id="page-search">
+      <div class="gsearch-head">
+        <button class="gsearch-back" onclick="closeSearch()" aria-label="返回">←</button>
+        <div class="gsearch-field">
+          <input id="gsearchInput" placeholder="搜课程、成绩、服务、记录" autocomplete="off"
+                 aria-label="全局搜索" oninput="onGlobalSearch(this.value)" onkeydown="globalSearchKey(event)">
+          <button class="gsearch-clear" id="gsearchClear" onclick="clearGSearch()" aria-label="清空搜索">×</button>
+        </div>
+        <button class="gsearch-cancel" onclick="closeSearch()">取消</button>
+      </div>
+      <div id="searchBox"><div class="empty">输入课程名、服务名、成绩或通知关键词</div></div>
+    </section>
+
+    <!-- 缴费向导：账单 -> 确认 -> 收银台 -->
+    <section class="page" id="page-paystep">
+      <div class="sub-head">
+        <button class="btn back-nav" id="payStepBackBtn" onclick="payStepBack()">‹ 返回</button>
+        <h2 id="payStepTitle">缴费</h2>
+        <small id="payStepSub">核对 → 确认 → 收银台</small>
+        <span class="pay-step-badge" id="payStepBadge">1 / 2</span>
+      </div>
+      <div class="pay-progress" id="payProgress">
+        <span class="on">1 账单</span><i></i><span>2 确认</span><i></i><span>3 收银台</span>
+      </div>
+      <div id="payStepBox"><div class="empty">正在读取…</div></div>
+    </section>
+
+    <!-- 宿舍报修 -->
+    <section class="page" id="page-repair">
+      <div class="page-hero small">
+        <img src="img/pink_building.jpg" alt="某高校宿舍楼" loading="lazy" decoding="async">
+        <div class="ph-shade"></div>
+        <div class="ph-copy">
+          <span class="ph-k">DORM SERVICE</span>
+          <h2>宿舍报修</h2>
+          <p>选本宿舍 · 看维修电话 · 一键拨号</p>
+        </div>
+      </div>
+
+      <div class="card repair-pick">
+        <div class="card-head"><h3>宿舍查询</h3><span class="tip sm" style="margin:0">用于匹配本楼维修师傅</span></div>
+        <div class="dorm-picker">
+          <select id="repairArea" onchange="onRepairAreaChange()">
+            <option value="east">示例区</option>
+            <option value="west">示例区</option>
+          </select>
+          <select id="repairBuilding" onchange="renderRepair()"></select>
+          <input id="repairRoom" inputmode="numeric" placeholder="房间号" onchange="saveRepairDorm(true)">
+          <button class="btn pri" onclick="repairSearch()">查找</button>
+        </div>
+        <p class="tip sm" id="repairDormTip">选好楼栋和房间后点“查找”，进入本楼维修电话。</p>
+        <div class="repair-quick">
+          <button onclick="repairCall('property', event)"><span>物业监督</span><b>24h</b></button>
+          <button onclick="repairCall('school', event)"><span>学校监管</span><b>投诉</b></button>
+          <button onclick="openPage('pay')"><span>电费充值</span><b>张老师</b></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="rows">
+          <div class="row-item" onclick="openPage('repair-usage')">
+            <span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span>
+            <div><b>宿舍使用说明</b><small>热水、直饮水、洗衣机与空调</small></div><i>›</i></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-repair-contacts">
+      <div class="sub-head"><button class="back" onclick="backTo('repair')">‹ 宿舍查询</button><h2>本楼维修电话</h2></div>
+      <div class="card">
+        <div class="card-head"><h3>维修电话</h3><span class="tip sm" style="margin:0" id="repairSheetTag"></span></div>
+        <div id="repairContacts"><div class="empty">正在匹配本楼公示…</div></div>
+        <p class="tip sm" id="repairNote"></p>
+      </div>
+      <div class="card call-mode-card">
+        <div class="row-item" onclick="toggleDirectCall()">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-phone"></use></svg></span>
+          <div><b>直接拨出</b><small id="directCallTip">关闭时只打开拨号盘，不会直接呼出</small></div>
+          <span class="switch" id="directCallSwitch">关</span>
+        </div>
+        <p class="tip sm">开启后首次拨号会申请电话权限。即使拒绝，也能正常跳到拨号盘。</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-repair-usage">
+      <div class="sub-head"><button class="back" onclick="backTo('repair')">‹ 宿舍</button><h2>宿舍使用说明</h2></div>
+      <div class="card">
+        <div class="card-head"><h3>使用说明</h3><span class="tip sm" style="margin:0">点图片可放大</span></div>
+        <div class="usage-tabs" id="usageTabs">
+          <button class="on" data-u="hotwater" onclick="showUsage('hotwater')">热水</button>
+          <button data-u="drinking" onclick="showUsage('drinking')">直饮水</button>
+          <button data-u="washer" onclick="showUsage('washer')">洗衣机</button>
+          <button data-u="aircon" onclick="showUsage('aircon')">空调</button>
+        </div>
+        <div id="usageBox"></div>
+      </div>
+    </section>
+
+    <!-- 图书馆 -->
+    <section class="page" id="page-library">
+      <div class="page-hero small">
+        <img src="img/library_wide.jpg" alt="某高校图书馆" loading="lazy" decoding="async">
+        <div class="ph-shade jade"></div>
+        <div class="ph-copy">
+          <span class="ph-k">LIBRARY</span>
+          <h2>图书馆</h2>
+          <p>馆藏查询 · 我的借阅 · 座位余量</p>
+        </div>
+      </div>
+
+      <div class="usage-tabs lib-tabs" id="libTabs">
+        <button class="on" data-t="more" onclick="libTab('more')">借阅与馆藏</button>
+        <button data-t="seat" onclick="libTab('seat')">座位预约</button>
+      </div>
+
+      <div class="card lib-seat-card" id="libSecSeat">
+        <div class="card-head"><h3>图书馆座位</h3><span class="cap" id="libSeatCap">示例区 / 示例区</span></div>
+        <div id="libSeatBox"><div class="sk-stack"><div class="sk-card">
+          <div class="sk-row"><span class="sk-dot"></span><div class="sk-lines">
+            <span class="sk-line w60"></span><span class="sk-line w30"></span></div></div>
+          <div class="sk-row"><span class="sk-dot"></span><div class="sk-lines">
+            <span class="sk-line w45"></span><span class="sk-line w75"></span></div></div>
+        </div></div></div>
+      </div>
+
+      <div class="card" id="libSecMore">
+        <div class="card-head"><h3>借阅与馆藏</h3><span class="cap">校园图书馆</span></div>
+        <div class="lib-hub">
+          <button class="lib-hub-item" onclick="openLibSearchPage()">
+            <span class="lh-ic">📚</span>
+            <div><b>图书馆馆藏查询</b><small>书名 / 作者 / ISBN，查看馆藏地与在库状态</small></div>
+            <i>›</i>
+          </button>
+          <button class="lib-hub-item" onclick="openLibBorrowPage()">
+            <span class="lh-ic">🎫</span>
+            <div><b>我的借阅</b><small>当前借阅、应还日期、预约与罚金</small></div>
+            <i>›</i>
+          </button>
+        </div>
+        <div class="tip sm">馆藏查询来自学校 OPAC；我的借阅来自学校“图书馆借阅系统”（需校园网）。</div>
+      </div>
+    </section>
+
+    <!-- 图书馆 · 馆藏查询结果 -->
+    <section class="page" id="page-lib-search">
+      <div class="sub-head"><h2>图书馆馆藏查询</h2><small>书名 / 作者 / ISBN</small>
+        <button class="btn" onclick="navBack()">‹ 返回</button></div>
+      <div class="card lib-search-card">
+        <div class="lib-searchbar">
+          <input id="libBorrowKw" placeholder="书名、作者或 ISBN，如 Python" autocomplete="off"
+                 onkeydown="if(event.key==='Enter')libBorrowSearch()">
+          <button class="btn pri" onclick="libBorrowSearch()">查馆藏</button>
+        </div>
+        <div class="lib-search-meta">
+          <span class="cap" id="libBorrowCap">校园 OPAC</span>
+          <span class="lib-count">点击书目查看馆藏地</span>
+        </div>
+        <div id="libBorrowResults" data-stagger>
+          <div class="empty lib-search-empty">输入书名、作者或 ISBN，查看馆藏地、索书号和每一册的在库/借出状态。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 图书馆 · 书目详情 -->
+    <section class="page" id="page-lib-book">
+      <div class="lib-book-appbar">
+        <button class="lib-book-back" onclick="libBookBack()" aria-label="返回书目">
+          <svg aria-hidden="true"><use href="#i-back"></use></svg></button>
+        <div class="lib-book-title"><h2>书目详情</h2><small>馆藏状态</small></div>
+        <button class="lib-book-ib" onclick="libBookFocusSearch()" aria-label="检索">
+          <svg aria-hidden="true"><use href="#i-search"></use></svg></button>
+        <button class="lib-book-ib" onclick="libBorrowDetailReload()" aria-label="刷新馆藏">
+          <svg aria-hidden="true"><use href="#i-refresh"></use></svg></button>
+      </div>
+      <div id="libBookBox"><div class="sk-stack">
+        <div class="sk-card"><span class="sk-line h18 w45"></span><span class="sk-line w75"></span></div>
+        <div class="sk-card"><span class="sk-line w60"></span><span class="sk-line w90"></span>
+          <span class="sk-line w45"></span></div>
+      </div></div>
+    </section>
+
+    <!-- 图书馆 · 我的借阅 -->
+    <section class="page" id="page-lib-borrow">
+      <div class="sub-head"><h2>我的借阅</h2><small>借阅 · 预约 · 罚金</small>
+        <button class="btn" onclick="navBack()">‹ 返回</button></div>
+      <div class="card">
+        <div id="libMyBox"><div class="sk-stack"><div class="sk-card">
+          <span class="sk-line h18 w45"></span><span class="sk-line w75"></span>
+          <span class="sk-line w60"></span></div></div></div>
+      </div>
+    </section>
+
+    <!-- 教务 · 原生入口 -->
+    <section class="page" id="page-edu-hub">
+      <div class="sub-head"><h2>教务系统</h2><small>课表、成绩、考试、学分与学籍</small>
+        <button class="btn" onclick="navBack()">‹ 返回</button></div>
+      <div class="card">
+        <div class="card-head"><h3>常用教务</h3><span class="cap">统一认证账号</span></div>
+        <div class="edu-grid">
+          <button onclick="openPage('tt')"><b>课表</b><small>本周与空档</small></button>
+          <button onclick="openPage('empty-room')"><b>查空教室</b><small>时间 · 教室/楼栋</small></button>
+          <button onclick="openPage('grades')"><b>成绩</b><small>按学期</small></button>
+          <button onclick="openPage('exams')"><b>考试报名</b><small>四六级 · 教资</small></button>
+          <button onclick="openEduService(['考试安排查询','考试安排'])"><b>考试安排</b><small>时间地点</small></button>
+          <button onclick="openJwCredits()"><b>学习完成</b><small>学分情况</small></button>
+          <button onclick="openEduService(['选课结果查询','学生选课中心'])"><b>选课结果</b><small>已选课程</small></button>
+          <button onclick="openEduService(['培养方案','执行计划'])"><b>培养方案</b><small>课程结构</small></button>
+          <button onclick="openSchoolInfo()"><b>学籍信息</b><small>本人资料</small></button>
+          <button onclick="openPayRecords()"><b>缴费记录</b><small>校内账单</small></button>
+        </div>
+      </div>
+      <div class="card"><p class="tip sm">以上页面都在本系统内打开；需要登录时自动使用统一认证账号，不跳外部浏览器。</p></div>
+    </section>
+
+    <!-- 查空教室 · 只读展示 -->
+    <section class="page" id="page-empty-room">
+      <div class="sub-head"><h2>查空教室</h2><small>源码展示版 · 只读页面</small>
+        <button class="btn back-nav" onclick="navBack()">‹ 返回</button></div>
+      <div class="card">
+        <div class="usage-tabs sliding-tabs">
+          <button id="erTabRoom" class="on" onclick="emptyRoomTab('room')">按教室查</button>
+          <button id="erTabBuilding" onclick="emptyRoomTab('building')">按楼栋查</button>
+        </div>
+        <div class="er-time">
+          <label>日期<select id="erDate" onchange="emptyRoomTimeChanged()"></select></label>
+          <label>大节<select id="erBig" onchange="emptyRoomTimeChanged()"></select></label>
+        </div>
+        <div id="erRoomPane">
+          <div class="er-field">
+            <label>楼栋</label>
+            <select id="erRoomBuilding" onchange="emptyRoomRoomBuildingChanged()"></select>
+          </div>
+          <div class="er-field">
+            <label>教室</label>
+            <div class="er-combo">
+              <input id="erRoomInput" placeholder="输入教室编号，如 B204、204、101"
+                     autocomplete="off" oninput="emptyRoomRoomSearch()"
+                     onfocus="emptyRoomRoomSearch()"
+                     onkeydown="if(event.key==='Enter'){emptyRoomRoomEnter();return false;}">
+              <div id="erRoomSuggest" class="er-suggest" hidden></div>
+            </div>
+            <div id="erRoomPicked" class="er-picked" hidden></div>
+          </div>
+        </div>
+        <div id="erBuildingPane" hidden>
+          <div class="er-field">
+            <label>楼栋</label>
+            <select id="erBuilding" onchange="emptyRoomTimeChanged()"></select>
+          </div>
+        </div>
+        <div class="er-actions">
+          <button id="erQueryBtn" class="btn pri" onclick="emptyRoomQuery()">查一下</button>
+          <button class="btn" onclick="emptyRoomRefresh()">刷新</button>
+        </div>
+        <div id="erResults"><div class="empty lib-search-empty">选择日期、大节和教室/楼栋后查询。</div></div>
+      </div>
+      <div class="card"><p class="tip sm">源码展示版：空教室查询的请求参数、会话同步和批量查询逻辑已删除，仅保留页面结构。</p></div>
+    </section>
+
+    <!-- 图书馆 · 使用说明 -->
+    <section class="page" id="page-lib-help">
+      <div class="sub-head"><h2>图书馆使用说明</h2><small>开放时间 · 预约流程 · 注意事项</small>
+        <button class="btn" onclick="navBack()">‹ 图书馆</button></div>
+      <div class="card">
+        <div class="card-head"><h3>开放时间</h3></div>
+        <div class="kv"><span>周一至周五</span><b>08:00–22:00</b></div>
+        <div class="kv"><span>周六、周日</span><b>09:00–21:30</b></div>
+        <p class="tip sm">节假日与考试周以图书馆当日公告为准；闭馆时段座位系统会显示“闭馆”。</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>预约流程</h3></div>
+        <div class="rows">
+          <div class="row-item"><span class="ri">1</span><div><b>选择图书馆</b><small>示例区或示例区，查看实时空座</small></div></div>
+          <div class="row-item"><span class="ri">2</span><div><b>选择楼层与学习室</b><small>再选日期、时间段与具体座位</small></div></div>
+          <div class="row-item"><span class="ri">3</span><div><b>确认并签到</b><small>成功后请在起始时间后 15 分钟内签到</small></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>注意事项</h3></div>
+        <p class="tip">连续违约会被座位系统限制预约；离开时请及时取消或结束使用。预约记录以校方系统为准，本应用只做展示与操作入口。</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>账号说明</h3></div>
+        <p class="tip">座位预约使用学校统一身份认证。可在“我的 → 账号 → 账户与安全 → 统一认证 / 学工 / 座位”里填写账号密码；登录会话过期后，进入座位页会自动重新认证。</p>
+      </div>
+    </section>
+
+    <!-- 国家级考试 -->
+    <section class="page" id="page-exams">
+      <div class="page-hero small">
+        <img src="img/gate_straight.jpg" alt="某高校校门" loading="lazy" decoding="async">
+        <div class="ph-shade warm"></div>
+        <div class="ph-copy">
+          <span class="ph-k">NATIONAL EXAMS</span>
+          <h2>考试报名</h2>
+          <p>四六级 · 计算机等级 · 普通话 · 教师资格</p>
+        </div>
+      </div>
+      <div class="card">
+        <p class="tip">报名入口均为教育部/某省官方报名网站。应用内打开后登录报名，返回即回到本系统；本应用不代报名、不保存报名账号。</p>
+        <div class="exam-grid" id="examGrid"></div>
+      </div>
+      <div class="card">
+        <h3>报名前先看</h3>
+        <div class="rows">
+          <div class="row-item"><span class="ri">1</span><div><b>校内通知</b><small>报名资格、照片要求和缴费时间以学校教务处通知为准</small></div></div>
+          <div class="row-item"><span class="ri">2</span><div><b>证件</b><small>提前准备身份证、学生证与白底证件照</small></div></div>
+          <div class="row-item"><span class="ri">3</span><div><b>缴费</b><small>官方报名站内缴费，不向个人转账</small></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 饮水（第三方饮水服务） -->
+    <section class="page" id="page-drink">
+      <div class="page-hero small">
+        <img src="img/night_lake.jpg" alt="某高校校园夜景" loading="lazy" decoding="async">
+        <div class="ph-shade jade"></div>
+        <div class="ph-copy">
+          <span class="ph-k">DRINKING WATER</span>
+          <h2>饮水</h2>
+          <p>第三方饮水服务 · 扫码接水 / 常用设备</p>
+        </div>
+        <button class="ph-btn" onclick="drinkRefresh(this)">刷新</button>
+      </div>
+      <div id="drinkBox"><div class="empty">正在读取饮水账号…</div></div>
+    </section>
+
+    <!-- 洗浴（校园洗浴） -->
+    <section class="page" id="page-bath">
+      <div class="page-hero small">
+        <img src="img/night_road.jpg" alt="某高校校园夜景" loading="lazy" decoding="async">
+        <div class="ph-shade"></div>
+        <div class="ph-copy">
+          <span class="ph-k">SHOWER</span>
+          <h2>洗浴</h2>
+          <p>校园洗浴 · 寝室控制器 / 校方账单</p>
+        </div>
+      </div>
+      <div class="card bath-login-card" id="bathLoginBox"></div>
+      <div id="bathBleBox"></div>
+    </section>
+
+    <!-- 自助洗烘（洗衣服务） -->
+    <section class="page" id="page-laundry">
+      <div class="page-hero small ld-hero">
+        <div class="ph-copy">
+          <span class="ph-k">LAUNDRY</span>
+          <h2>自助洗烘</h2>
+          <p>洗衣服务 · 扫码启动洗衣机 / 烘干机</p>
+        </div>
+        <button class="ph-btn" onclick="laundryRefresh(true)">刷新</button>
+      </div>
+      <div id="laundryBox"><div class="empty">正在读取洗烘账号…</div></div>
+    </section>
+
+    <!-- 成绩 -->
+    <section class="page" id="page-grades">
+      <div class="sub-head">
+        <h2>成绩</h2>
+        <select id="gradeTerm" onchange="onGradeTermChange(this)"></select>
+        <button class="btn" onclick="openPage('study')">看板</button>
+        <button class="btn" onclick="loadGradeTerms(true)">刷新</button>
+      </div>
+      <div id="gradesBox"><div class="sk-stack">
+        <div class="sk-card"><span class="sk-line h18 w30"></span><span class="sk-line w75"></span>
+          <span class="sk-line w60"></span></div>
+      </div></div>
+    </section>
+
+    <!-- 缴费 -->
+    <section class="page" id="page-pay">
+      <div class="page-hero">
+        <img src="img/curved_building.jpg" alt="某高校教学楼" loading="lazy" decoding="async">
+        <div class="ph-shade warm"></div>
+        <div class="ph-copy">
+          <span class="ph-k">CAMPUS PAY</span>
+          <h2>缴费中心</h2>
+        </div>
+      </div>
+      <div class="pay-modes">
+        <button class="pay-mode on" id="mpmNet" onclick="switchPayModeMobile('netsf')">生活缴费</button>
+        <button class="pay-mode" id="mpmSfpt" onclick="switchPayModeMobile('sfpt')">学杂费</button>
+      </div>
+      <div id="payBox"><div class="empty">正在连接缴费平台…</div></div>
+    </section>
+
+    <!-- 通知 -->
+    <section class="page" id="page-notif">
+      <div class="page-hero small">
+        <img src="img/night_road.jpg" alt="某高校夜景" loading="lazy" decoding="async">
+        <div class="ph-shade"></div>
+        <div class="ph-copy">
+          <span class="ph-k">NOTICES</span>
+          <h2>通知</h2>
+          <p>公告、学工、教务与本机消息</p>
+        </div>
+        <button class="ph-btn" onclick="markAllRead()">全部已读</button>
+      </div>
+      <div id="notifList" data-stagger><div class="empty">暂无通知</div></div>
+    </section>
+
+    <!-- 我的：总览（按用途分区） -->
+    <section class="page" id="page-me">
+      <div class="me-cover">
+        <img src="img/tree_path.jpg" alt="校园林荫道" loading="lazy" decoding="async">
+        <div class="me-cover-shade"></div>
+        <div class="me-cover-top">
+          <span class="ph-k">MY CAMPUS</span>
+        </div>
+        <div class="me-cover-title"><h2>我的</h2><p>本机资料 · 校方账号 · 安全与服务</p></div>
+      </div>
+      <div class="me-profile-card">
+        <div class="avatar me-avatar" onclick="openAvatarChooser()" role="button" aria-label="更换头像">
+          <img id="meAvatarImg" src="img/avatar-default.png" alt="我的头像" onerror="this.onerror=null;this.src='img/avatar-default.png'" loading="lazy" decoding="async">
+          <span id="avatarLetter" style="display:none">怀</span>
+        </div>
+        <div class="me-profile-main">
+          <div class="me-name-row"><b id="meName" class="secret">同学</b>
+            <span class="cap" id="meLocalBadge">本机资料</span>
+            <button class="name-switch" id="meNameToggle" onclick="toggleMeName()" style="display:none">显示昵称</button></div>
+          <small id="meInfo" class="secret">登录教务后显示学籍信息</small>
+        </div>
+        <button class="me-profile-edit" onclick="openPage('me-edit')" aria-label="编辑本机资料">编辑</button>
+        <div class="me-chips" id="meChips"></div>
+      </div>
+      <div class="me-groups">
+        <section class="me-group">
+          <div class="me-menu-label me-group-label">账号与校方</div>
+          <div class="me-menu">
+            <button class="me-menu-item" onclick="openMeMenu('account')">
+              <span class="me-ic"><svg aria-hidden="true"><use href="#i-user"></use></svg></span>
+              <span class="me-tx"><b>账号</b><small>本机资料、校方账号、学校信息</small></span><i>›</i>
+            </button>
+            <button class="me-menu-item" onclick="openMeMenu('security')">
+              <span class="me-ic"><svg aria-hidden="true"><use href="#i-shield"></use></svg></span>
+              <span class="me-tx"><b>隐私与安全</b><small>显示、应用锁、截屏、核验与数据</small></span><i>›</i>
+            </button>
+          </div>
+        </section>
+        <section class="me-group">
+          <div class="me-menu-label me-group-label">应用设置</div>
+          <div class="me-menu">
+            <button class="me-menu-item" onclick="openMeMenu('notify')">
+              <span class="me-ic"><svg aria-hidden="true"><use href="#i-alarm"></use></svg></span>
+              <span class="me-tx"><b>通知</b><small>通知分类、上课提醒与提醒设置</small></span><i>›</i>
+            </button>
+            <button class="me-menu-item" onclick="openMeMenu('appearance')">
+              <span class="me-ic"><svg aria-hidden="true"><use href="#i-contrast"></use></svg></span>
+              <span class="me-tx"><b>外观</b><small>主题、字号、对比与动画</small></span><i>›</i>
+            </button>
+            <button class="me-menu-item" onclick="openPage('me-settings')">
+              <span class="me-ic"><svg aria-hidden="true"><use href="#i-settings"></use></svg></span>
+              <span class="me-tx"><b>其它设置</b><small>数据、同步、诊断与更新</small></span><i>›</i>
+            </button>
+          </div>
+        </section>
+        <section class="me-group">
+          <div class="me-menu-label me-group-label">社区与关于</div>
+          <div class="me-menu">
+            <button class="me-menu-item" onclick="openPage('me-mail')">
+              <span class="me-ic"><svg aria-hidden="true"><use href="#i-mail"></use></svg></span>
+              <span class="me-tx"><b>邮件通知</b><small>订阅邮箱、QQ 直发与退订</small></span><i>›</i>
+            </button>
+            <button class="me-menu-item" data-feature="about" onclick="openMeMenu('about')">
+              <span class="me-ic"><svg aria-hidden="true"><use href="#i-info"></use></svg></span>
+              <span class="me-tx"><b>关于我们</b><small>版本、法律、认证、状态与联系</small></span><i>›</i>
+            </button>
+          </div>
+        </section>
+        <!-- 测试构建专用分组：默认整组隐藏，hpSyncEntry() 一次性打开。 -->
+        <section class="me-group" id="meHpGroup" style="display:none">
+          <div class="me-menu-label me-group-label" id="meHpLabel">测试工具</div>
+          <div class="me-menu">
+            <button class="me-menu-item" id="meHpEntry" onclick="openPage('me-hp')">
+              <span class="me-ic"><svg aria-hidden="true"><use href="#i-location"></use></svg></span>
+              <span class="me-tx"><b>高精度集采（测试）</b><small>定位 + GNSS + WiFi + BLE</small></span><i>›</i>
+            </button>
+          </div>
+        </section>
+        <!-- 管理员入口由 renderMeAdminSlot() 注入；非管理员整组不占位。 -->
+        <section class="me-group" id="meAdminGroup" style="display:none">
+          <div class="me-menu-label me-group-label">管理</div>
+          <div class="me-menu" id="meAdminSlot"></div>
+        </section>
+      </div>
+      <div class="about"><span id="meFooterVersion">校园事务台 · —</span><br>教务 · 学工 · 缴费 · 饮水 · 洗浴 · 图书馆</div>
+    </section>
+
+    <!-- 我的 · 通用二级菜单 -->
+    <section class="page" id="page-me-menu">
+      <div id="meMenuBox" data-stagger><div class="empty">正在读取…</div></div>
+    </section>
+
+    <!-- 我的 · 高精度集采（仅 -hp 测试构建显示） -->
+    <section class="page" id="page-me-hp">
+      <div class="sub-head"><h2>高精度集采（测试）</h2>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+      <div class="card">
+        <p class="tip">这是内部测试用的高精度采集模式，仅在你打开本页并点击“开始采集”时运行；App 退到后台或离开本页会立即停止。数据用于校园定位准确性和路线优化，不用于广告，不出售。</p>
+        <p class="tip sm">会采集：精确位置、GNSS 卫星状态/测量摘要、周边 WiFi 与 BLE 扫描结果。WiFi/BLE 地址上传后由服务端哈希存储，不保存原始 MAC。仅向已加入测试名单的账号开放。</p>
+        <div class="tip sm">增强项（可只保留需要的）：<br>
+          <label><input type="checkbox" id="hpOptGnss" checked> GNSS 卫星与测量</label>
+          <label><input type="checkbox" id="hpOptWifi" checked> WiFi 扫描</label>
+          <label><input type="checkbox" id="hpOptBle" checked> BLE 扫描</label>
+        </div>
+        <div id="hpPermBox" class="tip sm"></div>
+        <div id="hpStatusBox" class="tip sm"></div>
+        <div class="pay-step-actions">
+          <button class="btn pri" id="hpStartBtn" onclick="hpStartCollect()">开始采集</button>
+          <button class="btn" id="hpStopBtn" onclick="hpStopCollect()">停止采集</button>
+          <button class="btn" onclick="hpRefreshStatus()">刷新状态</button>
+        </div>
+        <div id="hpMsg" class="login-msg"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>采集范围</h3></div>
+        <ul class="tip sm">
+          <li>定位：GPS/网络定位，含精度、速度、航向。</li>
+          <li>GNSS：卫星数、参与定位数、平均信号、可用时的测量摘要。</li>
+          <li>WiFi/BLE：周边扫描结果的信号强度与频率；地址哈希后存储。</li>
+          <li>不采集：账号密码、Cookie、通讯录、短信、照片。</li>
+          <li>保留：高精度样本单独保存 90 天；删号时一并删除。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 我的 · 编辑本机资料 -->
+    <section class="page" id="page-me-edit">
+      <div class="sub-head"><h2>编辑本机资料</h2>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+      <div class="card me-edit-card">
+        <div class="me-edit-avatar">
+          <div class="avatar me-avatar big">
+            <img id="meEditAvatarImg" src="img/avatar-default.png" alt="头像预览" loading="lazy" decoding="async">
+            <span id="meEditAvatarLetter" style="display:none">怀</span>
+          </div>
+          <div class="me-edit-avatar-side">
+            <div class="me-avatar-head">
+              <b>头像</b>
+              <div class="me-avatar-links">
+                <button type="button" class="me-avatar-change" onclick="openAvatarChooser()">更换头像</button>
+                <button type="button" class="me-avatar-reset" onclick="clearMeAvatar()">恢复默认</button>
+              </div>
+            </div>
+            <small>建议使用清晰的正方形图片</small>
+          </div>
+        </div>
+        <input id="meAvatarFile" type="file" accept="image/*" style="display:none" onchange="onAvatarFile(this)">
+        <div class="field"><label>真实姓名</label><input id="meRealName" maxlength="24" autocomplete="off" placeholder="空"></div>
+        <div class="field"><label>昵称</label><input id="meNickname" maxlength="24" autocomplete="off" placeholder="空"></div>
+        <div class="field"><label>首页显示</label><select id="meDisplayMode">
+          <option value="real">真实姓名（默认）</option>
+          <option value="nick">昵称</option>
+        </select></div>
+        <div class="field"><label>个性签名</label><input id="meSignature" maxlength="60" autocomplete="off" placeholder="一句话介绍自己（选填）"></div>
+        <div class="field"><label>性别</label>
+          <select id="meGender">
+            <option value="male">男</option>
+            <option value="female">女</option>
+          </select>
+        </div>
+        <div class="field"><label>我的 QQ</label><input id="meQQ" inputmode="numeric" maxlength="20" autocomplete="off" onchange="meQqAvatar()" placeholder="无"><small class="tip sm">问题反馈 · 福利发放；填好后自动使用 QQ 头像</small></div>
+        <div class="field"><label>常用手机号（选填）</label><input id="mePhone" type="tel" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="用于缴费与反馈预填"></div>
+        <p class="tip sm">这些是本机独立资料。教务、学工、缴费里的姓名/学号仍以校方系统为准，本页不会修改它们。</p>
+        <div class="pay-step-actions">
+          <button class="btn pri" onclick="saveMeEdit()">保存本机资料</button>
+          <button class="btn" onclick="navBack()">取消</button>
+        </div>
+        <div id="meEditMsg" class="login-msg"></div>
+      </div>
+    </section>
+
+    <!-- 我的 · 设置 -->
+    <!-- 我的 · 邮件通知 -->
+    <section class="page" id="page-me-mail">
+      <div class="sub-head"><h2>邮件通知</h2>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+      <div id="meMailBox"><div class="empty">正在读取…</div></div>
+    </section>
+
+    <section class="page settings-compact" id="page-me-settings">
+      <div class="sub-head"><h2>其他设置</h2><small>数据、同步、诊断与更新</small>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+
+      <div class="card">
+        <div class="rows">
+          <div class="row-item" onclick="openPage('me-settings-sync')"><span class="ri"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span><div><b>同步与数据</b><small>立即同步、本机会话与缓存</small></div><i>›</i></div>
+          <div class="row-item" onclick="openPage('me-settings-update')"><span class="ri"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span><div><b>版本与更新</b><small id="settingsVersion">当前 5.1.7 · 检查新版本</small></div><i>›</i></div>
+          <div class="row-item" onclick="openPage('me-settings-diag')"><span class="ri"><svg aria-hidden="true"><use href="#i-shield"></use></svg></span><div><b>诊断与优化</b><small>错误日志、稳定改进与系统权限</small></div><i>›</i></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>更多</h3></div>
+        <div class="rows">
+          <div class="row-item" onclick="openPage('me-appearance-theme')"><span class="ri"><svg aria-hidden="true"><use href="#i-contrast"></use></svg></span><div><b>外观与字体</b><small>主题、字号、护眼与开机画面</small></div><i>›</i></div>
+          <div class="row-item" onclick="openPage('me-notify-center')"><span class="ri"><svg aria-hidden="true"><use href="#i-bell"></use></svg></span><div><b>通知与提醒</b><small>通知权限、上课提醒与免打扰</small></div><i>›</i></div>
+          <div class="row-item" onclick="openPage('me-security')"><span class="ri"><svg aria-hidden="true"><use href="#i-lock"></use></svg></span><div><b>账号与安全</b><small>应用锁、隐私模糊与登录设备</small></div><i>›</i></div>
+          <div class="row-item" onclick="openPage('me-help')"><span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span><div><b>帮助与使用说明</b><small>常见问题、操作步骤与排障</small></div><i>›</i></div>
+          <div class="row-item" onclick="openPage('me-about')"><span class="ri"><svg aria-hidden="true"><use href="#i-info"></use></svg></span><div><b>关于与反馈</b><small>版本信息、协议、赞赏与联系作者</small></div><i>›</i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 我的 · 其他设置 · 同步与数据 -->
+    <section class="page" id="page-me-settings-sync">
+      <div class="sub-head"><h2>同步与数据</h2><small>同步状态与本机数据</small>
+        <button class="btn" onclick="navBack()">‹ 其他设置</button></div>
+      <div class="card">
+        <div class="card-head"><h3>同步</h3></div>
+        <div class="rows">
+          <div class="row-item" onclick="syncNow()"><span class="ri"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span><div><b>立即同步</b><small>课表、成绩、学工、缴费与公告</small></div><i>›</i></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>本机数据</h3></div>
+        <div class="rows">
+          <div class="row-item" onclick="openPage('me-data')"><span class="ri"><svg aria-hidden="true"><use href="#i-db"></use></svg></span><div><b>会话与数据</b><small>查看本机保存了什么、彻底清除</small></div><i>›</i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 我的 · 其他设置 · 版本与更新 -->
+    <section class="page" id="page-me-settings-update">
+      <div class="sub-head"><h2>版本与更新</h2><small>当前版本与更新检查</small>
+        <button class="btn" onclick="navBack()">‹ 其他设置</button></div>
+      <div class="card">
+        <div class="card-head"><h3>当前版本</h3><span class="cap" id="appVersionCap">5.1.7</span></div>
+        <div class="rows">
+          <div class="row-item" onclick="checkAppUpdateManual()"><span class="ri"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span><div><b>检查更新</b><small id="meUpdateMetaSet">从服务端读取最新版本</small></div><i>›</i></div>
+        </div>
+      </div>
+      <div class="card"><p class="tip sm">更新包从服务端读取并校验；正式版与测试版分开推送。是否发布新版本由管理员决定。</p></div>
+    </section>
+
+    <!-- 我的 · 其他设置 · 诊断与优化 -->
+    <section class="page" id="page-me-settings-diag">
+      <div class="sub-head"><h2>诊断与优化</h2><small>错误日志、稳定改进与系统权限</small>
+        <button class="btn" onclick="navBack()">‹ 其他设置</button></div>
+      <div class="card">
+        <div class="card-head"><h3>诊断</h3></div>
+        <div class="rows">
+          <div class="row-item" onclick="openPage('me-error-logs')"><span class="ri"><svg aria-hidden="true"><use href="#i-bug"></use></svg></span><div><b>提交错误日志</b><small id="errLogMeta">本机错误日志；不含账号密码</small></div><i>›</i></div>
+          <div class="row-item" onclick="openAppSettings()"><span class="ri"><svg aria-hidden="true"><use href="#i-settings"></use></svg></span><div><b>系统权限设置</b><small>通知、自启动、后台运行与电池</small></div><i>›</i></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="rows">
+          <div class="row-item" onclick="toggleStabilityOptIn()"><span class="ri"><svg aria-hidden="true"><use href="#i-shield"></use></svg></span><div><b>系统稳定改进方案</b><small>开启后错误日志附带完整堆栈、运行环境和操作轨迹；关闭时仍上传必要日志（含精简堆栈和基础环境）。</small></div><span class="switch on" id="stabilitySwitch">开</span></div>
+        </div>
+        <div style="padding:0 2px 4px"><button class="link" onclick="openPage('me-error-logs')">查看详情</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>重置</h3></div>
+        <div class="rows">
+          <div class="row-item" onclick="resetOnboarding()"><span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span><div><b>重新显示登录说明</b><small>下次打开应用时再走一次说明</small></div><i>›</i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 我的 · 错误日志与稳定改进 -->
+    <section class="page" id="page-me-error-logs">
+      <div class="sub-head"><h2>错误日志</h2><small>必要日志、详细日志与提交记录</small>
+        <button class="btn" onclick="navBack()">‹ 诊断与优化</button></div>
+      <div class="card">
+        <div class="rows">
+          <div class="row-item" onclick="toggleStabilityOptIn()"><span class="ri"><svg aria-hidden="true"><use href="#i-shield"></use></svg></span><div><b>系统稳定改进方案</b><small>附带完整堆栈与操作轨迹；关闭时仍上传必要摘要。</small></div><span class="switch on" id="stabilitySwitchPage">开</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>待提交日志</h3><span class="cap" id="errLogPageAt">正在读取…</span></div>
+        <div id="errLogList"><div class="empty">正在读取本机日志…</div></div>
+        <div class="row">
+          <button class="btn pri" id="errLogSubmitBtn" onclick="submitErrorLogsFromPage(this)">提交全部日志</button>
+          <button class="btn" onclick="renderErrorLogPage()">刷新</button>
+        </div>
+        <div class="tip sm" id="errLogPageMsg"></div>
+      </div>
+      <div class="card"><p class="tip sm">必要日志会自动上传；详细内容仅在开启上方开关时附带。上传前脱敏，不含密码、验证码、Cookie、完整手机号或身份证号。反馈页可勾选“附带本次诊断日志”。</p></div>
+    </section>
+
+    <!-- 我的 · 任务与自动计划 -->
+    <section class="page" id="page-me-tasks">
+      <div class="sub-head"><h2>任务与自动计划</h2><small>多任务并发 · 刷新超前</small>
+        <button class="btn" onclick="navBack()">‹ 其他设置</button></div>
+      <div id="tasksBox"><div class="empty">正在读取任务队列…</div></div>
+    </section>
+
+    <!-- 我的 · 外观 -->
+    <section class="page" id="page-me-appearance-theme">
+      <div class="sub-head"><h2>主题与显示</h2><small>配色、亮暗、护眼与图标</small>
+        <button class="btn" onclick="navBack()">‹ 外观</button></div>
+      <div class="card">
+        <div class="card-head"><h3>主题</h3><span class="cap">即时生效</span></div>
+        <div class="theme-row" id="themeRowAppearance">
+          <button data-theme="paper" onclick="setTheme('paper', this)"><i class="theme-dot paper"></i>纸白</button>
+          <button data-theme="jade" onclick="setTheme('jade', this)"><i class="theme-dot jade"></i>青绿</button>
+          <button data-theme="warm" onclick="setTheme('warm', this)"><i class="theme-dot warm"></i>暖霞</button>
+          <button data-theme="blue" onclick="setTheme('blue', this)"><i class="theme-dot blue"></i>海盐</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>显示模式与护眼</h3><span class="cap">即时生效</span></div>
+        <div class="theme-row" id="appModeRow">
+          <button data-mode="light" onclick="setAppMode('light', this)">亮色</button>
+          <button data-mode="dark" onclick="setAppMode('dark', this)">暗色</button>
+        </div>
+        <div class="theme-row" id="eyeCareRow" style="margin-top:8px">
+          <button data-eye="0" onclick="setEyeCare(0)">护眼关</button>
+          <button data-eye="1" onclick="setEyeCare(1)">低</button>
+          <button data-eye="2" onclick="setEyeCare(2)">中</button>
+          <button data-eye="3" onclick="setEyeCare(3)">高</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>App 图标</h3><span class="cap">桌面</span></div>
+        <div class="theme-row" id="appIconRow">
+          <button data-icon="0" onclick="REDACTEDAppIcon(0)"><i class="theme-dot paper"></i>默认</button>
+          <button data-icon="1" onclick="REDACTEDAppIcon(1)"><i class="theme-dot jade"></i>青绿</button>
+          <button data-icon="2" onclick="REDACTEDAppIcon(2)"><i class="theme-dot blue"></i>深蓝</button>
+          <button data-icon="3" onclick="REDACTEDAppIcon(3)"><i class="theme-dot warm"></i>暖霞</button>
+        </div>
+        <p class="tip sm">切换后桌面图标可能需要几秒刷新；不改变包名、签名与本机数据。</p>
+      </div>
+    </section>
+
+    <!-- 我的 · 字体 -->
+    <section class="page" id="page-me-appearance-font">
+      <div class="sub-head"><h2>字体</h2><small>字体与字重</small>
+        <button class="btn" onclick="navBack()">‹ 外观</button></div>
+      <div class="card font-preview-card">
+        <h3>绿野仙踪</h3>
+        <p class="font-preview-text">尽管有绿色眼镜保护着眼睛，桃乐丝和她的朋友们在刚看到这座奇妙城市时，还是被它耀眼的光芒照得眼花缭乱。街道两旁耸立着绿色大理石砌成的美丽房屋，到处镶嵌着闪闪发光的翡翠。</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>字体选择</h3><span class="cap">点击切换</span></div>
+        <div class="font-choice-row" id="fontFamilyCards">
+          <button data-font="system" onclick="setFontFamily('system')"><b>Aa</b><small>系统</small></button>
+          <button data-font="serif" onclick="setFontFamily('serif')"><b style="font-family:serif">宋</b><small>宋体</small></button>
+          <button data-font="fangsong" onclick="setFontFamily('fangsong')"><b style="font-family:'HY FangSong','FangSong','STFangsong',serif">仿</b><small>仿宋</small></button>
+          <button data-font="kai" onclick="setFontFamily('kai')"><b style="font-family:'HY Kai','KaiTi','STKaiti',serif">楷</b><small>楷体</small></button>
+          <button data-font="xingkai" onclick="setFontFamily('xingkai')"><b style="font-family:'HY XingKai','STXingkai','KaiTi',serif">行</b><small>行楷</small></button>
+          <button data-font="hei" onclick="setFontFamily('hei')"><b style="font-family:'Noto Sans CJK SC','Noto Sans SC','Microsoft YaHei',sans-serif">黑</b><small>黑体</small></button>
+          <button data-font="sans" onclick="setFontFamily('sans')"><b style="font-family:sans-serif">Aa</b><small>无衬线</small></button>
+          <button data-font="mono" onclick="setFontFamily('mono')"><b style="font-family:monospace">Aa</b><small>等宽</small></button>
+        </div>
+        <p class="tip sm">仿宋、楷体、行楷已内置在本应用中，无需手机系统安装；字体只覆盖常用汉字，生僻字会自动使用系统字体补齐。</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>字体粗细</h3><span id="fontWeightLabel" class="cap">默认</span></div>
+        <div class="font-weight-row" id="fontWeightCards">
+          <button data-weight="300" onclick="setFontWeight(300)">细</button>
+          <button data-weight="400" onclick="setFontWeight(400)">常规</button>
+          <button data-weight="500" onclick="setFontWeight(500)">中等</button>
+          <button data-weight="600" onclick="setFontWeight(600)">粗</button>
+        </div>
+        <p class="tip sm">字重会作用到标题、正文和按钮等全部界面文字。内置仿宋、楷体、行楷只有常规字重，选择更粗档时由系统模拟加粗；细体效果取决于所选字体是否带细字重。</p>
+        <button class="btn pri block" style="margin-top:14px" onclick="applyFontSettings()">应用</button>
+      </div>
+    </section>
+
+    <!-- 我的 · 阅读与动效 -->
+    <section class="page" id="page-me-appearance-read">
+      <div class="sub-head"><h2>阅读与动效</h2><small>字号、对比、动画与列表密度</small>
+        <button class="btn" onclick="navBack()">‹ 外观</button></div>
+      <div class="card">
+        <div class="card-head"><h3>阅读与动效</h3></div>
+        <div class="rows">
+          <div class="row-item" onclick="toggleLargeText()"><span class="ri"><svg aria-hidden="true"><use href="#i-text"></use></svg></span><div><b>大字号</b><small>表单、课表和服务目录放大一档</small></div><span class="switch" id="largeTextSwitchApp">关</span></div>
+          <div class="row-item" onclick="toggleHighContrast()"><span class="ri"><svg aria-hidden="true"><use href="#i-contrast"></use></svg></span><div><b>高对比</b><small>加深辅助文字、边框和状态色</small></div><span class="switch" id="contrastSwitchApp">关</span></div>
+          <div class="row-item" onclick="toggleReduceMotion()"><span class="ri"><svg aria-hidden="true"><use href="#i-clock"></use></svg></span><div><b>减弱动画</b><small>关闭呼吸圆环、脉冲和大部分过渡</small></div><span class="switch" id="motionSwitch">关</span></div>
+          <div class="row-item" onclick="cycleHaptics()"><span class="ri"><svg aria-hidden="true"><use href="#i-bell"></use></svg></span><div><b>触感反馈</b><small>跟随系统、加强轻震，或完全关闭</small></div><span class="switch" id="hapticSwitch">跟随</span></div>
+          <div class="row-item" onclick="toggleCompactList()"><span class="ri"><svg aria-hidden="true"><use href="#i-lines"></use></svg></span><div><b>紧凑列表</b><small>缩小行距与卡片留白，一屏多看几项</small></div><span class="switch" id="compactSwitch">关</span></div>
+          <div class="row-item" onclick="toggleComfortLine()"><span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span><div><b>舒适行距</b><small>正文与说明文字放大行距，长时间阅读更轻松</small></div><span class="switch" id="comfortSwitch">关</span></div>
+          <div class="row-item" onclick="toggleHidePoem()"><span class="ri"><svg aria-hidden="true"><use href="#i-feather"></use></svg></span><div><b>显示首页诗词</b><small>关闭后首页更简洁，只保留学习与服务入口</small></div><span class="switch" id="poemSwitch">开</span></div>
+          <div class="row-item" onclick="toggleHideStudy()"><span class="ri"><svg aria-hidden="true"><use href="#i-card"></use></svg></span><div><b>显示学业条</b><small>首页显示加权均分与看板入口</small></div><span class="switch" id="studySwitch">开</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>预览</h3><span class="cap">本机</span></div>
+        <div class="kv"><span>当前主题</span><b id="appearanceThemeName">纸白</b></div>
+        <div class="kv"><span>字号</span><b id="appearanceTextState">标准</b></div>
+        <div class="kv"><span>对比度</span><b id="appearanceContrastState">标准</b></div>
+        <div class="kv"><span>动画</span><b id="appearanceMotionState">完整</b></div>
+        <div class="kv"><span>列表密度</span><b id="appearanceDensityState">标准</b></div>
+        <div class="kv"><span>行距</span><b id="appearanceLineState">标准</b></div>
+        <div class="kv"><span>首页诗词</span><b id="appearancePoemState">显示</b></div>
+        <div class="kv"><span>首页学业条</span><b id="appearanceStudyState">显示</b></div>
+      </div>
+    </section>
+
+    <!-- 我的 · 开机画面 -->
+    <section class="page" id="page-me-appearance-splash">
+      <div class="sub-head"><h2>开机画面</h2><small>默认动画或我的照片</small>
+        <button class="btn" onclick="navBack()">‹ 外观</button></div>
+      <div class="card">
+        <div class="card-head"><h3>当前开机画面</h3><span class="cap" id="splashModeCap">默认动画</span></div>
+        <div class="splash-preview" id="splashPreview">
+          <div class="sp-photo" id="splashPreviewPhoto"></div>
+          <div class="sp-shade"></div>
+          <div class="sp-mark">某高校 · 学生事务</div>
+          <div class="sp-motto">明德 笃学<br>笃行致远</div>
+          <div class="sp-hero"><span>CAMPUS DESK · SHOWCASE</span><b>校园</b><em>学生事务台</em><small>课表 · 学工 · 缴费</small></div>
+          <div class="sp-line"></div>
+          <div class="sp-custom">
+            <div class="spc-brand">
+              <img src="img/app-icon.png" alt="" loading="lazy" decoding="async">
+              <div><b>校园事务台</b><span>CAMPUS DESK · SHOWCASE</span></div>
+            </div>
+            <div class="spc-quote">
+              <p id="splashPreviewQuote"></p>
+              <small id="splashPreviewSource"></small>
+            </div>
+            <div class="spc-motto"><span>校训</span>明德 笃学 力行</div>
+            <div class="spc-status">正在准备今天的校园</div>
+          </div>
+        </div>
+        <div class="splash-actions">
+          <button class="btn pri" onclick="splashPickPhoto()">选择照片</button>
+          <button class="btn" onclick="splashPreview()">预览 3 秒</button>
+          <button class="btn ghost" id="splashAdjustBtn" onclick="splashAdjustCrop()">调整取景</button>
+          <button class="btn ghost" onclick="splashUseDefault()">恢复默认动画</button>
+        </div>
+        <div class="card-head splash-quote-head"><h3>每日语录</h3><span>由我们为你挑选</span></div>
+        <p class="tip sm">每次开机都会自动换一句，最近七天不重复；不需要手动选择，也不能换句。文字会随背景自动加深底衬，保证在亮图或花图上依然清楚。</p>
+        <p class="tip sm">竖图效果最好；选择照片后会进入 9:19.5 裁剪框。照片只保存在本机，不会上传；默认动画使用校门云层和校训。</p>
+        <input type="file" id="splashPhotoInput" accept="image/*" style="display:none" onchange="splashPhotoChosen(this)">
+      </div>
+    </section>
+
+    <!-- 手机控制台 · 方向 B -->
+    <section class="page" id="page-console-b">
+      <iframe id="consoleBFrame" title="手机控制台 方向 B" src="about:blank"></iframe>
+    </section>
+
+    <!-- 我的 · 忘记密码 -->
+    <section class="page" id="page-me-password">
+      <div class="sub-head">
+        <button class="btn back-nav" onclick="forgotBack()">‹ 返回</button>
+        <div class="sub-head-copy"><h2>忘记密码</h2>
+          <small>按系统找回；本机不保存密码和验证码</small></div>
+      </div>
+      <div class="card" id="pwdListCard">
+        <p class="tip sm">统一认证和教务直接打开校方找回页；校园洗浴在下面完成验证码找回。验证码只提交给校方，不写入本机日志。</p>
+        <div class="rows pwd-list">
+          <div class="row-item" onclick="forgotStart('unified')"><span class="ri"><svg aria-hidden="true"><use href="#i-shield"></use></svg></span><div><b>统一认证</b><small>学工、图书馆与教务共用；打开校方找回页</small></div><i>›</i></div>
+          <div class="row-item" onclick="forgotStart('jw')"><span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span><div><b>教务</b><small>课表、成绩与选课；需原先绑定过邮箱</small></div><i>›</i></div>
+          <div class="row-item" onclick="forgotStart('bath')"><span class="ri"><svg aria-hidden="true"><use href="#i-shower"></use></svg></span><div><b>校园洗浴</b><small>手机号 + 短信验证码，直接重置密码</small></div><i>›</i></div>
+        </div>
+        <p class="pwd-note">教务要求账号原先绑定过学校邮箱；没有绑定时只能联系学校老师处理。缴费平台没有可找回的登录密码，姓名或学号有误请到校方平台修改。</p>
+      </div>
+      <div id="pwdFlow"></div>
+    </section>
+
+    <!-- 空调遥控 -->
+    <section class="page" id="page-ac">
+      <div class="acv">
+        <div class="acv-head">
+          <button class="acv-circle" onclick="navBack()" aria-label="返回">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div class="acv-ht">
+            <h2>红外遥控</h2>
+            <small id="acCount">0 个遥控器</small>
+          </div>
+        </div>
+        <div class="acv-grid" id="acList"></div>
+        <div class="acv-sheet acv-sheet-bottom" id="acRcSheet">
+          <div class="acv-sheet-bg" onclick="acRcSheetClose()"></div>
+          <div class="acv-sheet-card">
+            <div class="acv-sheet-title" id="acRcSheetName">遥控器</div>
+            <button onclick="acRcRename()">重命名</button>
+            <button class="danger" onclick="acRcDelete()">删除遥控器</button>
+          </div>
+        </div>
+        <button class="acv-fab" data-fixed onclick="openPage('ac-brand')" aria-label="添加遥控器">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="page" id="page-ac-brand">
+      <div class="acv acv-brand">
+        <div class="acv-nav">
+          <button class="acv-circle" onclick="navBack()" aria-label="返回">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <h2>选择品牌</h2>
+        </div>
+        <input class="acv-search" id="acBrandSearch" placeholder="搜索品牌 / 拼音" oninput="acRenderBrands()">
+        <button class="acv-auto" onclick="acStartPair(null)">不知道品牌？按常见品牌自动试码</button>
+        <div class="acv-chips" id="acHotBrands"></div>
+        <div id="acBrandGroups"></div>
+        <div id="acIrStatus" class="acv-tip">正在检测红外发射器…</div>
+        <p class="acv-tip">手机需对准空调，距离 1.5 米内效果最好</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-ac-pair">
+      <div class="sub-head"><h2>遥控器配对</h2><small id="acPairMode">按品牌</small>
+        <button class="btn" onclick="navBack()">‹ 返回</button></div>
+      <div class="ac-steps">
+        <span class="ac-step on" id="acSt1">1</span><i class="ac-line on" id="acSl1"></i>
+        <span class="ac-step" id="acSt2">2</span><i class="ac-line" id="acSl2"></i>
+        <span class="ac-step" id="acSt3">3</span>
+      </div>
+      <p class="ac-pair-tip">在 1.5 米内将手机对准空调，<br>点击下方按钮，确认是否有响应</p>
+      <p class="ac-pair-progress" id="acPairProgress">正在尝试第 1 组红外信号</p>
+      <p class="ac-pair-sub" id="acPairSub"></p>
+      <div class="ac-power-wrap">
+        <span class="ac-ring" id="acRing"></span>
+        <button class="ac-power" id="acPairBtn" onclick="acResend()"></button>
+      </div>
+      <p class="ac-power-label" id="acPairKey">开关</p>
+      <p class="ac-ask">点击后是否有响应？</p>
+      <div class="ac-pair-actions">
+        <button class="btn pri block" onclick="acPairYes()">是</button>
+        <button class="btn block" onclick="acPairNo()">否，尝试下一组</button>
+      </div>
+    </section>
+
+    <section class="page" id="page-ac-success">
+      <div class="sub-head"><h2>配对成功</h2><small id="acOkSub"></small>
+        <button class="btn" onclick="navBack()">‹ 返回</button></div>
+      <div class="ac-ok-badge">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <p class="ac-ok-title">遥控器已配对</p>
+      <p class="ac-field">给它起个名字</p>
+      <input class="ac-input" id="acNameInput" maxlength="16" placeholder="格力空调">
+      <p class="ac-counter"><span id="acNameCount">0</span>/16</p>
+      <div class="ac-quick">
+        <button onclick="acQuickName('宿舍空调')">宿舍空调</button>
+        <button onclick="acQuickName('教室空调')">教室空调</button>
+        <button onclick="acQuickName('客厅空调')">客厅空调</button>
+      </div>
+      <button class="btn pri block" onclick="acSaveRemote()">保存并使用</button>
+    </section>
+
+    <section class="page" id="page-ac-panel">
+      <div class="acv acv-panel">
+        <div class="acv-nav">
+          <button class="acv-circle" onclick="navBack()" aria-label="返回">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <h2 id="acPanelName">遥控器</h2>
+          <button class="acv-circle" onclick="acOpenSheet()" aria-label="更多">
+            <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+          </button>
+        </div>
+
+        <div class="acv-art" id="acPanelArt"></div>
+
+        <div class="acv-status">
+          <div><b id="acStMode">--</b><small>模式</small></div>
+          <div><b id="acStFan">--</b><small>风速</small></div>
+          <div><b id="acStWind">--</b><small>风向</small></div>
+        </div>
+
+        <div class="acv-two">
+          <button class="acv-tile" id="acPowerBtn" onclick="acTogglePower()">
+            <span class="acv-ic acv-ic-power">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>
+            </span><b>开关</b>
+          </button>
+          <button class="acv-tile" id="acSwingSw" onclick="acToggleSwing()">
+            <span class="acv-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9c4-3 12-3 16 0"/><path d="M6.5 15.5c3.4-2.3 7.6-2.3 11 0"/><path d="M9 20.5c2-1.2 4-1.2 6 0"/></svg>
+            </span><b>扫风</b>
+          </button>
+        </div>
+
+        <div class="acv-temp">
+          <button onclick="acStepTemp(-1)" aria-label="降低温度">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h14"/></svg>
+          </button>
+          <div class="acv-temp-num"><b id="acTempBig">26</b><small>温度</small></div>
+          <button onclick="acStepTemp(1)" aria-label="升高温度">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+
+        <div class="acv-modes" id="acModeSeg">
+          <button data-m="auto"><i>A</i><span>自动</span></button>
+          <button data-m="cool"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="M12 6.5 10 8.5M12 6.5l2 2M12 17.5l-2-2M12 17.5l2-2"/></svg></i><span>制冷</span></button>
+          <button data-m="heat"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></i><span>制热</span></button>
+          <button data-m="dry"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3.2 4 5.2 6.6 5.2 9a5.2 5.2 0 0 1-10.4 0c0-2.4 2-5 5.2-9z"/><path d="M4 20l16-16"/></svg></i><span>除湿</span></button>
+          <button data-m="fan"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h8a2.5 2.5 0 1 1-2.5 2.5"/></svg></i><span>送风</span></button>
+        </div>
+
+        <div class="acv-funcs">
+          <button data-k="sleep" onclick="acFunc('sleep')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></i><span>睡眠</span></button>
+          <button data-k="timer" onclick="acFunc('timer')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1.5"/><path d="M9 3h6"/></svg></i><span>定时</span></button>
+          <button data-k="wind" onclick="acFunc('wind')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l4-3 4 3"/><path d="M8 18l4 3 4-3"/><path d="M12 3v18"/></svg></i><span>风向</span></button>
+          <button data-k="fan" onclick="acFunc('fan')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8h13a3.5 3.5 0 1 0-3.5-3.5"/><path d="M4 12h16"/><path d="M4 16h9a3 3 0 1 1-3 3"/></svg></i><span>风速</span></button>
+          <button data-k="more" onclick="acFunc('more')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></i><span>更多</span></button>
+        </div>
+
+        <p class="acv-tip">红外为单向控制，状态以空调实际显示为准</p>
+
+        <!-- 右上角更多菜单 -->
+        <div class="acv-sheet" id="acSheet">
+          <div class="acv-sheet-bg" onclick="acCloseSheet()"></div>
+          <div class="acv-sheet-card">
+            <button onclick="acSheet('rename')">重命名</button>
+            <button onclick="acSheet('repair')">重新匹配</button>
+            <button onclick="acSheet('desktop')">添加至桌面</button>
+            <button onclick="acSheet('share')">分享</button>
+            <button class="danger" onclick="acSheet('delete')">删除</button>
+          </div>
+        </div>
+
+        <div class="acv-sheet acv-sheet-bottom" id="acMoreSheet">
+          <div class="acv-sheet-bg" onclick="acMoreClose()"></div>
+          <div class="acv-sheet-card">
+            <div class="acv-sheet-title">更多功能</div>
+            <div class="acv-more-grid">
+              <button class="acv-more" data-k="vent" onclick="acMoreTap(this)">换气</button>
+              <button class="acv-more" data-k="aux" onclick="acMoreTap(this)">辅热</button>
+              <button class="acv-more" data-k="eco" onclick="acMoreTap(this)">经济省电</button>
+              <button class="acv-more" data-k="light" onclick="acMoreTap(this)">灯光</button>
+              <button class="acv-more" data-k="lswing" onclick="acMoreTap(this)">左右风向</button>
+              <button class="acv-more" data-k="quiet" onclick="acMoreTap(this)">静音</button>
+              <button class="acv-more" data-k="turbo" onclick="acMoreTap(this)">超强</button>
+              <button class="acv-more" data-k="wifi" onclick="acMoreTap(this)">WiFi 开关</button>
+            </div>
+            <p class="acv-tip" id="acMoreTip">当前遥控器编码暂不支持这些功能</p>
+          </div>
+        </div>
+        <!-- 风速选择（底部） -->
+        <div class="acv-sheet acv-sheet-bottom" id="acFanSheet">
+          <div class="acv-sheet-bg" onclick="acCloseFanSheet()"></div>
+          <div class="acv-sheet-card">
+            <div class="acv-sheet-title">风速</div>
+            <div class="ac-seg" id="acFanSeg">
+              <button data-f="auto">自动</button><button data-f="low">低</button>
+              <button data-f="mid">中</button><button data-f="high">高</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 设置（列表页齿轮） -->
+        <div class="acv-sheet acv-sheet-bottom" id="acSetSheet">
+          <div class="acv-sheet-bg" onclick="acCloseSettings()"></div>
+          <div class="acv-sheet-card">
+            <div class="acv-sheet-title">红外遥控设置</div>
+            <button class="danger" onclick="acClearAll()">清空全部遥控器</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 我的 · 使用帮助 -->
+    <section class="page" id="page-me-help">
+      <div class="sub-head"><h2>使用帮助</h2><small>从新手到排错</small>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+      <div class="card help-card">
+        <details open><summary>怎么登录？哪些系统要分别登录？</summary>
+          <p>首次打开按登录向导走：统一认证账号用于教务、学工、图书馆；缴费、饮水、洗浴、自助洗烘按需在“我的 → 账号 → 补充登录其它系统”里分别登录。已登录的系统会显示“已登录”，过期时才要求重新验证。</p></details>
+        <details><summary>通知与公示为什么有时是空的？</summary>
+          <p>待办和通知来自你自己的学工账号，未登录或校方没有新内容时为空是正常的。公示会缓存到服务器，登录用户打开学工后自动更新一次；未登录也能看到最近一次公示和“学生申请更改个人信息流程”。</p></details>
+        <details><summary>洗浴怎么开始、怎么结束？</summary>
+          <p>示例楼和蓝牙走校园洗浴，示例楼走校园洗浴二。蓝牙页点“右滑开始洗浴”会先连接本寝室控制器，再建立订单并开阀；连接过程中可以点“中止连接”。中止时如果还没下单，不会出水，也不会生成账单。结束后在“本次洗浴账单”里点完成。</p></details>
+        <details><summary>洗浴余额和账单从哪里来？</summary>
+          <p>余额来自缴费平台的热水充值账户：示例楼/蓝牙用校园洗浴，示例楼用校园洗浴二。账单以校方最终结算为准；详情里的“校方账单/本机记录”标注会说明这条数据是校方返回还是本机暂存。</p></details>
+        <details><summary>饮水怎么用？</summary>
+          <p>饮水使用第三方饮水服务短信验证码登录，扫码或选择常用设备后开始接水，不需要蓝牙。应用只显示水表最近一次真实回报，不模拟实时水量，也不按流速推算。</p></details>
+        <details><summary>缴费为什么没有停在支付页？</summary>
+          <p>应用会从校方订单换出示例银行 <code>examplebank://</code> 深链并交给示例银行银行 App。若只打开示例银行首页，请确认订单未过期，并允许应用跳转到其他应用；也可以回到校方确认页手动点“示例银行”。</p></details>
+        <details><summary>计财处通知的 PDF 页图打不开？</summary>
+          <p>计财处很多通知是 PDF 页面图片。应用会通过服务器缓存图片并使用短地址；旧缓存地址失效时，详情页会出现“重新读取”，点一次即可重新生成。若校方站点本身不可达，图片会保留文字说明。</p></details>
+        <details><summary>课表、成绩、考试没有更新？</summary>
+          <p>先在首页下拉刷新，或到“我的 → 其他设置 → 同步与数据 → 立即同步”。仍然不更新时，看教务会话是否过期；过期就重新登录一次。课表周次按第一周周一和北京时间计算。</p></details>
+        <details><summary>反馈时要不要附带日志？</summary>
+          <p>反馈页默认勾选“附带本次诊断日志”，开启能更快定位问题；取消勾选会提醒你可以再打开。日志上传前会脱敏，不含密码、验证码、Cookie、完整手机号和身份证号。</p></details>
+        <details><summary>怎么清除本机数据？</summary>
+          <p>“退出登录”只清会话；“清除账密”删除本机保存的校方账号和缓存，但保留头像、昵称和主题；彻底清除请到“其他设置 → 同步与数据 → 会话与数据 → 清除本机全部数据”。</p></details>
+      </div>
+    </section>
+
+    <!-- 我的 · 用户手册 -->
+    <section class="page" id="page-me-manual">
+      <div class="sub-head"><h2>示例说明</h2><small>源码展示版</small>
+        <button class="btn" onclick="navBack()">‹ 返回</button></div>
+      <div class="card">
+        <p class="tip sm">这是客户端架构示例，不是真实学校系统的使用手册。</p>
+        <p class="tip sm">本包不连接任何真实学校系统，不包含真实账号、Cookie、成绩、缴费或设备数据。页面中的姓名、课表、订单、余额等均为演示数据。</p>
+        <p class="tip sm">如果你想基于这些代码做自己的项目，请从自己的服务端、权限模型和合规评估开始，不要照搬任何外部系统。</p>
+      </div>
+    </section>
+
+    <!-- 我的 · 隐私政策 -->
+    <section class="page" id="page-me-policy">
+      <div class="sub-head"><h2>隐私政策</h2><small>源码展示版</small>
+        <button class="btn" onclick="navBack()">‹ 返回</button></div>
+      <div class="card policy-card">
+        <p>本源码展示版不连接真实学校系统，也不收集、上传或保存真实个人数据。</p>
+        <p>页面中的姓名、学号、课表、成绩、缴费、洗浴、饮水等数据均为演示数据，仅用于展示界面和状态机。</p>
+        <p>包内不包含服务端、数据库、真实密钥、证书或第三方 SDK。任何真实系统的接入、授权和个人信息处理，都需要你自行取得合法依据并完成合规评估。</p>
+        <p>如发现包内有不应出现的个人信息，请通过获取本包的渠道联系维护者。</p>
+        <div class="policy-actions">
+          <button class="btn pri block" onclick="privacyAgreeDoc('policy','page')">同意《隐私政策》</button>
+          <a class="pv-decline-link" href="#" onclick="privacyDecline();return false;">不同意</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 我的 · 用户协议 -->
+    <section class="page" id="page-me-terms">
+      <div class="sub-head"><h2>用户协议</h2><small>源码展示版</small>
+        <button class="btn" onclick="navBack()">‹ 返回</button></div>
+      <div class="card policy-card">
+        <p>本包是客户端源码示例，不是任何学校或服务商的官方产品。</p>
+        <p>允许阅读、学习和个人非商业修改；不允许商业使用、部署上线、SaaS、再分发或移除声明。完整条款见仓库根目录 LICENSE。</p>
+        <p>不要用本包访问、干扰或绕过任何真实学校系统、第三方设备、支付或认证服务。</p>
+        <p>示例代码按“现状”提供，不提供任何明示或暗示的担保。</p>
+        <div class="policy-actions">
+          <button class="btn pri block" onclick="privacyAgreeDoc('terms','page')">同意《用户协议》</button>
+          <a class="pv-decline-link" href="#" onclick="privacyDecline();return false;">不同意</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 我的 · 意见反馈（入口） -->
+    <section class="page" id="page-me-feedback">
+      <div class="sub-head"><h2>意见反馈</h2><small>问题、建议与处理记录</small>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+      <div class="fb-hub">
+        <button onclick="openPage('me-feedback-new')">
+          <span class="fb-hub-ic"><svg aria-hidden="true"><use href="#i-mail"></use></svg></span>
+          <b>我要反馈</b><small>描述问题、建议或界面体验</small><i>›</i>
+        </button>
+        <button onclick="openPage('me-feedback-list')">
+          <span class="fb-hub-ic"><svg aria-hidden="true"><use href="#i-list-check"></use></svg></span>
+          <b>反馈记录</b><small>查看处理状态与管理员回复</small><i>›</i>
+        </button>
+      </div>
+      <div class="card fb-group" id="fbGroupCard">
+        <div class="card-head"><h3>校园事务台官方交流群</h3><span class="cap">QQ 群</span></div>
+        <p class="tip sm">群号 <b id="fbGroupNo">983718764</b>。可以在 QQ 里搜索群号加入，群内集中反馈问题、跟进修复进度。</p>
+        <div class="row">
+          <button class="btn pri" id="fbGroupJoin" onclick="joinFeedbackGroup()" style="display:none">加入官方交流群</button>
+          <button class="btn" onclick="copyFeedbackGroup()">复制群号</button>
+        </div>
+        <p class="tip sm" id="fbGroupMsg">正在检测 QQ 跳转…</p>
+      </div>
+      <div class="card"><p class="tip sm">反馈进入作者后台分类处理，回复会出现在“反馈记录”和本机通知中。请勿填写密码、验证码、Cookie 或身份证号。</p>
+      <p class="tip sm">被采纳的 bug、建议和体验改进，有机会进入“共创者星球”名单；愿意的话请在反馈里留下可联系到你的 QQ 或手机号。</p></div>
+    </section>
+
+    <!-- 我的 · 我要反馈 -->
+    <section class="page" id="page-me-feedback-new">
+      <div class="sub-head"><h2>我要反馈</h2><small>问题、建议、功能请求</small>
+        <button class="btn" onclick="navBack()">‹ 反馈</button></div>
+      <div class="card">
+        <div class="field"><label>类型</label>
+          <select id="fbType"><option value="bug">功能异常</option><option value="idea">功能建议</option><option value="ui">界面体验</option><option value="other">其他</option></select>
+        </div>
+        <div class="field"><label>内容</label><textarea id="fbText" rows="6" maxlength="1200" placeholder="请描述你做了什么、看到什么、期望什么。不要填密码、身份证号。"></textarea></div>
+        <div class="field"><label>联系方式（自动带入 QQ / 手机号）</label><input id="fbContact" autocomplete="off" placeholder="QQ / 手机号 / 邮箱"></div>
+        <p class="tip sm">反馈会提交到本应用的后台，管理员回复后会出现在“反馈记录”，并同步到个人通知。请勿填写密码、验证码、Cookie 或身份证号。</p>
+        <p class="tip sm">好的反馈有机会进入“共创者星球”名单；请在联系方式里留一个能找到你的 QQ 或手机号。</p>
+        <label class="fb-attach"><input type="checkbox" id="fbAttachLogs" checked onchange="fbAttachLogsChanged(this)"><span>附带本次诊断日志</span><small>推荐开启，能更快定位问题</small></label>
+        <div class="fb-actions"><button class="btn pri" onclick="submitFeedback(this)">提交反馈</button>
+          <button class="btn" onclick="openPage('me-feedback-list')">查看反馈记录</button></div>
+        <div class="tip sm" id="fbMsg"></div>
+      </div>
+    </section>
+
+    <!-- 我的 · 反馈记录 -->
+    <section class="page" id="page-me-feedback-list">
+      <div class="sub-head"><h2>反馈记录</h2><small>处理状态与管理员回复</small>
+        <button class="btn" onclick="navBack()">‹ 反馈</button></div>
+      <div class="card">
+        <div class="card-head"><h3>我的反馈</h3><span class="cap" id="fbRecordAt">本机 + 服务器</span></div>
+        <div id="fbRecords"><div class="empty">还没有反馈记录</div></div>
+        <div class="row"><button class="btn pri" onclick="loadMyFeedback(true)">刷新记录</button>
+          <button class="btn" onclick="openPage('me-feedback-new')">我要反馈</button></div>
+      </div>
+    </section>
+
+    <!-- 我的 · 通知公告 -->
+    <section class="page" id="page-me-announce">
+      <div class="sub-head"><h2>公告</h2><small id="announceAt">本机 + 服务器</small>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+      <div class="card">
+        <div class="card-head"><h3>最新公告</h3><button class="link" onclick="loadAnnouncements(true)">刷新</button></div>
+        <div id="announceList"><div class="empty">正在读取…</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>使用须知</h3><span class="cap">本机</span></div>
+        <div class="rows">
+          <div class="row-item"><span class="ri">1</span><div><b>不要外传账号</b><small>本应用只应使用你自己的校方账号</small></div></div>
+          <div class="row-item"><span class="ri">2</span><div><b>遵守学校规定</b><small>不得利用本应用绕过校方访问控制或批量操作</small></div></div>
+          <div class="row-item"><span class="ri">3</span><div><b>结果以校方为准</b><small>缴费、预约、成绩都以学校系统为准</small></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 公告详情（独立二级页） -->
+    <section class="page" id="page-announce-detail">
+      <div class="sub-head">
+        <button class="btn back-nav" onclick="navBack()">‹ 返回</button>
+        <h2>公告详情</h2>
+        <small id="announceDetailAt">公告</small>
+      </div>
+      <div id="announceDetailBox"><div class="empty">正在读取公告…</div></div>
+    </section>
+
+    <!-- 计财处通知详情（站内阅读） -->
+    <section class="page" id="page-jcc-detail">
+      <div class="sub-head">
+        <button class="btn back-nav" onclick="navBack()">‹ 返回</button>
+        <h2>计财处通知</h2>
+        <small id="jccDetailAt">通知详情</small>
+      </div>
+      <div id="jccDetailBox"><div class="empty">正在读取通知…</div></div>
+    </section>
+
+    <!-- 我的 · 账号与身份 -->
+    <section class="page" id="page-me-account">
+      <div class="sub-head"><h2>账户与安全</h2><small>统一认证、缴费、饮水、洗澡</small>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+      <div class="card">
+        <button class="school-info-entry" onclick="openSchoolInfo()">
+          <span class="me-ic"><svg aria-hidden="true"><use href="#i-user"></use></svg></span>
+          <span class="me-tx"><b>学校信息</b><small id="rosterSummary">教务、学工、缴费等系统里的本人信息</small></span>
+          <i>›</i>
+        </button>
+      </div>
+      <div class="card">
+        <h3>统一认证账号 <span class="cap" id="accJwState">未登录</span></h3>
+        <p class="tip">学工、教务、图书馆座位与借阅共用这一套账号，只需要保存一次。</p>
+        <div class="field"><label>学号 / 账号</label><input id="jwAcc2" inputmode="numeric" autocomplete="off" placeholder="统一认证账号"></div>
+        <div class="field"><label>密码</label><input id="jwPwd2" type="password" autocomplete="off" placeholder="统一认证密码"></div>
+        <div class="row"><button class="btn pri" onclick="saveJwCred()">保存并用于全部系统</button>
+          <button class="btn" onclick="openOfficialPassword('unified')">修改统一认证密码</button></div>
+        <div class="row-item" style="border-top:1px dashed var(--line);margin-top:11px;padding-top:12px" onclick="toggleAutoLogin()">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span><div><b>自动续期</b><small>会话过期时在本机识别验证码并自动登录；识别不确定时再请你核对</small></div>
+          <span class="switch" id="autoLoginSwitch">开</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>统一认证状态 <span class="cap" id="accXgState">未登录</span></h3>
+        <p class="tip">校方允许时登录会话可保持 7 天；学工、教务、图书馆会沿用同一份 Cookie。</p>
+        <div class="acc-ua-actions">
+          <button class="btn pri" onclick="unifiedLoginNow()">立即登录并验证</button>
+          <button class="btn" onclick="openPage('library')">去图书馆</button>
+          <button class="btn ghost" onclick="openPage('xgxt')">打开学工</button>
+          <button class="btn ghost" onclick="openPage('tt')">打开课表</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>缴费账号 <span class="cap" id="accPayState">未配置</span></h3>
+        <p class="tip">缴费平台使用「姓名 + 学号 + 验证码」，没有单独缴费密码。</p>
+        <div class="field"><label>姓名</label><input id="payName" autocomplete="off" placeholder="缴费人姓名"></div>
+        <div class="field"><label>学号</label><input id="payAcc" inputmode="numeric" autocomplete="off" placeholder="缴费学号"></div>
+        <div id="payDormBox"></div>
+        <div class="row"><button class="btn pri" onclick="savePayCred()">保存</button>
+          <button class="btn" onclick="openPage('pay')">去缴费</button></div>
+      </div>
+      <div class="card">
+        <h3>第三方饮水服务饮水 <span class="cap" id="accDrinkState">未保存</span></h3>
+        <div class="field"><label>手机号</label><input id="acctDrinkPhone" type="tel" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="11 位手机号"></div>
+        <div class="row"><button class="btn pri" onclick="saveDrinkPhoneFromAccount()">保存</button>
+          <button class="btn" onclick="toggleAcctDrinkLogin()">验证码登录</button></div>
+        <div id="acctDrinkLogin" style="display:none">
+          <div class="field"><label>图形验证码</label><div class="cap-row">
+            <input id="acctDrinkCap" maxlength="6" autocomplete="off" placeholder="图中字符">
+            <img id="acctDrinkCapImg" alt="图形验证码" onclick="acctDrinkCaptcha()" src="" loading="lazy" decoding="async">
+          </div></div>
+          <div class="field"><label>短信验证码</label><div class="cap-row">
+            <input id="acctDrinkSms" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 位短信码">
+            <button class="btn" id="acctDrinkSmsBtn" onclick="acctDrinkSendCode()">获取验证码</button>
+          </div></div>
+          <button class="btn pri block" onclick="acctDrinkLogin()">登录第三方饮水服务</button>
+          <div class="login-msg" id="acctDrinkMsg"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>校园洗浴 <span class="cap" id="accBathState">未保存</span></h3>
+        <div class="field"><label>手机号</label><input id="acctBathAcc" type="tel" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="11 位手机号"></div>
+        <div class="field"><label>密码</label><input id="acctBathPwd" type="password" autocomplete="off" placeholder="校园洗浴密码；已保存时留空不修改"></div>
+        <div class="row"><button class="btn pri" onclick="saveBathCredFromAccount()">保存</button>
+          <button class="btn" onclick="forgotStart('bath')">忘记密码</button></div>
+      </div>
+      <div class="card">
+        <h3>校园洗浴二 <span class="cap" id="accQzState">未登录</span></h3>
+        <p class="tip sm">示例楼栋单独入口：热水表，网络模式，不需要蓝牙。示例楼请用上面的校园洗浴。</p>
+        <div class="field"><label>手机号</label><input id="acctQzPhone" type="tel" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="11 位手机号"></div>
+        <div class="field"><label>短信验证码</label><div class="cap-row">
+          <input id="acctQzCode" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="6 位短信码">
+          <button class="btn" id="acctQzBtn" onclick="acctQzSendCode()">获取验证码</button>
+        </div></div>
+        <div class="row"><button class="btn pri" onclick="acctQzLogin()">登录校园洗浴二</button>
+          <button class="btn" onclick="acctQzLogout()">退出</button></div>
+        <div class="login-msg" id="acctQzMsg"></div>
+      </div>
+      <div class="card">
+        <h3>洗衣服务洗烘 <span class="cap" id="accLaundryState">未登录</span></h3>
+        <p class="tip sm">手机号 + 短信验证码登录；令牌只保存在本机安全存储，不经过我们的服务器。</p>
+        <div class="row"><button class="btn pri" onclick="openPage('laundry')">打开洗烘</button>
+          <button class="btn" onclick="laundryLogout()">退出账号</button></div>
+      </div>
+    </section>
+
+    <!-- 我的 · 切换账号 -->
+    <section class="page" id="page-me-accounts">
+      <div class="sub-head"><h2>切换账号</h2><small>本机账号记录互不覆盖</small>
+        <button class="btn" onclick="openMeMenu('account')">‹ 账号</button></div>
+      <div id="meAccountsBox"><div class="empty">正在读取本机账号…</div></div>
+    </section>
+
+    <!-- 我的 · 学校信息（二级：系统列表） -->
+    <section class="page" id="page-me-school-info">
+      <div class="sub-head"><h2>学校信息</h2><small>按系统查看本人登录后读取的资料</small>
+        <button class="btn" onclick="navBack()">‹ 账户与安全</button></div>
+      <div id="schoolInfoCats"><div class="empty">正在读取…</div></div>
+    </section>
+
+    <!-- 我的 · 学校信息（三级：某系统详情） -->
+    <section class="page" id="page-me-school-detail">
+      <div class="sub-head"><h2 id="schoolDetailTitle">详细信息</h2><small id="schoolDetailSub">本人登录后读取</small>
+        <button class="btn" onclick="navBack()">‹ 学校信息</button></div>
+      <div id="schoolDetailBox"><div class="empty">正在读取…</div></div>
+    </section>
+
+    <!-- 我的 · 通知中心 -->
+    <section class="page" id="page-me-notify-center">
+      <div class="sub-head"><h2>通知</h2><small>分类、提醒与时效</small>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+      <div class="card">
+        <h3>系统通知</h3>
+        <div class="row-item" onclick="toggleSysNotify()">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-bell"></use></svg></span><div><b>允许通知栏提醒</b><small>定向消息与管理员回复即时提醒；上课前 30 / 15 分钟可选提醒</small></div>
+          <span class="switch" id="sysNotifySwitch">关</span>
+        </div>
+        <p class="tip" id="sysNotifyTip">开启后用于即时接收定向消息和管理员回复；关闭开关即停止。上课提醒由本机定时通知触发。</p>
+        <div class="row-item" onclick="toggleDnd()">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-bell"></use></svg></span>
+          <div><b>免打扰 23:00–07:00</b><small>这段时间不弹系统通知；上课提醒和账号安全不受影响</small></div>
+          <span class="switch" id="dndSwitch">关</span>
+        </div>
+        <div class="row-item" onclick="openSystemNotificationSettings()">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-settings"></use></svg></span>
+          <div><b>系统通知设置</b><small>横幅、声音、通知类别与权限</small></div><i>›</i>
+        </div>
+        <div class="row-item" onclick="testNotifyBanner()">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-bell"></use></svg></span>
+          <div><b>发送测试横幅</b><small>授权后立即发一条，确认横幅、声音和角标正常</small></div><i>›</i>
+        </div>
+        <p class="tip sm">授权通知后，前台会用实时长连接接收消息；退到后台约每 60 秒检查一次，02:00–05:00 暂停后台轮询。如果系统里仍关着「横幅 / 悬浮通知」，可在上面的系统通知设置里打开。部分手机还需要允许应用自启动或关闭电池优化；进程被系统清理后只能依靠 15 分钟兜底。</p>
+      </div>
+      <div class="card">
+        <h3>通知分类</h3>
+        <div class="rows">
+          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-user"></use></svg></span><div><b>学工</b><small>通知、公示、待办事项</small></div><span class="cap go">即时</span></div>
+          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span><div><b>教务</b><small>课表变化、成绩与教学周 · 检测到就提醒</small></div><span class="cap go">即时</span></div>
+          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-card"></use></svg></span><div><b>缴费</b><small>新增待缴账单、支付完成 · 检测到就提醒</small></div><span class="cap go">即时</span></div>
+          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-info"></use></svg></span><div><b>本机</b><small>自动登录、同步异常与本地提醒</small></div><span class="cap">本机</span></div>
+        </div>
+        <p class="tip" style="margin-top:10px">通知栏只显示分类、条数和简短标题，不展开姓名、学号与金额。</p>
+      </div>
+    </section>
+
+    <!-- 我的 · 上课提醒 -->
+    <section class="page" id="page-me-notify-class">
+      <div class="sub-head"><h2>上课提醒</h2><small>课前 30 分钟 / 15 分钟通知</small>
+        <button class="btn" onclick="navBack()">‹ 通知</button></div>
+      <div class="card">
+        <h3>课表通知</h3>
+        <div class="row-item" onclick="toggleClassRemindMinutes(30)">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-bell"></use></svg></span><div><b>课前 30 分钟</b><small>上课前 30 分钟发一条普通通知</small></div>
+          <span class="switch" id="classRemind30Switch">开</span>
+        </div>
+        <div class="row-item" onclick="toggleClassRemindMinutes(15)">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-bell"></use></svg></span><div><b>课前 15 分钟</b><small>上课前 15 分钟发一条普通通知</small></div>
+          <span class="switch" id="classRemind15Switch">开</span>
+        </div>
+        <div class="row-item" id="studyRemindRow" style="display:none" onclick="toggleStudyRemind()">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-bell"></use></svg></span><div><b>早晚自习</b><small>仅大一自动开启；早 07:30、晚 19:30 各提醒一次</small></div>
+          <span class="switch" id="studyRemindSwitch">关</span>
+        </div>
+        <p class="tip sm" id="studyRemindNote" style="display:none">早晚自习按年级自动识别：只有大一显示和提醒，可在这里关闭。</p>
+        <p class="tip sm">课前提醒可以分别关闭。只发普通通知，不申请“闹钟和提醒”权限；系统省电策略下可能晚几分钟。</p>
+      </div>
+      <div class="card">
+        <h3>未来 7 天日程</h3>
+        <div class="row-item" id="calStudyRow" style="display:none" onclick="toggleCalOption('study')">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span><div><b>包含早晚自习</b><small>仅大一；工作日早 07:30、晚 19:30 两段</small></div>
+          <span class="switch" id="calStudySwitch">开</span>
+        </div>
+        <div class="row-item" onclick="toggleCalOption('courses')">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span><div><b>包含课程</b><small>教务课表与自定义课程</small></div>
+          <span class="switch" id="calCoursesSwitch">开</span>
+        </div>
+        <div class="row-item" onclick="toggleCalOption('agenda')">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-clock"></use></svg></span><div><b>包含我的日程</b><small>“课表 → 日程”里自己添加的安排</small></div>
+          <span class="switch" id="calAgendaSwitch">开</span>
+        </div>
+        <div class="row-item" onclick="toggleCalOption('todo')">
+          <span class="ri"><svg aria-hidden="true"><use href="#i-info"></use></svg></span><div><b>包含待办</b><small>学工待办标题，不含详情</small></div>
+          <span class="switch" id="calTodoSwitch">开</span>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="btn pri" onclick="copyWeekPlan()">生成未来 7 天日程</button></div>
+        <p class="tip sm">本版生成后复制为文本，可粘贴到系统日历或备忘录；直接写入系统日历需要下一版安装包提供日历接口，本版不伪造写入成功。</p>
+      </div>
+      <div class="card">
+        <h3>提醒自检</h3>
+        <div id="classAlarmStatusText" class="tip sm">读取中…</div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" onclick="refreshClassAlarmStatus(true)">重新检测</button>
+          <button class="btn" onclick="testClassNotification()">发一条测试通知</button>
+        </div>
+        <p class="tip sm">测试通知只在本机发出。如果这里收不到，先检查系统通知权限和“上课提醒”通知分类，不是课表数据问题。</p>
+      </div>
+    </section>
+
+    <!-- 我的 · 电池与后台 -->
+    <section class="page" id="page-me-notify-battery">
+      <div class="sub-head"><h2>电池与后台</h2><small>保持同步稳定</small>
+        <button class="btn" onclick="navBack()">‹ 通知</button></div>
+      <div class="card">
+        <h3>后台稳定运行</h3>
+        <div class="rows">
+          <div class="row-item" onclick="requestBattery()">
+            <span class="ri"><svg aria-hidden="true"><use href="#i-battery"></use></svg></span><div><b>电池优化</b><small id="batteryState">检查中…</small></div>
+            <span class="cap" id="batteryBadge">检查中</span>
+          </div>
+          <div class="row-item" onclick="openAutoStartSettings()">
+            <span class="ri"><svg aria-hidden="true"><use href="#i-settings"></use></svg></span><div><b>自启动 / 后台运行</b><small>到系统设置里允许本应用后台运行</small></div><i>›</i>
+          </div>
+          <div class="row-item" onclick="openAppSettings()">
+            <span class="ri"><svg aria-hidden="true"><use href="#i-settings"></use></svg></span><div><b>系统权限设置</b><small>自启动、后台运行、通知等由系统管理</small></div><i>›</i>
+          </div>
+        </div>
+        <p class="tip">前台使用实时长连接；后台大约每 60 秒检查一次，02:00–05:00 暂停后台轮询。进程被系统清理后只能依靠 15 分钟兜底；OPPO / 一加 / realme 请允许「自启动」和「后台运行」。</p>
+      </div>
+      <div class="card">
+        <h3>权限说明</h3>
+        <div class="rows">
+          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-network"></use></svg></span><div><b>网络访问</b><small>读取教务、学工和缴费页面；必需</small></div><span class="cap go">必需</span></div>
+          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-bell"></use></svg></span><div><b>通知</b><small>同意隐私政策后申请；用于即时消息、上课提醒与公告</small></div><span class="cap">按需</span></div>
+        </div>
+        <p class="tip">不申请通讯录、麦克风、存储和短信权限。</p>
+      </div>
+    </section>
+
+    <!-- 我的 · 隐私与安全 -->
+    <section class="page" id="page-me-security">
+      <div class="sub-head"><h2>隐私与安全</h2><small>本机数据、应用锁与截屏保护</small>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+      <div class="card">
+        <div class="card-head"><h3>显示与锁定</h3><span class="cap">本机</span></div>
+        <div class="rows">
+          <div class="row-item" onclick="togglePrivacyBlur()">
+            <span class="ri"><svg aria-hidden="true"><use href="#i-eye"></use></svg></span><div><b>隐私模糊</b><small>姓名、学号、金额默认模糊；点一下文字可临时显示</small></div>
+            <span class="switch" id="privacySwitch">关</span>
+          </div>
+          <div class="row-item" onclick="toggleAppLock()">
+            <span class="ri"><svg aria-hidden="true"><use href="#i-lock"></use></svg></span><div><b>应用锁</b><small>离开应用或重新打开时，输入本机 PIN 才能进入</small></div>
+            <span class="switch" id="lockSwitch">关</span>
+          </div>
+          <div class="row-item" onclick="toggleSecureScreen()">
+            <span class="ri"><svg aria-hidden="true"><use href="#i-shield"></use></svg></span><div><b>截屏保护</b><small>禁止系统截屏与录屏；自己看得到，别人拍不到</small></div>
+            <span class="switch" id="secureScreenSwitch">关</span>
+          </div>
+        </div>
+        <div class="lock-setup" id="lockSetup" style="display:none">
+          <p class="tip" id="lockSetupTip">设置 4–8 位数字 PIN。PIN 只在本机保存哈希，不上传。</p>
+          <div class="field" id="lockOldWrap" style="display:none"><label>当前 PIN</label><input id="lockPin0" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+          <div class="field"><label>新 PIN</label><input id="lockPin1" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+          <div class="field"><label>再输一次</label><input id="lockPin2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+          <div class="row"><button class="btn pri" id="lockSaveBtn" onclick="saveLockPin()">启用应用锁</button>
+            <button class="btn" id="lockDisableBtn" style="display:none" onclick="disableAppLock()">关闭应用锁</button>
+            <button class="btn" onclick="cancelLockSetup()">取消</button></div>
+        </div>
+        <div class="row"><button class="btn" onclick="lockNow()">立即锁定</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>验证码识别</h3><span class="cap">默认开启</span></div>
+        <div class="rows">
+          <div class="row-item" onclick="toggleCaptchaRemote()">
+            <span class="ri"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span><div><b>服务端识别兜底</b><small>本机识别不确定时，只把验证码图片发到本应用服务端识别；不带账号、Cookie 或会话</small></div>
+            <span class="switch" id="captchaRemoteSwitch">关</span>
+          </div>
+          <div class="row-item" onclick="toggleCaptchaSample()">
+            <span class="ri"><svg aria-hidden="true"><use href="#i-db"></use></svg></span><div><b>保存成功样本</b><small>校方接受验证码后，仅在本机保存图片和成功码，用于后续优化识别；不带账号信息，可随时关闭</small></div>
+            <span class="switch" id="captchaSampleSwitch">关</span>
+          </div>
+          <div class="row-item" onclick="captchaModelAction()">
+            <span class="ri"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span><div><b>本地增强模型</b><small id="captchaModelMeta">不随安装包打包，按需下载约 52 MB；下载后本机双模型识别</small></div>
+            <span class="cap" id="captchaModelBadge">检查中</span>
+          </div>
+        </div>
+        <div class="row"><button class="btn" onclick="captchaUploadSamples()">上传已保存样本</button></div>
+        <p class="tip sm">识别仍由校方最终校验。服务端兜底默认开启：本机不确定时会临时上传验证码图片，关闭后全部在本机完成。成功样本默认在校方接受后保存并自动上传到本应用服务端，不带账号或 Cookie；可随时关闭。</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>运行环境</h3><span class="cap" id="envRiskBadge">检测中</span></div>
+        <p class="tip sm" id="envRiskText">只在本机检查安装包签名、调试器、Root 与 Hook 框架；结果不上传，也不影响正常使用。</p>
+        <div class="row"><button class="btn" onclick="refreshEnvSecurity(true)">重新检测</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>账号清理</h3><span class="cap">本机</span></div>
+        <div class="row"><button class="btn danger" onclick="forgetSavedPassword('jw')">清除教务密码</button>
+          <button class="btn danger" onclick="forgetSavedPassword('xg')">清除学工密码</button></div>
+        <div class="row"><button class="btn danger" onclick="clearBathCredFromAccount()">清除示例洗浴账号</button></div>
+        <div class="row"><button class="btn danger" onclick="clearDrinkAccountFromAccount()">清除饮水账号</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>本机数据</h3></div>
+        <div class="rows">
+          <div class="row-item" onclick="openPage('me-data')"><span class="ri"><svg aria-hidden="true"><use href="#i-db"></use></svg></span><div><b>会话与数据</b><small>本机保存了什么、缓存与彻底清除</small></div><i>›</i></div>
+          <div class="row-item" onclick="clearSavedCredentials()"><span class="ri"><svg aria-hidden="true"><use href="#i-trash"></use></svg></span><div><b>一键清除本机账密</b><small>删除校方账号与缓存，保留头像昵称主题</small></div><i>›</i></div>
+        </div>
+        <p class="tip sm">账号密码经系统安全存储加密；应用锁只保存 PIN 哈希；Android 的截屏保护使用系统安全机制，iOS 受系统限制不能阻止截屏。忘记 PIN 只能清除本机数据重设。</p>
+      </div>
+    </section>
+
+    <!-- 我的 · 会话与数据 -->
+    <section class="page" id="page-me-data">
+      <div class="sub-head"><h2>会话与数据</h2><small>本机保存了什么</small>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+      <div class="card">
+        <h3>当前会话</h3>
+        <div class="rows">
+          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span><div><b>教务会话</b><small id="dataJwState">未登录</small></div><span class="cap" id="dataJwBadge">—</span></div>
+          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-user"></use></svg></span><div><b>学工会话</b><small id="dataXgState">未登录</small></div><span class="cap" id="dataXgBadge">—</span></div>
+          <div class="row-item"><span class="ri"><svg aria-hidden="true"><use href="#i-card"></use></svg></span><div><b>缴费会话</b><small id="dataPayState">未验证</small></div><span class="cap" id="dataPayBadge">—</span></div>
+        </div>
+        <div class="row">
+          <button class="btn" onclick="syncNow()">立即同步</button>
+          <button class="btn" onclick="logout()">退出教务</button>
+          <button class="btn" onclick="xgLogout()">退出学工</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>本机数据</h3>
+        <p class="tip">课表与成绩缓存用于离线查看；账号密码经系统安全存储加密；应用锁只保存 PIN 哈希；支付密码不保存。</p>
+        <div class="row">
+          <button class="btn danger" onclick="clearAllLocalData()">清除本机全部数据</button>
+        </div>
+      </div>
+      <p class="tip">只清除本机数据；服务端保存的账号与安全记录不会被删除，方便你之后再次登录回来。如需删除服务端个人数据，请通过“我的 → 关于我们 → 意见反馈”或联系邮箱联系管理员处理。</p>
+    </section>
+
+    <!-- 我的 · 关于 · 校园事务台（原排版） -->
+    <section class="page" id="page-me-about">
+      <div class="sub-head"><h2>关于</h2><small id="aboutChannel">4.8.8</small>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+      <div class="card about-brand">
+        <div class="ab-top">
+          <span class="ab-logo"><img src="img/app-icon.png" alt="校园事务台应用图标" loading="lazy" decoding="async"></span>
+          <div class="ab-copy">
+            <h3>校园事务台</h3>
+            <span class="ab-ver" id="aboutVersionText">测试版 5.0.8</span>
+          </div>
+        </div>
+        <div class="ab-feats" aria-label="已接入的校园服务">
+          <span>课表</span><span>成绩</span><span>学工</span><span>缴费</span>
+          <span>饮水</span><span>洗浴</span><span>图书馆</span><span>天气</span>
+        </div>
+      </div>
+      <button class="co-entry" onclick="openCoCreatorPlanet()">
+        <span class="co-entry-planet" aria-hidden="true"></span>
+        <span class="co-entry-text"><b>共创者星球</b><small>看看谁在点亮这颗星球 · 你也可以登陆</small></span>
+        <i>›</i>
+      </button>
+      <div class="card">
+        <div class="card-head"><h3>更多</h3><span class="cap">五个二级页面</span></div>
+        <div class="rows">
+          <div class="row-item" onclick="openPage('me-manual')"><span class="ri"><svg aria-hidden="true"><use href="#i-book"></use></svg></span><div><b>用户手册</b><small>完整功能说明、常见问题与排错</small></div><i>›</i></div>
+          <div class="row-item" onclick="openAboutSub('version')"><span class="ri"><svg aria-hidden="true"><use href="#i-refresh"></use></svg></span><div><b>版本信息</b><small id="meUpdateMetaAbout">当前版本与更新</small></div><i>›</i></div>
+          <div class="row-item" onclick="openAboutSub('legal')"><span class="ri"><svg aria-hidden="true"><use href="#i-shield"></use></svg></span><div><b>法律信息</b><small>隐私政策、用户协议与免责声明</small></div><i>›</i></div>
+          <div class="row-item" onclick="openAboutSub('auth')"><span class="ri"><svg aria-hidden="true"><use href="#i-user"></use></svg></span><div><b>认证信息</b><small>学校身份与各系统登录状态</small></div><i>›</i></div>
+          <div class="row-item" onclick="openAboutSub('status')"><span class="ri"><svg aria-hidden="true"><use href="#i-battery"></use></svg></span><div><b>状态信息</b><small>本机设置、通知与服务器状态</small></div><i>›</i></div>
+        </div>
+        <p class="tip sm">本源码包为通用客户端示例，不是任何学校或服务商的官方产品；请勿用于真实学校系统。联系联系邮箱：<b>contact@example.invalid</b>。</p>
+      </div>
+      <p class="about-beian">
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">校园事务台 湘ICP备2026050348号-2A</a>
+      </p>
+    </section>
+
+    <!-- 共创者星球 -->
+    <section class="page co-page" id="page-co-creator">
+      <div class="co-bg" aria-hidden="true">
+        <span class="co-nebula a"></span>
+        <span class="co-nebula b"></span>
+        <span class="co-nebula c"></span>
+        <span class="co-stars" id="coStars"></span>
+        <span class="co-scan"></span>
+      </div>
+      <header class="co-top">
+        <button class="co-back" onclick="navBack()" aria-label="返回关于">
+          <i>‹</i><span>返回</span>
+        </button>
+        <div class="co-title"><span>CO-CREATOR PLANET</span><h2>共创者星球</h2></div>
+        <span class="co-live"><i></i>LIVE</span>
+      </header>
+      <div class="co-scroll" id="coScroll">
+        <section class="co-hero">
+          <p class="co-kicker">ONE PLANET · MANY ORBITS</p>
+          <div class="co-system" aria-hidden="true">
+            <span class="co-ring r1"></span>
+            <span class="co-ring r2"></span>
+            <span class="co-ring r3"></span>
+            <span class="co-orbit o1"><i></i></span>
+            <span class="co-orbit o2"><i></i></span>
+            <span class="co-orbit o3"><i></i></span>
+            <div class="co-planet">
+              <span class="co-planet-glow"></span>
+              <span class="co-planet-surface"></span>
+              <span class="co-planet-ring"></span>
+              <span class="co-planet-dot d1"></span>
+              <span class="co-planet-dot d2"></span>
+              <span class="co-planet-dot d3"></span>
+            </div>
+            <span class="co-sat a">赞赏</span>
+            <span class="co-sat b">反馈</span>
+            <span class="co-sat c">测试</span>
+          </div>
+          <h1 class="co-hero-title">一起点亮<br><em>这颗星球</em></h1>
+          <p class="co-copy">每一个提过建议、修过 bug、帮服务器续过命的人，都会在这颗星球上留下坐标。<br>
+            这里不公开真实姓名和手机号，只展示你愿意留下的昵称。</p>
+          <div class="co-metrics">
+            <div><b id="coCount">1</b><span>星球居民</span></div>
+            <i></i>
+            <div><b id="coOrbitCount">2</b><span>在轨坐标</span></div>
+            <i></i>
+            <div><b>∞</b><span>可能性</span></div>
+          </div>
+          <div class="co-scroll-hint"><i></i>向下滑动 · 查看星球居民</div>
+        </section>
+
+        <section class="co-block co-reveal">
+          <div class="co-block-head"><span class="co-idx">01</span><h3>星球居民</h3><small>RESIDENTS</small></div>
+          <div class="co-residents" id="coResidents" data-stagger><div class="co-empty">星球刚刚点亮…</div></div>
+          <p class="co-note">按加入顺序排列 · 只展示昵称与自愿填写的身份</p>
+        </section>
+
+        <section class="co-block co-reveal">
+          <div class="co-block-head"><span class="co-idx">02</span><h3>如何登陆</h3><small>HOW TO JOIN</small></div>
+          <div class="co-steps">
+            <div class="co-step"><b>01</b><div><strong>爱发电赞赏</strong><p>在赞赏备注/留言里填写你的<b>手机号</b>，核对后加入名单。手机号只用于对账，不会公开。</p></div></div>
+            <div class="co-step"><b>02</b><div><strong>提交被采纳的反馈</strong><p>在“意见反馈”里写下 bug、建议或体验改进；被采纳后有机会进入星球。</p></div></div>
+            <div class="co-step"><b>03</b><div><strong>参与测试排错</strong><p>帮同学复现问题、提供日志或测试新版本，也会被记录。</p></div></div>
+          </div>
+        </section>
+
+        <section class="co-block co-reveal">
+          <div class="co-block-head"><span class="co-idx">03</span><h3>星球公约</h3><small>CHARTER</small></div>
+          <div class="co-charter">
+            <p><i>01</i><span>只展示昵称；手机号、学号、真实姓名不会出现在星球上。</span></p>
+            <p><i>02</i><span>共创者不换取特权，所有功能对所有人一样免费。</span></p>
+            <p><i>03</i><span>想退出名单，在「我的 → 关于我们 → 意见反馈」提交申请即可删除。</span></p>
+          </div>
+        </section>
+
+        <div class="co-actions">
+          <button class="co-cta pri" onclick="openPage('me-reward')"><span>去赞赏 / 查看方式</span><i>›</i></button>
+          <button class="co-cta" onclick="openPage('me-feedback')"><span>提交意见反馈</span><i>›</i></button>
+        </div>
+        <footer class="co-foot">CO-CREATOR PLANET · HUAIYUAN STUDENT CENTER</footer>
+      </div>
+    </section>
+
+    <!-- 我的 · 关于的四个二级页面 -->
+    <section class="page" id="page-me-about-sub">
+      <div class="sub-head"><h2 id="aboutSubTitle">版本信息</h2><small id="aboutSubSub">关于</small>
+        <button class="btn" onclick="navBack()">‹ 关于</button></div>
+      <div id="aboutSubBox"><div class="empty">正在读取…</div></div>
+    </section>
+
+    <!-- 我的 · 关于信息（旧版兼容入口，不再从界面链入） -->
+    <section class="page" id="page-me-info">
+      <div class="sub-head"><h2>关于信息</h2><small>版本 · 身份 · 账号 · 本机</small>
+        <button class="btn" onclick="navBack()">‹ 关于</button></div>
+      <div id="meInfoBox"><div class="empty">正在读取…</div></div>
+    </section>
+
+    <!-- 我的 · 赞赏支持 -->
+    <section class="page" id="page-me-reward">
+      <div class="sub-head"><h2>赞赏支持</h2><small>公益运作 · 自愿支持</small>
+        <button class="btn" onclick="navBack()">‹ 我的</button></div>
+      <div class="card rw-hero">
+        <span class="rw-seal">公益支持</span>
+        <h3>让这个小工具继续陪你跑下去</h3>
+        <p>不卖数据、不插广告、不设付费墙。服务器、域名和日常维护由作者承担；如果它确实帮你省了时间，可以自愿支持一点。</p>
+        <div class="rw-marks"><span>全部功能免费</span><span>金额不限</span><span>记录仅对账</span></div>
+      </div>
+      <div class="card rw-qr-card">
+        <img class="reward-qr qr-fade" id="rewardQrImg" src="img/reward.png" alt="作者赞赏码"
+          oncontextmenu="return rewardLongPress(event)" loading="lazy" decoding="async">
+        <p class="rw-qr-hint">微信 / 支付宝扫一扫 · 长按图片可保存</p>
+        <button class="btn pri block" onclick="saveRewardQr()">保存赞赏码到相册</button>
+        <p class="rw-tip" id="rewardPayTip">长按赞赏码可保存到相册；赞赏后备注手机号，可进入“共创者星球”名单。</p>
+      </div>
+      <div class="card rw-co">
+        <div class="rw-co-head"><b>共创者星球</b><span>可选</span></div>
+        <p>爱发电赞赏时在备注里填写手机号，或提交被采纳的反馈，就有机会进入名单。手机号只用于对账，不公开。</p>
+        <button class="btn block" onclick="openCoCreatorPlanet()">看看共创者名单 ›</button>
+      </div>
+      <p class="rw-note">赞赏是个人之间的自愿支持，与学校及学校任何部门无关，也不是学校收费入口。费用主要用于服务器、域名和接口维护；遇到功能问题请直接反馈。</p>
+      <div class="row rw-actions">
+        <button class="btn pri" onclick="openPage('me-feedback')">先提问题 / 建议</button>
+        <button class="btn" onclick="contactAuthor()">联系邮箱</button>
+      </div>
+    </section>
+
+    <!-- 新生六系统登录向导 -->
+    <section class="page" id="page-onboard">
+      <div class="ob-wrap">
+        <div class="ob-hero">
+          <img src="img/hero_gate.jpg" alt="某高校校门" loading="lazy" decoding="async">
+          <div class="ob-hero-shade"></div>
+          <div class="ob-hero-copy" id="obHeroCopy">
+            <span class="ph-k" id="obHeroKicker">WELCOME TO HHT</span>
+            <h2 id="obHeroTitle">一个账号，接好全校</h2>
+            <p id="obHeroDesc">统一认证 · 教务 · 学工 · 图书馆<br>缴费 · 生活服务</p>
+          </div>
+          <span class="ob-hero-count" id="obHeroCount">登录引导</span>
+          <div class="ob-hero-mark"><img src="img/app-icon.png" alt="校园事务台" loading="lazy" decoding="async"></div>
+        </div>
+        <div class="ob-progress" id="obProgress"></div>
+        <div id="obStepBox"></div>
+        <div class="ob-foot">
+          <button class="ob-skip" onclick="onboardSkip()">暂时跳过，我先看看 →</button>
+          <p class="ob-priv">账号与密码只用系统安全存储加密保存在本机，不上传服务端；验证码仍由学校校验，本机自动识别。</p>
+          <div class="login-msg" id="obMsg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 校园地图：独立页面，避免地图样式和主 SPA 互相覆盖 -->
+    <section class="page" id="page-campus-map" aria-label="校园地图">
+      <iframe id="campusMapFrame" title="校园地图" loading="lazy" referrerpolicy="no-referrer" allow="geolocation"></iframe>
+      <div id="campusMapFallback" class="campus-map-fallback" hidden>
+        <b>校园地图没有加载出来</b>
+        <small>地图和地点数据都在安装包里，可离线使用；请重试一次。</small>
+        <button type="button" class="btn pri sm" onclick="campusMapRetry()">重新加载地图</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="adminWsBar"></div>
+  <div id="adminDrawerRoot"></div>
+
+  <nav class="tabbar">
+    <span class="tab-orbit" id="tabOrbit" aria-hidden="true"><i></i></span>
+    <button class="on" data-p="home" onclick="openPage('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>首页</span>
+    </button>
+    <button data-p="tt" onclick="openPage('tt')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>课表</span>
+    </button>
+    <button data-p="xgxt" onclick="openPage('xgxt')">
+      <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8.5 10h7M8.5 14h7M8.5 18h4"/></svg><span>学工</span>
+    </button>
+    <button data-p="pay" onclick="openPage('pay')">
+      <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.4"/><path d="M2.5 9.5h19M6 15h4"/></svg><span>缴费</span>
+    </button>
+    <button data-p="me" onclick="openPage('me')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg><span>我的</span>
+    </button>
+  </nav>
+
+  <div class="co-warp" id="coWarp" aria-hidden="true">
+    <div class="co-warp-stars"></div>
+    <div class="co-warp-streaks"></div>
+    <div class="co-warp-beam"></div>
+    <div class="co-warp-planet"><i></i></div>
+    <div class="co-warp-flash"></div>
+    <span class="co-warp-ring r1"></span>
+    <span class="co-warp-ring r2"></span>
+    <span class="co-warp-ring r3"></span>
+    <div class="co-warp-copy"><b>共创者星球</b><span>正在接近星球表面…</span></div>
+    <div class="co-warp-bar"><i></i></div>
+  </div>
+
+  <!-- 使用说明大图 -->
+  <div class="img-viewer" id="imgViewer" onclick="closeUsageViewer(event)">
+    <button class="img-viewer-close" type="button" aria-label="关闭图片" onclick="event.stopPropagation();closeUsageViewer(null,true)">×</button>
+    <img id="imgViewerPic" alt="使用说明" loading="lazy" decoding="async" onclick="event.stopPropagation()" draggable="false">
+    <span class="img-viewer-tip">双指缩放 · 拖动查看 · 右上角关闭</span>
+  </div>
+
+  <!-- 应用锁 -->
+  <div class="lock-mask" id="lockMask">
+    <div class="lock-card">
+      <div class="login-logo"><img src="img/logo.png" alt="某高校校徽" loading="lazy" decoding="async"></div>
+      <h2>应用已锁定</h2>
+      <p class="tip">输入本机 PIN 继续。连续输错不会上传任何数据。</p>
+      <div class="field"><label>PIN</label><input id="lockPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="4–8 位数字"></div>
+      <button class="btn pri block" onclick="unlockApp()">解锁</button>
+      <div class="login-msg" id="lockMsg"></div>
+    </div>
+  </div>
+
+  <!-- 首次进入：隐私政策同意（服务端核验所需） -->
+  <div class="gate-mask privacy-mask" id="privacyConsent" style="display:none">
+    <div class="gate-card privacy-card pv-card">
+      <div class="pv-scroll">
+        <div class="pv-brand">
+          <span class="pv-logo"><img src="img/app-icon.png" alt="" loading="lazy" decoding="async"></span>
+          <div class="pv-brand-tx"><b>校园事务台</b><small>个人信息处理告知</small></div>
+        </div>
+        <h2>开始前，请阅读并同意</h2>
+        <p class="pv-lead">两份文件分别征得同意，任一份未同意都无法继续使用。</p>
+        <div class="pv-docs">
+          <button type="button" class="pv-doc" data-doc="policy" onclick="openPrivacyDoc('policy')">
+            <span class="pv-doc-ic"><svg aria-hidden="true"><use href="#i-policy"></use></svg></span>
+            <span class="pv-doc-tx">
+              <span class="pv-doc-head"><b>隐私政策</b><em class="pv-doc-ver" id="pvPolicyVer"></em></span>
+              <small>信息类别 · 用途 · 保存期限 · 您的权利</small>
+            </span>
+            <i>›</i>
+          </button>
+          <button type="button" class="pv-doc" data-doc="terms" onclick="openPrivacyDoc('terms')">
+            <span class="pv-doc-ic alt"><svg aria-hidden="true"><use href="#i-terms"></use></svg></span>
+            <span class="pv-doc-tx">
+              <span class="pv-doc-head"><b>用户协议</b><em class="pv-doc-ver" id="pvTermsVer"></em></span>
+              <small>使用规则 · 账号责任 · 服务边界</small>
+            </span>
+            <i>›</i>
+          </button>
+        </div>
+        <div id="telemetryConsentState" class="pv-note"></div>
+      </div>
+      <div class="pv-actions">
+        <button class="btn pri block" id="privacyGateContinue" onclick="privacyGateContinue()">继续</button>
+        <a class="pv-decline-link" href="#" onclick="privacyDecline();return false;">不同意</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 同意弹窗专用法律文件查看页；不复用“关于我们”的页面路由 -->
+  <div class="gate-mask privacy-mask privacy-doc-mask" id="privacyDocView" style="display:none">
+    <div class="gate-card privacy-doc-card">
+      <div class="pv-doc-top">
+        <button type="button" class="btn sm pv-doc-back" onclick="closePrivacyDoc()">‹ 返回</button>
+        <b id="privacyDocTitle">隐私政策</b>
+        <span class="pv-doc-spacer" aria-hidden="true"></span>
+      </div>
+      <div class="pv-doc-body" id="privacyDocBody"></div>
+      <div class="pv-actions pv-doc-actions">
+        <button class="btn pri block" id="privacyDocAgree"
+          onclick="privacyAgreeCurrentDoc('viewer')">同意《隐私政策》</button>
+        <a class="pv-decline-link" href="#" onclick="privacyDecline();return false;">不同意</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="gate-mask privacy-mask" id="privacyBlocked" style="display:none">
+    <div class="gate-card privacy-card">
+      <div class="pv-brand"><span>!</span><div><b>需要您的同意</b><small>服务暂时不可用</small></div></div>
+      <h2>无法继续使用</h2>
+      <p>账号核验、访问控制与必要的安全审计需要使用上述身份及设备信息。您未同意本隐私政策，相关功能无法启用。</p>
+      <div class="pv-actions">
+        <button class="btn pri block" onclick="privacyReview()">重新阅读并选择</button>
+        <button class="btn block" onclick="privacyExit()">退出应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 访问校验：独立全屏页，不能关闭或跳过 -->
+  <div class="gate-mask" id="pilotGate" style="display:none">
+    <div class="gate-card">
+      <span class="gate-kicker">访问校验</span>
+      <h2 id="pilotGateTitle">访问校验未通过</h2>
+      <p id="pilotGateMsg">服务端未返回该账号的访问许可，请重新登录学校账号后再校验。</p>
+      <div class="gate-response" id="pilotGateResponse"></div>
+      <div class="gate-verified">
+        <div><span>您本人账号的学号</span><b id="gateSidText">—</b></div>
+        <div><span>您本人账号的姓名</span><b id="gateNameText">—</b></div>
+      </div>
+      <p class="tip sm">本页不接受手动填写姓名或学号；核验使用统一认证（学工）“学生信息”返回的姓名和学号，并与服务端名单比对。按返回键可关闭本页。</p>
+      <div class="gate-status" id="pilotGateStatus" style="display:none"></div>
+      <div class="gate-actions">
+        <button class="btn pri" id="gateRecheckBtn" onclick="gateRecheck()">重新核验</button>
+        <button class="btn" onclick="gateRelogin()">重新登录学校账号</button>
+        <button class="btn" onclick="gateFeedback()">提交反馈</button>
+        <button class="btn ghost" onclick="contactAuthor()">联系邮箱</button>
+      </div>
+      <p class="tip sm gate-priority">遇到问题请先提交反馈，作者会在后台按分类处理；紧急情况可发邮件至联系邮箱。</p>
+    </div>
+  </div>
+
+  <!-- 学校账号未激活：引导到学校真实激活页，链接随 CAS 会话动态生成 -->
+  <div class="gate-mask" id="activationGate" style="display:none">
+    <div class="gate-card activation-card">
+      <span class="gate-kicker" id="activationKicker">学校账号激活</span>
+      <h2 id="activationTitle">需要先激活学校账号</h2>
+      <p id="activationMsg">学校返回该账号尚未激活。激活后才能继续使用对应系统。</p>
+      <div class="activation-url" id="activationUrlText"></div>
+      <p class="tip sm" id="activationTip">激活页由学校提供，部分步骤需要短信验证码或人脸校验；请按页面提示在手机上完成。</p>
+      <div class="gate-actions">
+        <button class="btn pri" id="activationOpenBtn" onclick="activationOpen()">前往激活</button>
+        <button class="btn" onclick="activationCopy()">复制激活链接</button>
+        <button class="btn ghost" onclick="hideActivationGate()">稍后处理</button>
+      </div>
+      <p class="tip sm activation-note">激活链接与本次登录会话绑定。不要转发给别人；过期后重新登录即可生成新链接。</p>
+    </div>
+  </div>
+
+  <!-- 一次性一键登录：新用户和老用户共用，姓名/学号由学校返回 -->
+  <div class="gate-mask quick-mask" id="quickLogin" style="display:none">
+    <div class="gate-card quick-card">
+      <span class="gate-kicker">一次登录 · 全部校方系统</span>
+      <h2 id="quickTitle">用统一认证账号一键登录</h2>
+      <p id="quickLead">学工、教务、图书馆共用同一个账号。登录后本应用会读取您本人账号的姓名和学号，再自动接上缴费。</p>
+      <div class="quick-fields">
+        <label>学号 / 账号<input id="quickSid" inputmode="numeric" maxlength="20" autocomplete="username" placeholder="本人学号"></label>
+        <label>统一认证密码<input id="quickPwd" type="password" maxlength="64" autocomplete="current-password" placeholder="学工 / 统一认证密码"></label>
+      </div>
+      <p class="tip sm">验证码仍由学校生成，本机自动识别后提交；密码只加密保存在本机，不上传服务器。</p>
+      <div class="gate-actions">
+        <button class="btn pri" id="quickLoginBtn" onclick="quickLoginSubmit()">一键登录</button>
+        <button class="btn" id="quickLaterBtn" onclick="quickLoginClose()">稍后</button>
+      </div>
+      <div class="login-msg" id="quickMsg"></div>
+      <p class="tip sm" id="quickHint"></p>
+    </div>
+  </div>
+
+  <!-- 应用内更新：可选更新可稍后，强制更新不能进入 -->
+  <div class="gate-mask update-mask" id="updateGate" style="display:none">
+    <div class="gate-card update-card">
+      <span class="gate-kicker">应用更新</span>
+      <h2 id="updateTitle">发现新版本</h2>
+      <p id="updateVersionText"></p>
+      <div class="update-notes" id="updateNotes"></div>
+      <div class="update-progress" id="updateProgress" style="display:none">
+        <div class="update-bar"><i id="updateBar"></i></div>
+        <span id="updatePct">准备下载…</span>
+      </div>
+      <div class="update-error" id="updateError"></div>
+      <div class="gate-actions">
+        <button class="btn pri" id="updateNowBtn" onclick="startAppUpdate()">立即更新</button>
+        <button class="btn" id="updateRetryBtn" onclick="startAppUpdate()" style="display:none">重试更新</button>
+        <button class="btn" id="updateLaterBtn" onclick="laterAppUpdate()">以后再说</button>
+        <button class="btn" id="updateRescueBtn" onclick="openDownloadPage()">网页下载</button>
+      </div>
+      <p class="tip sm" id="updateTip">更新包从本应用服务器下载，安装时由系统确认。</p>
+    </div>
+  </div>
+
+  <div class="gate-mask" id="controlKillGate" style="display:none">
+    <div class="gate-card maint-card">
+      <span class="gate-kicker">服务控制</span>
+      <h2>当前版本已暂停</h2>
+      <p id="controlKillMsg">服务端已暂停当前版本，请打开网页下载更新或联系管理员。</p>
+      <div class="gate-actions">
+        <button class="btn pri" onclick="openDownloadPage()">网页下载</button>
+        <button class="btn" onclick="controlPlaneRefresh(true)">重新检查</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="gate-mask" id="maintenanceGate" style="display:none">
+    <div class="gate-card maint-card">
+      <span class="gate-kicker" id="maintKicker">系统维护</span>
+      <h2 id="maintGateTitle">系统维护中</h2>
+      <p id="maintGateMsg">请稍后再试。</p>
+      <div class="maint-meta" id="maintGateMeta"></div>
+      <p class="maint-status" id="maintGateStatus" style="display:none"></p>
+      <div class="gate-actions">
+        <button class="btn pri" id="maintRetryBtn" onclick="maintenanceRetry()">重新检查</button>
+        <button class="btn" id="maintContactBtn" onclick="maintenanceContact()">复制反馈方式</button>
+        <button class="btn ghost" id="maintDeviceIdBtn" onclick="maintenanceCopyDeviceId()">复制本机编号</button>
+        <button class="btn ghost" id="maintHomeBtn" onclick="maintenanceGoHome()">返回首页</button>
+      </div>
+      <p class="tip sm" id="maintGateTip">维护期间不会删除本机数据；恢复后可直接继续使用。</p>
+    </div>
+  </div>
+
+  <!-- 向导完成后的欢迎页：首页已经打开，欢迎卡片浮在上面 -->
+  <div class="gate-mask welcome-mask" id="welcomeGate" style="display:none">
+    <div class="gate-card welcome-card">
+      <div class="welcome-seal"><img src="img/logo.png" alt="某高校" loading="lazy" decoding="async"></div>
+      <span class="gate-kicker">WELCOME</span>
+      <h2>欢迎使用校园事务台</h2>
+      <p>六个系统的资料已经保存在本机。课表、成绩、校内缴费、饮水、洗浴，都可以从首页直接进入。</p>
+      <div class="welcome-points">
+        <span>课表与学分</span><span>校内缴费</span><span>饮水与洗浴</span>
+      </div>
+      <button class="btn pri block" onclick="dismissWelcome()">开始使用</button>
+      <p class="tip sm">之后可以在「我的 → 账号 → 补充登录其它系统」里补充或修改。</p>
+    </div>
+  </div>
+
+  <div class="loading-mask" id="loadingMask"><div class="loading-pill"><div class="spinner"></div><span class="loading-check"></span><span id="loadingText">加载中…</span></div></div>
+  <div class="morph-sheet" id="morphSheet" onclick="if(event.target===this)closeSyncSheet()">
+    <div class="morph-panel" id="morphPanel" role="dialog" aria-modal="true" aria-label="同步状态"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- 开机画面裁剪：9:19.5，本体不上传 -->
+<div id="hySplashCrop" role="dialog" aria-modal="true" aria-label="裁剪开机画面" style="display:none">
+  <div class="crop-topbar">
+    <button type="button" onclick="splashCropClose()">取消</button>
+    <b>裁剪开机画面</b>
+    <button type="button" class="crop-use" id="splashCropUse" onclick="splashCropSave()">使用照片</button>
+  </div>
+  <div class="crop-stage" id="splashCropStage">
+    <div class="crop-frame" id="splashCropFrame">
+      <canvas id="splashCropCanvas"></canvas>
+      <div class="crop-grid"></div>
+      <div class="crop-safe crop-safe-top"><span>品牌区</span></div>
+      <div class="crop-safe crop-safe-bottom"><span>文字区</span></div>
+      <span class="crop-corner tl"></span><span class="crop-corner tr"></span>
+      <span class="crop-corner bl"></span><span class="crop-corner br"></span>
+    </div>
+    <p class="crop-hint">拖动照片 · 双指缩放 · 双击复位</p>
+  </div>
+  <div class="crop-controls">
+    <button type="button" onclick="splashCropRotate()">旋转 90°</button>
+    <button type="button" onclick="splashCropReset()">复位</button>
+    <label class="crop-zoom">缩放
+      <input id="splashCropZoom" type="range" min="100" max="300" value="100" oninput="splashCropZoom(this.value)">
+    </label>
+  </div>
+</div>
+
+<script src="md5.js?v=409"></script>
+<!-- sm2 / 空调离线表 / pay.js 都改为按需加载，首屏少解析约 320KB。 -->
+<script src="domains/bathvendor.js?v=9"></script>
+<script src="captcha.js?v=4"></script>
+<script src="app.js?v=1108"></script>
+<script src="bath-v3.js?v=52"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
