@@ -38,12 +38,22 @@ def inline(text: str) -> str:
     return s
 
 
+def _split_row(line: str) -> list:
+    line = line.strip()
+    if line.startswith("|"):
+        line = line[1:]
+    if line.endswith("|"):
+        line = line[:-1]
+    parts = re.split(r"(?<!\\)\|", line)
+    return [p.replace("\\|", "|").strip() for p in parts]
+
+
 def _table(lines: list, i: int) -> tuple:
-    header = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+    header = _split_row(lines[i])
     i += 2
     rows = []
     while i < len(lines) and lines[i].lstrip().startswith("|"):
-        rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
+        rows.append(_split_row(lines[i]))
         i += 1
     head = "".join(f"<th>{inline(c)}</th>" for c in header)
     body = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>"
@@ -334,7 +344,8 @@ def render(cfg: dict, sections: list) -> str:
     stats = cfg.get("stats") or [[str(len(sections)), "篇内容"]]
     stat_html = "".join(f'<div class="stat"><b>{esc(str(n))}</b><span>{esc(l)}</span></div>'
                         for n, l in stats)
-    art = "\n".join(cfg.get("hero_art") or [])
+    raw_art = cfg.get("hero_art") or []
+    art = raw_art if isinstance(raw_art, str) else "\n".join(raw_art)
     cards = []
     for s in sections:
         cards.append(
