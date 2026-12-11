@@ -304,36 +304,8 @@
   }
 
   function login(phone, smsCode) {
-    /* 源码开放包：手机号/验证码登录实现已删除。 */
-    return Promise.reject(new QzError(-1, '源码开放包已删除洗浴账号登录'));
-    var tel = String(phone || '').replace(/\D/g, '');
-    var code = String(smsCode || '').trim();
-    if (!/^1\d{10}$/.test(tel)) return Promise.reject(new QzError(-1, '请输入 11 位手机号'));
-    if (!/^\d{4,8}$/.test(code)) return Promise.reject(new QzError(-1, '请输入短信验证码'));
-    return request('POST', 'REDACTED_API_PATH', {
-      type: 5,
-      telephone: tel,
-      smsCode: code,
-      phoneSystem: 'android',
-      version: VERSION
-    }, { skipCommon: true, timeout: 20000 }).then(function (j) {
-      var d = j.data || {};
-      var acc = d.userAccount || d.account || {};
-      var s = {
-        telephone: d.telephone || tel,
-        userId: d.userId || d.id,
-        projectId: acc.projectId || d.projectId,
-        accountId: acc.accountId || d.accountId,
-        loginCode: d.loginCode || d.v3LoginCode || '',
-        v3LoginCode: d.v3LoginCode || d.loginCode || '',
-        balance: acc.accountRealMoney,
-        loginAt: Date.now()
-      };
-      if (!s.loginCode || !s.projectId || !s.accountId) {
-        throw new QzError(-1, '登录成功但返回缺少账号信息');
-      }
-      return setSession(s).then(function () { saveCookies(); return s; });
-    });
+    /* 源码开放包不包含洗浴厂商账号登录。 */
+    return Promise.reject(new QzError(-1, '源码开放包不包含洗浴厂商账号登录'));
   }
 
   function normalizeMac(v) {

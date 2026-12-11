@@ -5907,19 +5907,6 @@ function renderPrivateSettings() {
         const e = telemetryConsentValue();
         i.textContent = null === e ? "待授权" : e ? "已同意" : "未同意", i.classList.toggle("on", !0 === e);
     }
-    const cr = $("captchaRemoteSwitch");
-    if (cr && window.HYCap) {
-        const on = HYCap.remoteConsent();
-        cr.textContent = on ? "开" : "关";
-        cr.classList.toggle("on", on);
-    }
-    const cs = $("captchaSampleSwitch");
-    if (cs && window.HYCap) {
-        const on = HYCap.sampleConsent();
-        cs.textContent = on ? "开" : "关";
-        cs.classList.toggle("on", on);
-    }
-    if ($("captchaModelBadge")) captchaModelRefresh().catch(function () {});
     $("rosterBox") && renderRosterCard();
     const r = $("motionSwitch");
     r && (r.textContent = S.reduceMotion ? "开" : "关", r.classList.toggle("on", !!S.reduceMotion));
@@ -5945,92 +5932,9 @@ function renderPrivateSettings() {
     renderMeHub();
 }
 
-function toggleCaptchaRemote() {
-    if (!window.HYCap) return;
-    const on = !HYCap.remoteConsent();
-    HYCap.setRemoteConsent(on);
-    renderPrivateSettings();
-    toast(on ? "已开启服务端识别兜底：只有本机不确定时才上传验证码图片" : "已关闭服务端识别兜底，验证码只在本机识别");
-}
-function toggleCaptchaSample() {
-    if (!window.HYCap) return;
-    const on = !HYCap.sampleConsent();
-    HYCap.setSampleConsent(on);
-    renderPrivateSettings();
-    toast(on ? "已开启：校方接受验证码后，仅在本机保存图片和成功码" : "已关闭成功样本保存；已保存的本机样本不会删除");
-}
-async function captchaUploadSamples() {
-    if (!window.HYCap || !HYCap.sampleConsent()) {
-        toast("请先开启“保存成功样本”");
-        return;
-    }
-    toast("正在上传已保存的成功样本…");
-    const r = await HYCap.uploadSamples(6);
-    toast(r && r.uploaded ? "已上传 " + r.uploaded + " 条成功样本" : "没有可上传的样本");
-}
-function captchaBytes(n) {
-    n = Number(n) || 0;
-    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + " MB";
-    if (n >= 1024) return Math.round(n / 1024) + " KB";
-    return n + " B";
-}
-async function captchaModelRefresh() {
-    const badge = $("captchaModelBadge"), meta = $("captchaModelMeta");
-    if (!badge || !meta || !window.HYCap) return;
-    try {
-        const st = await HYCap.modelStatus();
-        const one = (st.installed || []).filter(function (x) { return x.name === "common.onnx"; })[0];
-        if (one) {
-            badge.textContent = "已安装";
-            badge.classList.add("go");
-            meta.textContent = "已下载 " + captchaBytes(one.bytes) + "；点击可删除，删除后回到内置模型";
-        } else {
-            badge.textContent = "未下载";
-            badge.classList.remove("go");
-            meta.textContent = "不随安装包打包，按需下载约 52 MB；下载后本机双模型识别";
-        }
-    } catch (e) {}
-}
-window.__hyModelProgress = function (pct, name) {
-    const badge = $("captchaModelBadge"), meta = $("captchaModelMeta");
-    if (badge) badge.textContent = Math.max(0, Math.min(100, Number(pct) || 0)) + "%";
-    if (meta) meta.textContent = "正在下载本地增强模型…请保持网络连接";
-};
-async function captchaModelAction() {
-    if (!window.HYCap) return;
-    const badge = $("captchaModelBadge");
-    const st = await HYCap.modelStatus();
-    const installed = (st.installed || []).filter(function (x) { return x.name === "common.onnx"; })[0];
-    if (installed) {
-        if (!await hyConfirm("删除已下载的本地增强模型？\n\n删除后回到安装包内置模型；不会影响账号或验证码提交。", {
-            okText: "删除", danger: true
-        })) return;
-        const d = await HYCap.deleteModel("common.onnx");
-        toast(d && d.ok ? "已删除本地增强模型" : "删除失败");
-        await captchaModelRefresh();
-        return;
-    }
-    const list = await HYCap.listModels();
-    const one = (list.items || []).filter(function (x) { return x.name === "common.onnx"; })[0];
-    if (!one) {
-        toast("服务端暂未提供可下载的本地增强模型");
-        return;
-    }
-    if (!await hyConfirm("下载本地增强模型？\n\n大小约 " + captchaBytes(one.bytes) +
-            "，只在本次点击后下载，不随安装包打包。下载完成后会作为本机第二模型参与识别。", {
-            okText: "开始下载"
-        })) return;
-    if (badge) badge.textContent = "下载中";
-    toast("开始下载，请保持网络连接");
-    const r = await HYCap.downloadModel("common.onnx", one);
-    if (r && r.ok) {
-        toast("本地增强模型已安装，正在加载");
-        try { await HYCap.warmup(); } catch (e) {}
-    } else {
-        toast("下载失败：" + ((r && r.msg) || "请稍后重试"));
-    }
-    await captchaModelRefresh();
-}
+
+
+
 function meBadge(e, t, n, a) {
     const i = $(e);
     if (!i) return;
@@ -10525,7 +10429,7 @@ function acInit() {
     });
 }
 
-const APP_VERSION = '5.1.10', APP_VERSION_CODE = 734, APP_BUILD = '5.1.10-beta.93', APP_HP_BUILD = !1;
+const APP_VERSION = '0.1.0', APP_VERSION_CODE = 1, APP_BUILD = 'source', APP_HP_BUILD = !1;
 function appChannelLabel() {
     return APP_HP_BUILD ? "高精度集采版" : APP_BUILD.indexOf("-beta") >= 0 ? "测试版" : "正式版";
 }
@@ -10767,74 +10671,14 @@ function xgStudentPolitics() {
 }
 
 function telemetryProfile(e) {
-    const t = S.profile || {}, n = S.telemetry.roster || {}, a = xgStudentPhone(), i = xgStudentPolitics(), r = (S.serverConfig, 
-    schoolIdentity() || {}), s = String(knownSchoolSid() || n.student_id || ""), o = String(knownSchoolName() || n.name || "");
-    let c = "";
-    try {
-        c = "function" == typeof loadSchoolProof && (loadSchoolProof() || {}).proof || "";
-    } catch (e) {}
-    const l = psychStudentQq(), d = qqDigits(String(S.me && S.me.qq || "")), u = function(e) {
-        const t = String(null == e ? "" : e).replace(/[^0-9]/g, "");
-        return /^1[3-9]\d{9}$/.test(t) ? t : "";
-    }, m = u(S.me && S.me.phone), p = u(S.bath && S.bath.user && S.bath.user.mobile), h = u(S.drink && (S.drink.phone || S.drink.user && (S.drink.user.mobile || S.drink.user.phone))), f = u(S.xg && S.xg.user && (S.xg.user.mobile || S.xg.user.phone || S.xg.user.tel)), g = {
-        value: a,
-        source: a ? "xg" : ""
-    };
-    if (!g.value && m && (g.value = m, g.source = "app"), !g.value && p && (g.value = p, 
-    g.source = "bath"), !g.value && h && (g.value = h, g.source = "drink"), !g.value && f && (g.value = f, 
-    g.source = "xguser"), !a && !m && g.value) try {
-        S.me && (S.me.phone = g.value, saveMe());
-    } catch (e) {}
+    /* 开放包不采集账号、身份、联系方式、Cookie 或设备指纹。 */
     return {
-        uid: telemetryUid(),
-        student_id: s,
-        name: o,
-        school_verified: !!r,
-        source: r.source || "",
-        proof: c,
-        gender: String(t.gender || n.gender || (S.me && "male" === S.me.gender ? "男" : S.me && "female" === S.me.gender ? "女" : S.me && "other" === S.me.gender ? "其他" : "")),
-        college: String(t.college || n.college || ""),
-        major: String(t.major || n.major || ""),
-        class_name: String(t.clazz || n.class_name || ""),
-        phone: g.value,
-        phone_source: g.source,
-        political_status: i || String(t.politics || ""),
-        political_source: i ? "xg" : t.politics ? "jw" : "",
-        qq: l || d,
-        qq_psych: l,
-        qq_app: d,
-        qq_source: l ? "psych" : d ? "app" : "",
         app_version: APP_VERSION,
-        platform: String(navigator.userAgent || "").slice(0, 200),
-        device_model: String(S.telemetry.device && S.telemetry.device.model || ""),
-        page: String(e || S.telemetry.lastPage || "home").slice(0, 48),
-        systems: {
-            jw: !!S.loggedIn,
-            xg: !(!S.xg || !S.xg.loggedIn),
-            drink: !(!S.drink || !S.drink.token),
-            bath: !(!S.bath || !S.bath.token),
-            library: !!(S.lib && S.lib.seat && S.lib.seat.loggedIn)
-        },
-        registered: !!s && !!o,
-        consent: !0,
-        want_device_credential: !0
+        page: String(e || S.telemetry.lastPage || "home").slice(0, 48)
     };
 }
 
-function applyRosterProfile(e) {
-    if (e && "object" == typeof e) {
-        if (S.telemetry.roster = e, !S.profile.gender && e.gender && (S.profile.gender = e.gender), 
-        e.gender && !S.me.genderManual) {
-            const t = schoolGenderCode(e.gender);
-            t && (S.me.gender = t);
-        }
-        !S.profile.college && e.college && (S.profile.college = e.college), !S.profile.major && e.major && (S.profile.major = e.major), 
-        !S.profile.clazz && e.class_name && (S.profile.clazz = e.class_name);
-        try {
-            renderRosterCard();
-        } catch (e) {}
-    }
-}
+
 
 const BAD_PERSON_NAMES = /^(关系|姓名|学号|工号|账号|账户|性别|民族|班级|年级|学院|院系|专业|层次|单位|部门|角色|状态|电话|手机|地址|宿舍|楼栋|当前|在线|用户|本人|家长|成员|首页|服务|待办|通知|公示|消息|退出|登录|保存|提交|返回|查询|操作|更多|其他|未知|学生|老师|教师|管理员)$/;
 
@@ -10944,41 +10788,10 @@ function saveSchoolProof(e) {
 }
 
 async function requestSchoolProof() {
-    if (!serverBase() || !HAS_BRIDGE) return "";
-    const e = schoolIdentity();
-    if (!e || !e.sid || !e.name) return "";
-    const t = [ {
-        url: "https://student.campus.invalid/",
-        source: "xg"
-    }, {
-        url: JSXSD + "/",
-        source: "jw"
-    }, {
-        url: JW_BASE,
-        source: "jw"
-    } ];
-    for (let n = 0; n < t.length; n++) try {
-        const a = await nativeCall("getCookies", t[n].url), i = String(a && a.value || "");
-        if (!i || i.length < 8) continue;
-        const r = await withTimeout(telemetryPost("/REDACTED_API_PATH", {
-            uid: telemetryUid(),
-            student_id: e.sid,
-            name: e.name,
-            school_session: i,
-            source: t[n].source
-        }), 18e3, "身份核验超时");
-        if (!r || !r.proof) continue;
-        return saveSchoolProof({
-            proof: r.proof,
-            sid: e.sid,
-            name: e.name,
-            source: r.source || t[n].source,
-            exp: Number(r.exp || 0),
-            at: Date.now()
-        }), r.proof;
-    } catch (e) {}
+    /* 源码开放包不上传 Cookie 或身份核验信息。 */
     return "";
 }
+
 
 async function ensureSchoolProof(e) {
     const t = loadSchoolProof(), n = schoolIdentity();
@@ -11311,83 +11124,16 @@ async function quickSchoolLogin(e, t) {
 }
 
 async function telemetryPost(e, t) {
-    const n = serverBase();
-    if (!n) throw new Error("未配置服务器");
-    const a = await http("POST", n + e, {
-        "Content-Type": "application/json",
-        Accept: "application/json"
-    }, JSON.stringify(t || {}), !1);
-    let i = {};
-    try {
-        i = JSON.parse(a.body || "{}");
-    } catch (e) {}
-    if (!i || !1 === i.ok) {
-        const e = new Error(i && i.msg || "服务器返回 " + (a.status || "异常"));
-        throw e.data = i || {}, e.status = a.status, e;
-    }
-    return i;
+    /* 源码开放包不包含遥测上传。 */
+    throw new Error("源码开放包不包含遥测上传");
 }
 
 async function accessCheck(e) {
-    if (!(S.serverConfig || {}).pilotEnabled) return S.telemetry.access && !1 === S.telemetry.access.allowed && (S.telemetry.access = null), 
-    hidePilotGate(), !0;
-    if (!serverBase()) return !0;
-    const t = schoolIdentity();
-    if (!t) return !0;
-    const n = String(t.sid || ""), a = String(t.name || "");
-    if (!n || !a) return !0;
-    if (!e && S.telemetry.access && Date.now() - Number(S.telemetry.access.at || 0) < 6e4) return !!S.telemetry.access.allowed;
-    try {
-        let e = (loadSchoolProof() || {}).proof || "", i = await telemetryPost("/REDACTED_API_PATH", {
-            student_id: n,
-            name: a,
-            verified: !0,
-            source: t.source || "jw",
-            proof: e,
-            app_version: APP_VERSION
-        });
-        i && "proof_required" === i.reason && HAS_BRIDGE && (e = await requestSchoolProof(), 
-        e && (i = await telemetryPost("/REDACTED_API_PATH", {
-            student_id: n,
-            name: a,
-            verified: !0,
-            source: t.source || "jw",
-            proof: e,
-            app_version: APP_VERSION
-        }))), S.telemetry.access = {
-            allowed: !!i.allowed,
-            reason: i.reason || "",
-            msg: i.msg || "",
-            raw: i,
-            at: Date.now()
-        };
-        try {
-            HY.store.setItem("hy_pilot_access_v1", JSON.stringify({
-                sid: n,
-                allowed: !!i.allowed,
-                at: Date.now()
-            }));
-        } catch (e) {}
-        return i.profile && applyRosterProfile(i.profile), !!i.allowed && (hidePilotGate(), 
-        !0);
-    } catch (e) {
-        let t = null;
-        try {
-            t = JSON.parse(HY.store.getItem("hy_pilot_access_v1") || "null");
-        } catch (e) {}
-        return t && t.allowed && String(t.sid) === n && Date.now() - Number(t.at || 0) < 6048e5 ? (S.telemetry.access = {
-            allowed: !0,
-            reason: "offline-cache",
-            msg: e.message,
-            at: Date.now()
-        }, hidePilotGate(), !0) : (S.telemetry.access = {
-            allowed: !1,
-            reason: "network",
-            msg: e.message,
-            at: Date.now()
-        }, !1);
-    }
+    /* 源码开放包不做服务端访问核验。 */
+    hidePilotGate();
+    return !0;
 }
+
 
 async function syncNativeVersion() {
     if (!HAS_BRIDGE) return 0;
@@ -11917,39 +11663,10 @@ function applyServerVersionBlock(e, t) {
 }
 
 async function applyServerUserState(e) {
-    if (!e) return;
-    if (e.forceUpdate ? applyServerVersionBlock(e.forceUpdate, e.msg) : !1 === e.allowed && "min_version" === e.reason && applyServerVersionBlock({
-        minVersion: e.minVersion || (S.serverConfig || {}).minVersion
-    }, e.msg), "boolean" == typeof e.isAdmin) {
-        S.adminToken && !e.isAdmin || (S.telemetry.isAdmin = e.isAdmin, "boolean" == typeof e.superAdmin && (S.telemetry.isSuper = e.superAdmin));
-        try {
-            renderMeAdminSlot();
-        } catch (e) {}
-        try {
-            updateAdminPageTitle();
-        } catch (e) {}
-        /* 只在本次运行已经拿到管理员会话（token）后才启动后台轮询。
-         * 刚启动/更新后没有 token 时绝不能在这里触发管理员会话建立，
-         * 否则服务器要求邮箱二次验证时，用户一进 App 就被弹邮箱验证码。 */
-        if (e.isAdmin && S.adminToken) try {
-            startAdminFeedbackPoll();
-        } catch (e) {}
-    }
-    !0 === e.allowed && hidePilotGate();
-    const t = Number(e.kickAt || 0);
-    if (t > 0) {
-        let e = 0;
-        try {
-            e = Number(HY.store.getItem("hy_kick_ack_v1") || 0);
-        } catch (e) {}
-        if (t > e) {
-            try {
-                HY.store.setItem("hy_kick_ack_v1", String(t));
-            } catch (e) {}
-            await forceLocalLogout("管理员已将本机强制下线");
-        }
-    }
+    /* 源码开放包不应用管理员身份、强制下线或远程状态改写。 */
+    return;
 }
+
 
 const SERVER_MSG_SEEN_KEY = "hy_server_msg_seen_v1";
 
@@ -12184,7 +11901,7 @@ async function telemetryHello(e) {
     try {
         const e = await telemetryPost("/REDACTED_API_PATH", telemetryProfile());
         return e && e.device_token && saveDeviceToken(e.device_token), S.telemetry.lastHello = Date.now(), 
-        e.profile && applyRosterProfile(e.profile), !0 === e.allowed && hidePilotGate(), 
+        !0 === e.allowed && hidePilotGate(), 
         Array.isArray(e.messages) && ingestServerMessages(e.messages), Array.isArray(e.alerts) && ingestConsoleAlerts(e.alerts), 
         e.pilotEnabled ? S.telemetry.access = {
             allowed: !1 !== e.allowed,
@@ -12212,31 +11929,10 @@ async function telemetryHello(e) {
 let _adminEntryAt = 0, _adminEntryBusy = !1, _adminXgTryAt = 0;
 
 async function refreshAdminEntry(e) {
-    if (serviceSuspended()) return;
-    if (serverBase() && S.telemetry.consent && !isAdminAccount() && !(_adminEntryBusy || Date.now() - _adminEntryAt < 6e4 && "login" !== e)) {
-        _adminEntryBusy = !0, _adminEntryAt = Date.now();
-        try {
-            if (!S.xg.loggedIn && xgCredAcc() && xgCredPwd() && Date.now() - _adminXgTryAt > 3e5) {
-                _adminXgTryAt = Date.now();
-                try {
-                    await xgEnsureSession() && await xgLoadData();
-                } catch (e) {}
-            }
-            if (S.xg.loggedIn) try {
-                await onboardPullSchoolIdentity();
-            } catch (e) {}
-            try {
-                await ensureSchoolProof(!1);
-            } catch (e) {}
-            await loadServerConfig(!0), await telemetryHello(!0);
-            try {
-                renderMeHub();
-            } catch (e) {}
-        } finally {
-            _adminEntryBusy = !1;
-        }
-    }
+    /* 源码开放包不查询管理员身份。 */
+    return;
 }
+
 
 async function telemetryHeartbeat(e) {
     if (serviceSuspended()) return;
@@ -13574,7 +13270,6 @@ function consoleBOnMessage(e) {
         (async function () {
             try {
                 const r = await http("GET", serverBase() + e, {
-                    "X-Admin-Token": S.adminToken,
                     "X-No-Cookie": "1",
                     Accept: "text/csv"
                 }, "", !1);
@@ -13624,14 +13319,10 @@ function consoleBOnMessage(e) {
 window.__consoleBMsgBound || (window.__consoleBMsgBound = !0, window.addEventListener("message", consoleBOnMessage));
 
 function openConsoleB() {
-    if (!isAdminAccount()) return void toast("仅管理员可用");
-    window.__consoleBReady = !1;
-    S.admin.consoleOpened = !0;
-    const f = $("consoleBFrame");
-    if (f) f.src = "admin/b/index.html?v=2026112920";
-    openPage("console-b");
-    try { startAdminFeedbackPoll(); } catch (e) {}
+    /* 源码开放包不包含管理控制台。 */
+    toast("源码开放包不包含管理控制台");
 }
+
 
 function closeConsoleB() {
     window.__consoleBReady = !1;
@@ -13648,19 +13339,16 @@ function closeConsoleB() {
 }
 
 function updateAdminPageTitle() {
-    const e = $("adminPageTitle"), t = $("adminPageSub");
-    e && (e.textContent = adminConsoleName()), t && (t.textContent = isSuperAdminAccount() ? "值班工作台 · 超级管理员 · 本机已绑定" : "值班工作台 · 管理员 · 本机已绑定");
+    /* 源码开放包不渲染管理员页面。 */
+    return;
 }
 
+
 function renderMeAdminSlot() {
-    const e = $("meAdminSlot");
-    if (!e) return;
-    const t = $("meAdminGroup");
-    if (!isAdminAccount()) return e._hyHtml && (e.innerHTML = "", e._hyHtml = ""), void (t && "none" !== t.style.display && (t.style.display = "none"));
-    t && "" !== t.style.display && (t.style.display = "");
-    const n = S.serverConfig || {}, a = Number(S.admin.fbNewCount || 0), i = '<button class="me-menu-item" onclick="openConsoleB()"><span class="me-ic"><svg aria-hidden="true"><use href="#i-monitor"></use></svg></span><span class="me-tx"><b>控制台</b><small>' + (isSuperAdminAccount() ? "超级管理员" : "管理员") + " · 校园·学生事务控制台 · 服务端已确认" + (n.updated ? " · 配置已读取" : "") + "</small></span>" + (a ? '<span class="admin-fb-badge">' + (a > 99 ? "99+" : a) + "</span>" : "") + "<i>›</i></button>";
-    e._hyHtml !== i && (e.innerHTML = i, e._hyHtml = i), updateAdminPageTitle();
+    /* 源码开放包不渲染管理员入口。 */
+    return;
 }
+
 
 function renderMeAnnouncePreview() {
     const e = $("meAnnouncePreview");
@@ -14491,7 +14179,7 @@ function renderMaintenance() {
 }
 
 /* 安装包前端版本是纯 X.Y.Z，构建号在 APP_BUILD；比较时要用带 beta 的完整版本，
-   否则 5.1.10-beta.19 会被当成比 5.1.10-beta.18 更旧。 */
+   否则 1.0.0-beta.19 会被当成比 1.0.0-beta.18 更旧。 */
 function appliedVersion(e) {
     const s = String(e == null ? "" : e);
     if (s === APP_VERSION && /-beta/i.test(String(APP_BUILD || ""))) return APP_BUILD;
@@ -14857,89 +14545,16 @@ async function adminTripleChecks() {
 /* 控制台方向 B 专用：把二次验证交给控制台自己的页面，不再弹旧的 App 弹层。
    返回 { ok:true } 或 { need2FA:true, emailHint, resendIn, msg }。 */
 async function adminConsoleAuth(opts) {
-    opts = opts || {};
-    const t = serverBase();
-    if (!t) throw new Error("当前发行版未内置服务端");
-    /* 同一次 App 进程内验证过一次后，短时间内重开控制台不再重复发邮件；
-       但 App 重启后 window 标记消失，必须重新做二次验证，不能沿用上次令牌直接看数据。 */
-    if (opts.probe && S.adminToken &&
-        Date.now() - (window.__consoleBVerifiedAt || 0) < 30 * 60000) {
-        try {
-            await adminApi("/REDACTED_API_PATH", "GET", null, !1, { noAuthPrompt: !0 });
-            return { ok: !0, cached: !0 };
-        } catch (e) {
-            S.adminToken = "";
-            try { await saveAdminPrefs(); } catch (e2) {}
-            window.__consoleBVerifiedAt = 0;
-        }
-    }
-    let n = knownSchoolSid();
-    if (!n && S.xg.loggedIn) {
-        try { await onboardPullSchoolIdentity(); } catch (e) {}
-        n = knownSchoolSid();
-    }
-    if (!n) throw new Error("请先登录学校账号，再打开控制台");
-    const a = await adminTripleChecks(), i = {
-        uid: telemetryUid(), student_id: n, name: a.name, checks: a.checks, rebind: !!opts.rebind
-    };
-    if (opts.code) { i.email_code = String(opts.code); i.totp = String(opts.code); }
-    const r = await http("POST", t + "/REDACTED_API_PATH", {
-        "Content-Type": "application/json", Accept: "application/json"
-    }, JSON.stringify(i), !1);
-    let s = {};
-    try { s = JSON.parse(r.body || "{}"); } catch (e) {}
-    if (s && s.need2FA) {
-        if (s.need2FASetup) throw new Error(s.msg || "二次验证暂时不可用，请联系维护者");
-        return {
-            ok: !1, need2FA: !0, emailHint: s.emailHint || "",
-            need2FAEmail: !!s.need2FAEmail,
-            totp: !s.need2FAEmail && !s.emailHint,
-            resendIn: Number(s.resendIn || 0),
-            msg: s.msg || ""
-        };
-    }
-    if (!s || !1 === s.ok) throw new Error(s && s.msg || "服务器返回 " + (r.status || "异常"));
-    S.adminToken = String(s.token || "");
-    if (!S.adminToken) throw new Error("服务器没有签发管理员会话");
-    window.__consoleBVerifiedAt = Date.now();
-    S.telemetry.isAdmin = !0, "boolean" == typeof s.superAdmin && (S.telemetry.isSuper = s.superAdmin),
-    s.role && (S.telemetry.adminRole = s.role);
-    try { await saveAdminPrefs(); } catch (e) {}
-    try { renderMeAdminSlot(); } catch (e) {}
-    return { ok: !0, super: isSuperAdminAccount() };
+    /* 源码开放包不建立管理员会话。 */
+    throw new Error("源码开放包不包含管理员会话");
 }
 
+
 async function adminApi(e, t, n, a, q) {
-    const i = serverBase();
-    if (!i) throw new Error("当前发行版未内置服务端");
-    if (!isAdminAccount()) throw new Error("当前账号没有管理员权限");
-    if (!S.adminToken) throw new Error("控制台会话未建立");
-    const r = t || "GET", s = {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        "X-Admin-Token": S.adminToken,
-        /* 管理员接口只认令牌，不需要校方 Cookie；让原生层跳过 Cookie 读写和主线程 flush。 */
-        "X-No-Cookie": "1"
-    };
-    if ("GET" !== r && "/REDACTED_API_PATH" !== e) try {
-        const e = await adminApi("/REDACTED_API_PATH");
-        e && e.nonce && (s["X-Admin-Nonce"] = e.nonce);
-    } catch (e) {}
-    const o = await http(r, i + e, s, n ? JSON.stringify(n) : "", !1);
-    let c = {};
-    try {
-        c = JSON.parse(o.body || "{}");
-    } catch (e) {}
-    if (403 === o.status) {
-        const expired = c && c.code === "session_expired";
-        if (expired) S.adminToken = "";
-        throw new Error(c && c.msg && c.msg !== "forbidden"
-            ? c.msg
-            : (expired ? "控制台会话已过期，请重新打开控制台" : "没有权限执行此操作"));
-    }
-    if (!c || !1 === c.ok) throw new Error(c && c.msg || "服务器返回 " + (o.status || "异常"));
-    return c;
+    /* 源码开放包不调用管理接口。 */
+    throw new Error("源码开放包不包含管理接口");
 }
+
 
 
 /* ---------------- 控制台入口反馈角标（新控制台通用，轻量轮询） ---------------- */
@@ -14980,15 +14595,12 @@ async function adminPollFeedback() {
 }
 
 function startAdminFeedbackPoll() {
-    if (!isAdminAccount() || !serverBase() || !S.admin.consoleOpened || !S.adminToken) return;
-    if (S.admin.fbTimer) return;
-    S.admin.fbTimer = setInterval(function() {
-        "visible" === document.visibilityState && adminPollFeedback();
-    }, 18e4);
-    setTimeout(adminPollFeedback, 2500);
+    /* 源码开放包不轮询管理反馈。 */
+    return;
 }
 
-const FEEDBACK_GROUP_NO = "983718764", FEEDBACK_GROUP_URL = "mqqapi://card/show_pslcard?src_type=internal&version=1&uin=" + FEEDBACK_GROUP_NO + "&card_type=group&source=qrcode";
+
+const FEEDBACK_GROUP_NO = "000000000", FEEDBACK_GROUP_URL = "";
 
 let _fbGroupCanJoin = null;
 
@@ -15157,9 +14769,7 @@ async function submitFeedback(e) {
             version: APP_VERSION,
             platform: (navigator.userAgent || "").slice(0, 180),
             time: (new Date).toISOString(),
-            key: r,
-            uid: "function" == typeof telemetryUid ? telemetryUid() : "",
-            student_id: String(S.acc || "")
+            key: r
         };
         let o = !1;
         const c = serverBase();
@@ -18677,108 +18287,18 @@ function cxActSetBusy(e, t, n) {
 }
 
 async function cxSubmitVote() {
-    /* 源码开放包：课程平台投票提交已删除。 */
-    throw new Error("源码开放包已删除课程平台投票提交");
-    const e = S.cx.act;
-    if (!e || e.busy || !e.data) return;
-    const t = (e.data.questionlist || [])[0];
-    if (!t) return void toast("没有可提交的投票");
-    const n = document.querySelector('input[name="cxVoteOpt"]:checked');
-    if (n) {
-        e.busy = !0, cxActSetBusy(!0, "提交中…", "提交投票");
-        try {
-            const a = await cxEnsureParams(S.cx.course), i = xgFormBody({
-                courseId: a.courseId,
-                classId: a.clazzid,
-                activeId: e.id,
-                questionId: t.id,
-                answer: n.value
-            }), r = await http("POST", "https://m.learning.invalid/REDACTED_API_PATH/qvote/doQuestion", Object.assign(cxActHeaders(), {
-                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
-            }), i, !1);
-            let s = null;
-            try {
-                s = JSON.parse(r.body || "{}");
-            } catch (e) {}
-            if (!s || 1 !== Number(s.result)) throw new Error(s && (s.errorMsg || s.msg) || "提交失败");
-            e.busy = !1, toast("投票成功");
-            const o = cxActCurrentTask();
-            o && await cxPrepareActivity(o, !0);
-        } catch (t) {
-            e.busy = !1, cxActSetBusy(!1, "提交中…", "提交投票"), toast("投票失败：" + (t.message || "请稍后重试"));
-        }
-    } else toast("请先选择一个选项");
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
 
+
 async function cxSubmitQuiz() {
-    /* 源码开放包：课程平台问卷提交已删除。 */
-    throw new Error("源码开放包已删除课程平台问卷提交");
-    const e = S.cx.act;
-    if (e && !e.busy && e.data && !S.cx.quizSubmitting) {
-        S.cx.quizSubmitting = !0;
-        try {
-            const t = e.data.questionlist || [];
-            if (!t.length) return void toast("没有可提交的题目");
-            if (t.some(function(e) {
-                return CX_QUIZ_TYPES.indexOf(Number(e.type)) < 0;
-            })) return void toast("包含暂不支持的题型，请打开课程平台原页完成");
-            const n = await cxEnsureParams(S.cx.course), a = {
-                preventsubmit: "0",
-                courseId: n.courseId,
-                classId: n.clazzid,
-                activeId: e.id,
-                questionId: []
-            }, i = [];
-            for (let e = 0; e < t.length; e++) {
-                const n = t[e], r = String(n.id).replace(/[^0-9A-Za-z_-]/g, ""), s = Number(n.type), o = 1 === Number(n.ismust);
-                let c = [];
-                if (0 === s || 16 === s) {
-                    const e = document.querySelector('input[name="cxQuiz_' + r + '"]:checked');
-                    e && c.push(e.value);
-                } else if (1 === s) {
-                    document.querySelectorAll('input[name="cxQuiz_' + r + '"]:checked').forEach(function(e) {
-                        c.push(e.value);
-                    });
-                    const t = n.answerLimitMap || null;
-                    if (t && c.length) {
-                        const n = Number(t.min), a = Number(t.max);
-                        if (!isNaN(n) && c.length < n) return void toast("第 " + (e + 1) + " 题至少选 " + n + " 项");
-                        if (!isNaN(a) && c.length > a) return void toast("第 " + (e + 1) + " 题最多选 " + a + " 项");
-                    }
-                } else if (2 === s || 9 === s || 10 === s) document.querySelectorAll('input[data-qid="' + r + '"]').forEach(function(e) {
-                    c.push(e.value.trim());
-                }), o && c.some(function(e) {
-                    return !e;
-                }) && i.push(e + 1); else {
-                    const t = document.querySelector('textarea[data-qid="' + r + '"]'), n = t ? t.value.trim() : "";
-                    c.push(n), o && !n && i.push(e + 1);
-                }
-                o && !c.length && i.push(e + 1), a.questionId.push(r), c.length && (a["answer" + r] = c);
-            }
-            if (i.length) return void toast("请完成第 " + i.filter(function(e, t, n) {
-                return n.indexOf(e) === t;
-            }).join("、") + " 题");
-            e.busy = !0, cxActSetBusy(!0, "提交中…", "提交问卷");
-            try {
-                const t = xgFormBody(a), n = await http("POST", "https://m.learning.invalid/REDACTED_API_PATH/studentQuestion/doQuestion", Object.assign(cxActHeaders(), {
-                    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
-                }), t, !1);
-                let i = null;
-                try {
-                    i = JSON.parse(n.body || "{}");
-                } catch (e) {}
-                if (!i || 1 !== Number(i.result)) throw new Error(i && (i.errorMsg || i.msg) || "提交失败");
-                e.busy = !1, toast("提交成功");
-                const r = cxActCurrentTask();
-                r && await cxPrepareActivity(r, !0);
-            } catch (t) {
-                e.busy = !1, cxActSetBusy(!1, "提交中…", "提交问卷"), toast("提交失败：" + (t.message || "请稍后重试"));
-            }
-        } finally {
-            S.cx.quizSubmitting = !1;
-        }
-    }
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 async function cxFetchTasks(e) {
     const t = "https://m.learning.invalid/REDACTED_API_PATH/active/stuActiveList?" + cxQ({
@@ -18941,52 +18461,11 @@ function cxDiscussComposeHtml() {
 }
 
 async function cxPublishDiscuss() {
-    /* 源码开放包：课程平台讨论发布已删除。 */
-    throw new Error("源码开放包已删除课程平台讨论发布");
-    if (S.cx.discussBusy || !S.cx.course) return;
-    const e = $("cxDisTitle"), t = $("cxDisBody"), n = (e ? e.value : "").trim(), a = (t ? t.value : "").trim();
-    if (n || a) {
-        S.cx.disTitle = n, S.cx.disBody = a, S.cx.discussBusy = !0, renderLearning();
-        try {
-            const e = await cxEnsureParams(S.cx.course);
-            let t = S.cx.discussToken, i = S.cx.discussPageUrl;
-            if (!t) {
-                const n = await cxFetchDiscussPage(e);
-                t = n.token, i = n.url;
-            }
-            if (!t) throw new Error("讨论页没有返回发布令牌");
-            const r = cxUuid(), s = "https://forum.learning.invalid/REDACTED_API_PATH/topic/" + encodeURIComponent(e.bbsid) + "/addTopic?uuid=" + encodeURIComponent(r), o = {
-                topicTitle: encodeURIComponent(n),
-                topicContent: encodeURIComponent(a),
-                files_url: "",
-                files_attr: "",
-                bbsid: e.bbsid,
-                courseId: e.courseId,
-                folder_uuid: "",
-                label: "",
-                tags: "classId" + e.clazzid,
-                isRichText: "1",
-                urlToken: t
-            }, c = await http("POST", s, {
-                "User-Agent": XG_UA,
-                Referer: i || S.cx.discussPageUrl || CX_HOME,
-                Origin: "https://forum.learning.invalid",
-                "X-Requested-With": "XMLHttpRequest",
-                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-                Accept: "application/json, text/javascript, */*; q=0.01"
-            }, xgFormBody(o), !1);
-            let l = null;
-            try {
-                l = JSON.parse(c.body || "");
-            } catch (e) {}
-            if (!l || !0 !== l.status) throw new Error(l && l.msg || "发布失败");
-            S.cx.disTitle = "", S.cx.disBody = "", S.cx.tabs.discuss = null, S.cx.discussBusy = !1, 
-            toast("发表成功"), renderLearning(), cxLoadTab("discuss");
-        } catch (e) {
-            S.cx.discussBusy = !1, toast("发布失败：" + (e.message || "请稍后重试")), renderLearning();
-        }
-    } else toast("请填写讨论内容");
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function cxOpenDiscussDetail() {
     const e = S.cx.item;
@@ -19150,38 +18629,11 @@ function cxDiscBlockHtml(e) {
 }
 
 async function cxSendDiscussReply() {
-    /* 源码开放包：课程平台讨论回复已删除。 */
-    throw new Error("源码开放包已删除课程平台讨论回复");
-    const e = S.cx.disc;
-    if (!e || e.busy) return;
-    const t = $("cxDisReplyText"), n = (t ? t.value : "").trim();
-    if (!n) return void toast("写点什么再回复吧");
-    e.busy = !0;
-    const a = document.querySelector(".cx-disc-reply .btn.pri");
-    a && (a.disabled = !0, a.textContent = "发布中…");
-    try {
-        const t = "https://forum.learning.invalid/REDACTED_API_PATH/invitation/" + encodeURIComponent(e.uuid) + "/REDACTED_REPLY", a = xgFormBody({
-            replyId: e.replyId,
-            uuid: cxUuid(),
-            topic_content: encodeURIComponent(n),
-            files_url: "",
-            files_attr: ""
-        }), i = await http("POST", t, Object.assign(cxDiscussHeaders(), {
-            "Content-Type": "application/x-www-form-urlencoded"
-        }), a, !1);
-        let r = null;
-        try {
-            r = JSON.parse(i.body || "{}");
-        } catch (e) {}
-        if (!r || !r.status) throw new Error(r && r.msg || "回复失败");
-        toast("回复成功");
-        const s = cxDiscCurrent();
-        e.busy = !1, e.replyId = -1, e.replyTo = "", e.draft = "", s && (s.reply = Number(s.reply || 0) + 1, 
-        await cxPrepareDiscuss(s));
-    } catch (t) {
-        e.busy = !1, a && (a.disabled = !1, a.textContent = "发表回复"), toast("回复失败：" + (t.message || "请稍后重试"));
-    }
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function cxParseSectionItems(e, t) {
     const n = e.querySelector(".has-content");
@@ -19592,67 +19044,16 @@ function cxPrepareSignCurrent() {
 }
 
 function cxOpenSignWeb() {
-    const e = S.cx.params, t = S.cx.sign;
-    e && t && openInApp(cxUpgradeUrl("https://m.learning.invalid/REDACTED_API_PATH/sign/signIn?" + cxQ({
-        courseId: e.courseId,
-        classId: e.clazzid,
-        activeId: t.id,
-        fid: S.cx.fid || "",
-        timetable: "0"
-    })), "签到", !1, !1).catch(function(e) {
-        toast(e.message || "无法打开发起签到页");
-    });
+    /* 源码开放包不发起平台签到。 */
+    toast("源码开放包不包含平台签到入口");
 }
 
 async function cxSignNow() {
-    /* 源码开放包：课程平台签到提交已删除。 */
-    throw new Error("源码开放包已删除课程平台签到提交");
-    const e = S.cx.sign;
-    if (e && "ready" === e.state && !S.cx.signBusy) {
-        S.cx.signBusy = !0, e.loading = !0, e.msg = "正在签到…", renderLearning();
-        try {
-            const t = await http("GET", "https://m.learning.invalid/REDACTED_API_PATH/sign/pcStuSignController/checkIfValidate?" + cxQ({
-                DB_STRATEGY: "PRIMARY_KEY",
-                STRATEGY_PARA: "activeId",
-                activeId: e.id,
-                puid: ""
-            }), {
-                "User-Agent": XG_UA,
-                Referer: S.cx.tabUrls.task || CX_HOME,
-                "X-Requested-With": "XMLHttpRequest",
-                Accept: "application/json, text/javascript, */*; q=0.01"
-            }, "", !1);
-            let n = null;
-            try {
-                n = JSON.parse(t.body || "{}");
-            } catch (e) {}
-            if (n && 1 === Number(n.result)) return e.loading = !1, e.state = "special", void (e.msg = "这次签到需要验证码，请在平台内完成。");
-            const a = await http("GET", "https://m.learning.invalid/REDACTED_API_PATH/sign/signIn?" + cxQ({
-                activeId: e.id,
-                signCode: "",
-                validate: "",
-                moreClassAttendEnc: ""
-            }), {
-                "User-Agent": XG_UA,
-                Referer: S.cx.tabUrls.task || CX_HOME,
-                "X-Requested-With": "XMLHttpRequest",
-                Accept: "application/json, text/javascript, */*; q=0.01"
-            }, "", !1);
-            let i = null;
-            try {
-                i = JSON.parse(a.body || "{}");
-            } catch (e) {}
-            if (!i || 1 !== Number(i.result)) throw new Error(i && (i.errorMsg || i.msg) || "签到失败");
-            e.loading = !1, e.state = "signed", e.msg = "签到成功";
-            const r = S.cx.item, s = r && S.cx.tabs.task && S.cx.tabs.task.items && S.cx.tabs.task.items[r.index];
-            s && (s.userStatus = 1), toast("签到成功");
-        } catch (t) {
-            e.loading = !1, e.state = "error", e.msg = t.message || "签到失败", toast("签到失败：" + e.msg);
-        } finally {
-            S.cx.signBusy = !1, renderLearning();
-        }
-    }
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function renderCxItem() {
     const e = $("cxItemBox"), t = S.cx.item, n = t && S.cx.tabs[t.kind], a = n && n.items && n.items[t.index], i = $("cxItemTitle"), r = $("cxItemCap");
@@ -26504,9 +25905,11 @@ async function eduOpenLink(e, t) {
 }
 
 async function eduSubmitForm(e) {
-    /* 源码开放包：该提交/写操作已删除。 */
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
     throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function renderStats() {
     refreshWeekFromDate();
@@ -28523,9 +27926,11 @@ function xgAspForm(e) {
 }
 
 async function xgAspPost(e, t, n) {
-    /* 源码开放包：该提交/写操作已删除。 */
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
     throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function xgProfileCleanValue(e, t) {
     let n = String(null == t ? "" : t).replace(/ /g, " ").replace(/\s+/g, " ").trim();
@@ -28805,9 +28210,11 @@ async function xgRenewalStart() {
 }
 
 async function xgRenewalSubmit() {
-    /* 源码开放包：该提交/写操作已删除。 */
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
     throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 async function xgOpenMail() {
     const e = S.xg.quickMap && S.xg.quickMap.App_MailBox;
@@ -28942,9 +28349,11 @@ async function xgMailCompose() {
 }
 
 async function xgMailSend() {
-    /* 源码开放包：该提交/写操作已删除。 */
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
     throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 async function xgMailOpen(e) {
     const t = S.xg.mail;
@@ -29054,9 +28463,11 @@ async function xgProofStart() {
 }
 
 async function xgProofSubmit() {
-    /* 源码开放包：该提交/写操作已删除。 */
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
     throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 async function xgOpenDiscipline() {
     const e = S.xg.quickMap && S.xg.quickMap.App_ParkRenege;
@@ -29654,24 +29065,32 @@ function xgBizFormHtml(e) {
 }
 
 async function xgBizSubmit() {
-    /* 源码开放包：该提交/写操作已删除。 */
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
     throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 async function xgBizPost(e, t, n) {
-    /* 源码开放包：该提交/写操作已删除。 */
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
     throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function xgBizAwardApply() {
-    /* 源码开放包：该提交/写操作已删除。 */
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
     throw new Error("源码开放包已删除该提交/写操作");
+
 }
 
+
 async function xgBizPostAward(e) {
-    /* 源码开放包：该提交/写操作已删除。 */
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
     throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function renderXgApp() {
     const e = S.xg.app;
@@ -30357,14 +29776,18 @@ function leaveToggleOut() {
 }
 
 async function leaveSubmit() {
-    /* 源码开放包：该提交/写操作已删除。 */
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
     throw new Error("源码开放包已删除该提交/写操作");
+
 }
 
+
 async function leaveCancel(e) {
-    /* 源码开放包：该提交/写操作已删除。 */
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
     throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function xgFindService(e) {
     let t = null;
@@ -30419,9 +29842,11 @@ async function xgOpenService(e, t) {
 }
 
 async function xgSubmitForm(e) {
-    /* 源码开放包：该提交/写操作已删除。 */
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
     throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function xgBack() {
     navBack() || (window._navBack = !0, openPage("xgxt"));
@@ -31030,9 +30455,11 @@ function drinkObjStr(e) {
 }
 
 function drinkSignData(e, t, n, a) {
-    /* 源码开放包：饮水签名算法已删除，保留调用边界与错误处理。 */
-    throw new Error("源码开放包已删除饮水签名算法");
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function drinkTimeWindow() {
     const e = Number(S.drink.servetime || 0), t = Number(S.drink.localtime || 0), n = e > 0 && t > 0 ? Date.now() - t + e : Date.now(), a = 30 * Math.floor(n / 3e4);
@@ -31122,10 +30549,10 @@ function drinkRelayOn() {
 }
 
 function drinkRelayUrl(e) {
-    const t = String(DRINK_RELAY_URL || "").replace(/\/+$/, "");
-    if (!/^https:\/\//i.test(t)) throw new Error("饮水服务地址未配置，请更新到最新版");
-    return t + e;
+    /* 源码开放包不提供饮水中继地址。 */
+    return "";
 }
+
 
 async function drinkRelayRecoverAuth() {
     try {
@@ -31142,39 +30569,10 @@ async function drinkRelayRecoverAuth() {
 }
 
 async function drinkRelayFetch(e, t, n, a) {
-    const i = {
-        "Content-Type": "application/json",
-        Accept: "application/json"
-    };
-    if (DRINK_RELAY_TOKEN) i.Authorization = "Bearer " + DRINK_RELAY_TOKEN; else try {
-        const e = deviceTokenValue();
-        e && (i["X-Device-Token"] = e);
-    } catch (e) {}
-    let r;
-    try {
-        r = await http(e, drinkRelayUrl(t), i, null == n ? "" : JSON.stringify(n));
-    } catch (e) {
-        throw new Error("中转服务连接失败：" + (e && e.message || e));
-    }
-    let s = null;
-    try {
-        s = JSON.parse(String(r && r.body || ""));
-    } catch (e) {}
-    const o = s ? String(null == s.code ? "" : s.code) : "";
-    if (!s || "200" !== o && "0" !== o) {
-        const i = s && (s.error_code || s.errorCode) || "", o = r && r.status || 0;
-        if (!(a || DRINK_RELAY_TOKEN || "APP_LOGIN_REQUIRED" !== i && 401 !== o)) {
-            try {
-                if (await drinkRelayRecoverAuth()) return drinkRelayFetch(e, t, n, !0);
-            } catch (e) {}
-            const a = new Error("设备凭证未同步，请重新登录校务账号后再试");
-            throw a.errorCode = "APP_LOGIN_REQUIRED", a.status = 401, a;
-        }
-        const c = new Error(s && (s.message || s.msg || s.error || s.error_code) || "中转服务返回异常（HTTP " + o + "）");
-        throw c.errorCode = i, c.status = o, c;
-    }
-    return s.data;
+    /* 源码开放包不包含饮水中继请求。 */
+    throw new Error("源码开放包不包含饮水中继请求");
 }
+
 
 async function drinkRelayCaptcha() {
     const e = (S.drink.captchaSeq || 0) + 1;
@@ -33672,7 +33070,7 @@ async function bathCloudCheck(e) {
     if (!e && S.bath.cloud && Date.now() - Number(S.bath.cloudAt || 0) < 3e4) return S.bath.cloud;
     const n = {
         "Content-Type": "application/json",
-        "User-Agent": "okhttp/4.9.0"
+        "User-Agent": "OpenSourceClient"
     };
     let a = {};
     try {
@@ -33759,8 +33157,8 @@ async function bathReloginSilent() {
             appList: [],
             mobile: e,
             password: t,
-            appVersion: "1.5.7",
-            system: 2,
+            appVersion: "0.0.0",
+            system: 0,
             model: "Android",
             lon: "",
             appSource: 1,
@@ -33770,7 +33168,7 @@ async function bathReloginSilent() {
             lat: ""
         }, a = await http("POST", BATH_API + "/REDACTED_API_PATH", {
             "Content-Type": "application/json",
-            "User-Agent": "okhttp/4.9.0"
+            "User-Agent": "OpenSourceClient"
         }, JSON.stringify(n), !1);
         let i = {};
         try {
@@ -33820,7 +33218,7 @@ function bathAppParams() {
     return {
         brand: "unknown",
         model: "unknown",
-        system: 2,
+        system: 0,
         appSource: 2,
         systemVersion: "Android",
         miniSource: 2
@@ -33834,7 +33232,7 @@ function bathPostBase(e, t) {
 async function bathPost(e, t, n, a, i) {
     const r = bathPostBase(e, i), s = Object.assign(bathAppParams(), t || {}), o = await http("POST", r + e, {
         "Content-Type": "application/json",
-        "User-Agent": "okhttp/4.9.0",
+        "User-Agent": "OpenSourceClient",
         accessToken: S.bath.token || "",
         refreshToken: S.bath.refreshToken || ""
     }, JSON.stringify(s), !1);
@@ -33862,7 +33260,7 @@ async function xlbRequest(e, t, n, a) {
     const i = {
         "Content-Type": "application/json",
         Accept: "application/json",
-        "User-Agent": "okhttp/4.9.0",
+        "User-Agent": "OpenSourceClient",
         accessToken: S.bath.token || "",
         refreshToken: S.bath.refreshToken || ""
     };
@@ -38590,80 +37988,10 @@ async function bathMiniEndFlow() {
 }
 
 async function bathLogin() {
-    const e = String(S.bathAcc || (($("bathPhone") || {}).value || "").trim() || "").trim();
-    let t = String(S.bathPwd || ($("bathPwd") || {}).value || "");
-    const n = $("bathLoginMsg");
-    if (S.bath.lastLoginError = "", !/^1\d{10}$/.test(e)) return S.bath.lastLoginError = "还没有保存校园洗浴手机号", 
-    n && (n.textContent = "还没有保存校园洗浴手机号，请到账户与安全填写"), !1;
-    if (!t) return S.bath.lastLoginError = "还没有保存校园洗浴密码", n && (n.textContent = "还没有保存校园洗浴密码，请到账户与安全填写"), 
-    !1;
-    if (S.bath.loginBusy) return !1;
-    S.bath.loginBusy = !0;
-    const a = $("bathLoginBtn");
-    a && (a.disabled = !0), n && (n.textContent = "正在登录校园洗浴…");
-    try {
-        const a = {
-            appList: [],
-            mobile: e,
-            password: t,
-            appVersion: "1.5.7",
-            system: 2,
-            model: "Android",
-            lon: "",
-            appSource: 1,
-            systemVersion: "14",
-            brand: "Android",
-            uniqueId: bathUniqueId(),
-            lat: ""
-        }, i = await http("POST", BATH_API + "/REDACTED_API_PATH", {
-            "Content-Type": "application/json",
-            "User-Agent": "okhttp/4.9.0"
-        }, JSON.stringify(a), !1);
-        let r = {};
-        try {
-            r = JSON.parse(i.body || "{}");
-        } catch (e) {}
-        if (r && !1 === r.result) throw new Error(r.msg || "账号或密码错误");
-        if ("00000" !== String(r.code) && "0" !== String(r.code) || !r.data) throw new Error(r.msg || "账号或密码错误");
-        if (S.bath.token = r.data.accessToken || "", S.bath.refreshToken = r.data.refreshToken || "", 
-        S.bath.user = bathUserNorm(r.data.user || {}), S.bath.profileAt = Date.now(), S.bath.profileErr = "", 
-        !S.bath.token) throw new Error("登录成功但没有返回 accessToken");
-        S.bath.location = bathParseLocation(S.bath.user.REDACTEDName || ""), S.bathAcc = e,
-        S.bathPwd = t, await persistSecrets(), bathSaveSession(), n && (n.textContent = ""),
-        renderBathLogin();
-        try { accountRememberCurrent(); } catch (e) {}
-        try {
-            telemetryHello(!0);
-        } catch (e) {}
-        try {
-            bathReconcileOnEntry();
-        } catch (e) {}
-        if (S.bath.user.schoolId && S.bath.user.REDACTEDId || (await bathRefreshProfile(!0),
-        renderBathLogin()), bathWallet(), Promise.resolve(bathLoadDevices(!0)).then(function() {
-            return bathCheckUnsettled(!0);
-        }).then(function() {
-            return bathCloudCheck(!0);
-        }).then(function() {
-            try {
-                renderBathLogin();
-            } catch (e) {}
-        }).catch(function() {}), renderBathBle(), toast("校园洗浴已登录，余额与账单已开始读取"), S.bath.pendingQr) {
-            const e = String(S.bath.pendingQr);
-            S.bath.pendingQr = "", setTimeout(function() {
-                try {
-                    bathV2ScanText(e);
-                } catch (e) {}
-            }, 700);
-        }
-        return !0;
-    } catch (e) {
-        return S.bath.lastLoginError = e.message || "请检查网络", flowFail("bath_login", "校园洗浴登录失败：" + S.bath.lastLoginError, {
-            phase: "login"
-        }), n && (n.textContent = "登录失败：" + S.bath.lastLoginError), !1;
-    } finally {
-        S.bath.loginBusy = !1, a && (a.disabled = !1);
-    }
+    /* 源码开放包不包含洗浴厂商账号登录。 */
+    throw new Error("源码开放包不包含洗浴厂商账号登录");
 }
+
 
 async function bathLogout(e) {
     S.bath.token = "", S.bath.refreshToken = "", S.bath.user = null, S.bath.location = null, 
@@ -39304,7 +38632,7 @@ async function bathLoadDevices(e) {
             const a = {
                 _mp: "1_1_2",
                 miniSource: 3,
-                system: 2
+                system: 0
             }, i = [ 1, 2 ], r = await Promise.all(i.map(function(e) {
                 return bathListDevicesMini(Object.assign({}, a, {
                     schoolId: bathNum(n.schoolId),
@@ -42504,14 +41832,18 @@ function bathBlePassword() {
 }
 
 function bathBleFrame(e, t) {
-    /* 源码开放包：洗浴设备业务帧格式已删除，不能据此向真实控制器发命令。 */
-    throw new Error("源码开放包已删除洗浴设备业务帧构造");
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
 
+
 function bathBlePwdPayload() {
-    /* 源码开放包：浴室密码帧格式已删除。 */
-    throw new Error("源码开放包已删除浴室密码帧构造");
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function bathBleSafeHex(e) {
     const t = String(e || "").toLowerCase().replace(/[^0-9a-f]/g, "");
@@ -42560,9 +41892,11 @@ function bathBleTxnSummary() {
 }
 
 async function bathBleWriteAndCollect(e, t) {
-    /* 源码开放包：洗浴设备写入通道已关闭；只保留上层状态机。 */
-    throw new Error("源码开放包已删除洗浴设备写入通道");
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function bathBleStaleWriteError(e) {
     return /写入超时|GATT 写回执|GATT 写入失败|GATT_WRITE|写入失败/.test(String(e && e.message || e || ""));
@@ -42606,9 +41940,11 @@ async function bathBleWriteWithReconnect(e, t) {
 }
 
 function bathBleAck(e, t) {
-    /* 源码开放包：设备回执解析已删除。 */
-    throw new Error("源码开放包已删除洗浴设备回执解析");
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function bathBleHeartbeatStop() {
     const e = bathBle();
@@ -45368,58 +44704,16 @@ function laundryLoginError(e) {
 }
 
 async function laundrySendCode() {
-    const e = laundrySt();
-    if (e.busy || e.codeLeft > 0) return;
-    const t = String(($("ldPhone") || {}).value || "").trim();
-    if (!/^1[3-9]\d{9}$/.test(t)) return void toast("请输入正确的手机号");
-    e.busy = !0, e.phone = t, e.loginErr = "";
-    const n = $("ldCodeBtn");
-    n && (n.disabled = !0, n.textContent = "发送中…");
-    try {
-        await laundryApi("POST", "/login/getCode", {
-            target: t
-        }, {
-            public: !0
-        }), e.codeLeft = 60, toast("验证码已发送"), clearInterval(e.codeTimer), e.codeTimer = setInterval(function() {
-            e.codeLeft -= 1;
-            const t = $("ldCodeBtn");
-            if (e.codeLeft <= 0) return clearInterval(e.codeTimer), e.codeTimer = null, e.codeLeft = 0, 
-            void (t && (t.disabled = !1, t.textContent = "获取验证码"));
-            t && (t.disabled = !0, t.textContent = e.codeLeft + "s");
-        }, 1e3);
-    } catch (t) {
-        e.loginErr = laundryLoginError(t), toast(e.loginErr), n && (n.disabled = !1, n.textContent = "获取验证码"), 
-        laundryRender();
-    } finally {
-        e.busy = !1;
-    }
+    /* 源码开放包不包含洗衣平台登录。 */
+    throw new Error("源码开放包不包含洗衣平台登录");
 }
 
+
 async function laundryLogin() {
-    const e = laundrySt();
-    if (e.busy) return;
-    const t = String(($("ldPhone") || {}).value || "").trim(), n = String(($("ldCode") || {}).value || "").trim();
-    if (/^1[3-9]\d{9}$/.test(t)) if (/^\d{4,8}$/.test(n)) {
-        e.busy = !0, e.phone = t, e.loginErr = "", loading(!0, "正在登录洗衣服务账号…");
-        try {
-            const a = await laundryApi("POST", "/login/login", {
-                account: t,
-                verificationCode: n,
-                loginType: 2
-            }, {
-                public: !0
-            }), i = "string" == typeof a ? a : a && (a.token || a.accessToken) || "";
-            if (!i) throw new Error("登录返回异常，请重试");
-            e.phone && e.phone !== t && (e.devices = []), e.token = String(i), e.phone = t, 
-            e.account = a && "object" == typeof a && a.nickName ? a : null, e.view = "main", 
-            e.pay = null, await laundryStoreWrite(), await laundryRefresh(!0), toast("已登录洗衣服务账号");
-        } catch (t) {
-            e.loginErr = laundryLoginError(t), toast(e.loginErr);
-        } finally {
-            e.busy = !1, loading(!1), laundryRender();
-        }
-    } else toast("请输入短信验证码"); else toast("请输入正确的手机号");
+    /* 源码开放包不包含洗衣平台登录。 */
+    throw new Error("源码开放包不包含洗衣平台登录");
 }
+
 
 async function laundryLogout() {
     const e = laundrySt();
@@ -45851,9 +45145,11 @@ function laundryTotal() {
 }
 
 async function laundryStart() {
-  /* 源码开放包：洗衣下单/支付实现已删除。 */
-  throw new Error('源码开放包已删除洗衣下单/支付');
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 async function laundryPreparePay(e) {
     const t = laundrySt().pay;
@@ -45884,19 +45180,25 @@ function laundryPayName(e) {
 }
 
 async function laundryPay() {
-  /* 源码开放包：洗衣下单/支付实现已删除。 */
-  throw new Error('源码开放包已删除洗衣下单/支付');
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 async function laundryPayViaExternal() {
-  /* 源码开放包：洗衣下单/支付实现已删除。 */
-  throw new Error('源码开放包已删除洗衣下单/支付');
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
 
+
 async function laundryPayAlipay() {
-  /* 源码开放包：洗衣下单/支付实现已删除。 */
-  throw new Error('源码开放包已删除洗衣下单/支付');
+    /* 源码开放包：该提交/写操作与请求构造已删除。 */
+    throw new Error("源码开放包已删除该提交/写操作");
+
 }
+
 
 function laundryPayExternalAgain() {
     const e = laundrySt().pay;

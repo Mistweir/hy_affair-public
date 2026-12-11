@@ -11,25 +11,19 @@
 ```text
 libs/
   amap-3dmap-10.0.600.jar
-  onnxruntime.jar
   zxing-core-3.5.3.jar
   arm64-v8a/
     libAMapSDK_MAP_v10_0_600.so
-    libonnxruntime.so
-    libonnxruntime4j_jni.so
   armeabi-v7a/
     libAMapSDK_MAP_v10_0_600.so
-    libonnxruntime.so
-    libonnxruntime4j_jni.so
 ```
 
 来源：
 
 - 高德 3D 地图 Android SDK：高德开放平台，按项目申请的 Key 下载对应版本；
-- ONNX Runtime Android：微软 ONNX Runtime 官方发布包（`onnxruntime-android` / `onnxruntime-mobile`），版本需与代码里的 API 匹配；
 - ZXing Core：Maven Central 的 `com.google.zxing:core:3.5.3`。
 
-也可以从你自己的私有构建环境复制这 9 个文件到对应位置；原项目的绝对路径不会出现在本包中。
+也可以从你自己的私有构建环境复制这些文件到对应位置；原项目的绝对路径不会出现在本包中。
 
 ## 验证
 
@@ -38,7 +32,7 @@ Get-ChildItem "手机客户端\程序\libs" -Recurse -File |
   Select-Object FullName, Length
 ```
 
-构建脚本会检查 `amap-3dmap-*.jar`、`onnxruntime.jar`、`zxing-core-*.jar` 是否存在；缺少时会给出明确错误。
+公开包中的构建脚本不执行实际构建；下面的命令只用于自行核对文件。
 
 ## 如果一定要把二进制放进仓库
 
