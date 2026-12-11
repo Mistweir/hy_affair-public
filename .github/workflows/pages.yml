@@ -36,5 +36,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      - name: 等待 Pages 制品可用
+        run: sleep 5
       - id: deployment
         uses: actions/deploy-pages@v4
