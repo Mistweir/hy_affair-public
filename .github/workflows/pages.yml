@@ -30,8 +30,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: 校验站点与源文件一致
-        run: python site/build.py --check
+      - name: 构建站点（源文件改了就重新生成）
+        run: python site/build.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
