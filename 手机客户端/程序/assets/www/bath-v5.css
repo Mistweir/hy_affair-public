@@ -93,7 +93,7 @@ body.mode-dark #page-bath .hs-balance { background: rgba(255, 255, 255, .035); }
   margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hs-line);
 }
 #page-bath .hs-recharge::before {
-  content: "热水充值"; margin-right: auto;
+  content: "洗浴账户"; margin-right: auto;
   font: 12px var(--hs-sans); color: var(--hs-muted);
 }
 #page-bath .hs-recharge button {
@@ -291,7 +291,7 @@ body.mode-dark #page-bath .hs-slide-knob { color: #201310; }
   #page-bath .hs-page { padding-bottom: 16px; }
 }
 
-/* 小屏先保余额、充值和记录；消费小折线让位，不再挤成一团。 */
+/* 小屏先保余额和记录；消费小折线让位，不再挤成一团。 */
 @media (max-height: 680px) {
   #page-bath .hs-profile { display: none; }
   #page-bath .hs-balance { margin-top: 10px; }

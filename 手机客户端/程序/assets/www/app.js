@@ -3177,8 +3177,8 @@ function openPageImpl(e) {
             /* Tab 之间不互相叠栈：从任何页切到主 Tab，返回固定先回首页。 */
             S.navStack = [ "home" ];
         } else {
-            /* 相邻重复不入栈：缴费等页面反复「详情 → 返回」时，
-               栈里不会越积越多同名的缴费中心，硬件返回不会来回打转。 */
+            /* 相邻重复不入栈：详情页反复「详情 → 返回」时，
+               栈里不会越积越多同名页面，硬件返回不会来回打转。 */
             S._curPage && S.navStack[S.navStack.length - 1] !== S._curPage && S.navStack.push(S._curPage);
             S.navStack.length > 30 && S.navStack.shift();
         }
@@ -3480,7 +3480,7 @@ const ME_TREE = {
             page: "me-manual"
         }, {
             t: "新手与排错",
-            d: "登录、同步、缴费、图书馆、洗浴、饮水",
+            d: "登录、同步、图书馆、洗浴、饮水",
             i: "i-book",
             page: "me-help"
         }, {
@@ -3543,7 +3543,7 @@ const ME_TREE = {
         parent: "me",
         items: [ {
             t: "立即同步",
-            d: "课表、成绩、学工、缴费与公告",
+            d: "课表、成绩、学工与公告",
             i: "i-refresh",
             action: "syncNow"
         }, {
@@ -3700,7 +3700,7 @@ function accountSessionProof(sid) {
     return false;
 }
 
-/* 本机当前账号的标识：优先用校方返回的学号，其次用缴费等系统返回的学号，
+/* 本机当前账号的标识：优先用校方返回的学号，
  * 最后才用手机号。目的是不再把“输入过但没登录成功”的学号当成有效账号。 */
 function accountIdentityId() {
     const si = schoolIdentity() || {};
@@ -3970,7 +3970,7 @@ async function accountClearSessions() {
     accountResetRuntime();
 }
 
-/* 账号之间的运行时隔离：把上一位账号留在内存里的课表、学工、缴费、饮水、
+/* 账号之间的运行时隔离：把上一位账号留在内存里的课表、学工、饮水、
  * 洗浴、图书馆资料全部清空。只清运行时状态，不动本机账号记录、资料快照和凭据。 */
 function accountResetRuntime() {
     S.loggedIn = !1;
@@ -7114,7 +7114,7 @@ setTimeout(function() {
         errProbeBoot();
     } catch (e) {}
 }, 2500);
-// 提前加载验证码模型，避免第一次缴费/学工登录把加载模型算进识别超时。
+// 提前加载验证码模型，避免第一次登录把加载模型算进识别超时。
 setTimeout(function() {
     try { window.HYCap && HYCap.warmup(); } catch (e) {}
 }, 3000);
@@ -7231,7 +7231,7 @@ function errUserSummary(e) {
     if (/蓝牙|ble|gatt|控制器|阀门/.test(all)) return "浴室设备连接中断，已停止等待";
     if (/内存|memory|jank|卡顿|freeze/.test(all)) return "页面运行有点慢，已自动恢复";
     if (/图片|image|decode|png|jpeg/.test(all)) return "图片没有加载出来";
-    if (/支付|缴费|订单|pay/.test(all)) return "缴费订单状态没有及时返回";
+    if (/支付|订单|pay/.test(all)) return "订单状态没有及时返回";
     m = m.replace(/[A-Za-z_$][\w.$-]{6,}/g, " ").replace(/[:：=]+/g, " ").replace(/\s+/g, " ").trim();
     if (!m) return "出现了一个小问题，已自动记录";
     return m.length > 54 ? m.slice(0, 54) + "…" : m;
@@ -7737,11 +7737,11 @@ function renderSyncStrip() {
     if (!e || !t) return;
     const a = S.sync.errors || [];
     e.classList.remove("cache", "err", "syncing"), S.sync.running ? (e.classList.add("syncing"), 
-    t.textContent = "正在同步课表、成绩、学工与缴费状态…", n && (n.textContent = "同步中")) : a.length ? (e.classList.add("err"), 
+    t.textContent = "正在同步课表、成绩与学工状态…", n && (n.textContent = "同步中")) : a.length ? (e.classList.add("err"), 
     t.textContent = a.length + " 项没有更新：" + a.join("；"), n && (n.textContent = "重试")) : !S.loggedIn && S.sessionExpired ? (e.classList.add("cache"), 
     t.textContent = _autoReloginBusy ? "登录已过期，正在本机自动续期…" : "本机缓存 · 登录已过期，点此重新登录", n && (n.textContent = _autoReloginBusy ? "续期中" : "去登录")) : "cache" === S.sync.source && (S.sync.at || S.lastSync || S.sync.cacheAt) ? (e.classList.add("cache"), 
     t.textContent = "本机缓存 · 上次同步 " + (S.sync.at || S.lastSync || "") + (S.sync.cacheAt ? "（" + new Date(S.sync.cacheAt).toLocaleDateString("zh-CN") + "）" : ""), 
-    n && (n.textContent = "刷新")) : S.sync.at || S.lastSync ? (t.textContent = "已同步 " + (S.sync.at || S.lastSync) + " · 教务 / 学工 / 缴费", 
+    n && (n.textContent = "刷新")) : S.sync.at || S.lastSync ? (t.textContent = "已同步 " + (S.sync.at || S.lastSync) + " · 教务 / 学工", 
     n && (n.textContent = "刷新")) : (e.classList.add("cache"), t.textContent = S.loggedIn ? "等待首次同步" : "登录后同步；本机缓存可先看", 
     n && (n.textContent = S.loggedIn ? "同步" : "去登录"));
 }
@@ -8379,7 +8379,7 @@ function sendSysNotices() {
 }
 
 async function clearAllLocalData() {
-    if (await hyConfirm("这会删除本机保存的教务、学工、缴费账号，课表/成绩缓存，收藏和应用锁。\n\n服务端保存的账号与安全记录不会被删除。", {
+    if (await hyConfirm("这会删除本机保存的教务、学工账号，课表/成绩缓存，收藏和应用锁。\n\n服务端保存的账号与安全记录不会被删除。", {
         title: "清除本机数据",
         ok: "继续",
         danger: !0
@@ -9061,7 +9061,7 @@ function forgotGoLogin() {
 
 async function quickSyncAll() {
     if (!S.loggedIn) return toast("还没有登录，先完成一键登录"), void openPage("onboard");
-    loading(!0, "正在同步教务、学工、缴费与座位…");
+    loading(!0, "正在同步教务、学工与座位…");
     try {
         await autoSyncAll("manual"), toast("已开始同步，结果会显示在通知里");
     } catch (e) {
@@ -19953,7 +19953,7 @@ window.cxSignNow = cxSignNow, window.renderCxItem = renderCxItem, window.openLib
 
 const DORM_AREAS = [ [ "east", "示例区" ], [ "west", "示例区" ] ];
 
-/* 缴费姓名优先使用学工/教务已经返回的真实姓名，避免用户在缴费步骤重复填写。
+/* 姓名优先使用学工/教务已经返回的真实姓名，避免重复填写。
    用户手动改过 (S.me.identityNameManual) 时保留手动值；没有手动改过则跟随学校姓名更新。 */
 function schoolNameForIdentity() {
     return cleanPersonName(
@@ -20252,7 +20252,7 @@ function onboardAllDoneHtml() {
     }).map(function(e) {
         return '<div class="ob-done-row is-static"><span>✓</span><div><b>' + esc(e.name) + "</b><small>" + esc(e.desc) + "</small></div></div>";
     }).join("");
-    return '<div class="ob-card ob-done"><div class="ob-kicker"><span>READY</span><em>ALL SYSTEMS LOGGED IN</em></div><div class="ob-title"><span class="ob-seal">✓</span><div><h3>全部系统已登录</h3><p>统一认证、缴费、饮水、洗浴都已完成登录，可以直接使用。</p></div></div><div class="ob-school-id"><div class="ob-school-id-head"><b>学校身份</b><span>统一认证 / 学工返回</span></div><div class="kv"><span>学号</span><b class="secret">' + esc(e.sid || S.acc || "未返回") + '</b></div><div class="kv"><span>姓名</span><b class="secret">' + esc(e.name || S.me && S.me.realName || "未返回") + '</b></div></div><div class="ob-done-list">' + t + '</div><p class="tip sm" style="text-align:center;margin-top:10px">全部系统已登录，这里不再修改登录状态；需要重新登录或退出某个系统，请到「我的 → 账号 → 账户与安全」。</p><div class="ob-actions"><button class="btn pri" onclick="onboardDoneEnter()">进入首页</button><button class="btn" onclick="openPage(\'me-account\')">去账户与安全</button><button class="btn" onclick="onboardEditProfile()">修改基本资料</button></div></div>';
+    return '<div class="ob-card ob-done"><div class="ob-kicker"><span>READY</span><em>ALL SYSTEMS LOGGED IN</em></div><div class="ob-title"><span class="ob-seal">✓</span><div><h3>全部系统已登录</h3><p>统一认证、饮水、洗浴都已完成登录，可以直接使用。</p></div></div><div class="ob-school-id"><div class="ob-school-id-head"><b>学校身份</b><span>统一认证 / 学工返回</span></div><div class="kv"><span>学号</span><b class="secret">' + esc(e.sid || S.acc || "未返回") + '</b></div><div class="kv"><span>姓名</span><b class="secret">' + esc(e.name || S.me && S.me.realName || "未返回") + '</b></div></div><div class="ob-done-list">' + t + '</div><p class="tip sm" style="text-align:center;margin-top:10px">全部系统已登录，这里不再修改登录状态；需要重新登录或退出某个系统，请到「我的 → 账号 → 账户与安全」。</p><div class="ob-actions"><button class="btn pri" onclick="onboardDoneEnter()">进入首页</button><button class="btn" onclick="openPage(\'me-account\')">去账户与安全</button><button class="btn" onclick="onboardEditProfile()">修改基本资料</button></div></div>';
 }
 
 function onboardDoneEnter() {
@@ -23530,9 +23530,7 @@ function heroLifeTipPool() {
         S.xg && S.xg.loggedIn && (S.xg.todo || []).length && a([ "学工还有待办没看，抽两分钟扫一眼" ]), 
         (S.recent || []).some(function(e) {
             return /图书馆/.test(e.name || "");
-        }) && a([ "上次去了图书馆，今天也留半小时给自己" ]), (S.recent || []).some(function(e) {
-            return /缴费/.test(e.name || "");
-        }) && a([ "最近看过缴费记录，顺手确认一下有没有待缴" ]);
+        }) && a([ "上次去了图书馆，今天也留半小时给自己" ]);
     } catch (e) {}
     return i || a(HERO_TIP_BANK.generic), n;
 }
@@ -24639,7 +24637,7 @@ function renderHomeServices() {
             return '<button class="service-tile" data-id="' + esc(e.id) + '" data-key="' + esc(e.key) + '" onclick="xgOpenServiceById(this.dataset.id,this.dataset.key)"><span class="si"><svg aria-hidden="true"><use href="' + a(e.name) + '"></use></svg></span><div><b>' + esc(e.name) + "</b><small>" + esc(e.desc) + "</small></div></button>";
         }).join(""));
     }
-    e.innerHTML = [ [ "#i-book", "课表", "本周课程", "openPage('tt')" ], [ "#i-cap", "成绩", "按学期查看", "openPage('grades')" ], [ "#i-users", "学工", "请假与奖助", "openPage('xgxt')" ], [ "#i-card", "缴费", "两个缴费入口", "openPage('pay')" ] ].map(function(e) {
+    e.innerHTML = [ [ "#i-book", "课表", "本周课程", "openPage('tt')" ], [ "#i-cap", "成绩", "按学期查看", "openPage('grades')" ], [ "#i-users", "学工", "请假与奖助", "openPage('xgxt')" ], [ "#i-card", "缴费", "功能已移除", "openPage('pay')" ] ].map(function(e) {
         return '<button class="service-tile" onclick="' + e[3] + '"><span class="si"><svg aria-hidden="true"><use href="' + e[0] + '"></use></svg></span><div><b>' + e[1] + "</b><small>" + e[2] + "</small></div></button>";
     }).join("");
 }
@@ -24688,9 +24686,6 @@ function eduSpecial(e) {
     } : "学期理论课表" === e ? {
         go: "tt",
         desc: "本周课程表"
-    } : "学生缴费查看" === e ? {
-        go: "pay",
-        desc: "学费与缴费"
     } : "教学周历查看" === e ? {
         go: "calendar",
         desc: "校历与周次"
@@ -24831,11 +24826,6 @@ function renderMore() {
         name: "学工",
         desc: "请假与奖助",
         go: "xgxt"
-    }), a += moreTile("page", "04", "缴费", "两个入口", ' data-go="pay"', {
-        kind: "page",
-        name: "缴费",
-        desc: "两个入口",
-        go: "pay"
     }), a += moreTile("page", "05", "通知", S.notifs.length ? S.notifs.length + " 条" : "学工通知", ' data-go="notif"', {
         kind: "page",
         name: "通知",
@@ -25543,7 +25533,7 @@ function searchHomeHtml(e) {
     const t = searchScopeCounts(e), n = !S.loggedIn && !(S.xg && S.xg.loggedIn);
     let a = '<section class="gs-hero"><div class="gs-hero-top"><span class="gs-kicker">CAMPUS INDEX</span>' +
         '<span class="gs-live">本机索引</span></div><h3>全校事务，一搜直达</h3>' +
-        '<p>课程、成绩、学工服务、缴费、借阅和生活记录，在同一个入口里互相对应。</p>' +
+        '<p>课程、成绩、学工服务、借阅和生活记录，在同一个入口里互相对应。</p>' +
         '<div class="gs-hero-stats"><div><b>' + t.all + '</b><span>条可搜内容</span></div><div><b>' + t.study +
         '</b><span>学习</span></div><div><b>' + t.life + '</b><span>生活</span></div><div><b>' + t.records +
         '</b><span>记录</span></div></div></section>';
@@ -25552,7 +25542,7 @@ function searchHomeHtml(e) {
     a += '<div class="search-sec">可以这样搜</div><div class="gs-chips">' + SEARCH_SUGGESTIONS.map(function(e2) {
         return '<button type="button" data-q="' + e2 + '" onclick="searchChip(this.dataset.q)">' + e2 + "</button>";
     }).join("") + "</div>";
-    n && (a += '<div class="gs-guest-note"><span>登录统一认证后，课程、成绩、学工通知、缴费与借阅记录会自动加入搜索。</span>' +
+    n && (a += '<div class="gs-guest-note"><span>登录统一认证后，课程、成绩、学工通知与借阅记录会自动加入搜索。</span>' +
         '<button type="button" onclick="openOnboardStep(\'xg\')">去登录</button></div>');
     return a + '<p class="search-tip">关键词只在本机匹配，不上传搜索内容。支持课程简称、老师、教室、订单号与金额。</p>';
 }
@@ -26536,7 +26526,7 @@ function renderAll() {
     const e = new Date, t = "未登录" === meDisplayName() ? "同学" : meDisplayName(), n = $("hello");
     n && (n.innerHTML = "你好，<span>" + esc(t) + "</span>");
     const a = $("heroSub");
-    a && (a.textContent = [ S.profile.clazz, S.profile.major ].filter(Boolean).join(" · ") || "课表、成绩与缴费，装进一个应用。");
+    a && (a.textContent = [ S.profile.clazz, S.profile.major ].filter(Boolean).join(" · ") || "课表、成绩与生活服务，装进一个应用。");
     const i = $("heroDate");
     i && (i.textContent = e.getFullYear() + "年" + (e.getMonth() + 1) + "月" + e.getDate() + "日 · " + [ "周日", "周一", "周二", "周三", "周四", "周五", "周六" ][e.getDay()]);
     const r = $("homeWeekBadge");
@@ -28181,7 +28171,6 @@ const FIELD_CN = {
     kq: "考区",
     sf: "省份",
     ac_name: "房间号 / 查询关键字",
-    jfje: "缴费金额",
     room: "房间号",
     amount: "金额",
     je: "金额",
@@ -28255,8 +28244,8 @@ function xgPageModel(e, t) {
             break;
         }
     }
-    i && !/无标题|untitled/i.test(i) || (i = (a ? (a.textContent || "").trim() : "").replace(/\s*[-|_]\s*(网络自助缴费平台|某高校|学工系统).*$/, "").trim()), 
-    /^(网络自助缴费平台|无标题页|Untitled|服务)$/i.test(i) && (i = "");
+    i && !/无标题|untitled/i.test(i) || (i = (a ? (a.textContent || "").trim() : "").replace(/\s*[-|_]\s*(某高校|学工系统).*$/, "").trim()), 
+    /^(无标题页|Untitled|服务)$/i.test(i) && (i = "");
     const s = [], o = {};
     n.querySelectorAll("a[href], a[onclick], [data-url]").forEach(function(e) {
         let n = (e.getAttribute("href") || "").trim();
@@ -42042,7 +42031,7 @@ function renderBathBle() {
         t.openUnconfirmed && (c += '<div class="row"><button class="btn" onclick="bathBleEnd()">结束使用（关闭阀门）</button></div>'), 
         r || (c += '<div class="row"><button class="btn" onclick="bathBleAuto(true)">重新连接控制器</button></div>'), 
         c += bathPwdHtml(), c += '<p class="tip sm">' + (i && i.miniPath ? "本页通过示例洗浴小程序通道建立会话：服务端会下发开阀/关阀指令，订单与扣费以示例洗浴返回为准。" : "本页只负责蓝牙开阀/续租/关阀；不会创建云端订单，也不会冻结或结算。") + "非服务时段本应用只提醒、不替你拦截。</p>"), 
-        c += '<div class="row"><button class="btn" onclick="bathWallet()">刷新余额</button><button class="btn" onclick="openPage(\'pay\')">余额 / 缴费</button></div><div class="pay-step-note">开阀、续租、关阀都由本页通过蓝牙下发并等待控制器回执；本页没有云端下单、冻结和结算能力。账单里的冻结/扣费必须由官方 App 的滑动结算或浴室面板结账完成；回执缺失时不会显示“已成功”。</div>', 
+        c += '<div class="row"><button class="btn" onclick="bathWallet()">刷新余额</button><button class="btn" onclick="openPage(\'pay\')">余额</button></div><div class="pay-step-note">开阀、续租、关阀都由本页通过蓝牙下发并等待控制器回执；本页没有云端下单、冻结和结算能力。账单里的冻结/扣费必须由官方 App 的滑动结算或浴室面板结账完成；回执缺失时不会显示“已成功”。</div>', 
         bathSetHtml(e, c), void (t.startedAt ? bathBleTimerStart() : bathBleTimerStop());
     }
     if ("result" === t.view) {

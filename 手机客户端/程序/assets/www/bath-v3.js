@@ -777,8 +777,8 @@
     return list[0] || null;
   }
 
-  /* 热水充值账户余额来自缴费平台 Cookie 查询，单位是元。
-   * 示例服务商 App 的 accountRealMoney 是另一套钱包，不能拿来当热水余额，
+  /* 洗浴账户余额来自校方会话，单位是元。
+   * 第三方 App 的 accountRealMoney 是另一套钱包，不能拿来当洗浴余额，
    * 否则 4.84 元会被按“分”显示成 48.44 元。 */
   function bxRecharge(kind) {
     try { return (ui().recharge || {})[kind] || null; } catch (e) { return null; }
@@ -956,7 +956,6 @@
     parts.push('示例楼 ' + (qb == null ? '未读取' : '¥' + bathMoney(qb)));
     var balNote = parts.join(' · ');
     if (frozen) balNote += ' · ' + frozen;
-    var dis = u.rechargeBusy ? ' disabled' : '';
     var ledger = list.length
       ? list.map(function (t) { return layerRow(t, all.indexOf(t), max); }).join('')
       : '<div class="hs-rec-empty"><b>还没有记录</b><small>完成第一次洗浴后，账单会留在这里。</small></div>';
@@ -975,10 +974,6 @@
       '<small>元</small></b>' +
       '<p class="hs-balance-note">' + esc2(balNote) + '</p></div>' +
       '<button class="hs-scan" onclick="bathV3ScanFab()" aria-label="扫一扫">' + qrGlyph() + '<span>扫一扫</span></button>' +
-      '</div>' +
-      '<div class="hs-recharge">' +
-      '<button' + dis + ' onclick="bathV3Recharge(\'xl\')" aria-label="示例楼热水充值">示例楼</button>' +
-      '<button class="pine"' + dis + ' onclick="bathV3Recharge(\'qz\')" aria-label="示例楼热水充值">示例楼</button>' +
       '</div></section>' +
       '<div class="hs-profile">' +
       '<div class="hs-profile-head"><span>最近消费</span><span>最近 ' +
@@ -1176,13 +1171,13 @@
       (msg ? '<div class="hs-slide-reason">' + esc2(msg) + '</div>' : '') + '</div>';
     var change = room && !room.virtual
       ? '<button class="hs-linkrow" onclick="openPage(\'me-account\')">' +
-        '<span>修改缴费寝室</span><i>→</i></button>'
+        '<span>修改寝室</span><i>→</i></button>'
       : '<button class="hs-linkrow" onclick="bathV3PagerTo(0)">' +
         '<span>回概览页扫码绑定设备</span><i>→</i></button>';
     var body;
     if (!room) {
       body = '<div class="hs-emptyrow"><span class="mark">—</span><div>' +
-        '<b>还没有填写寝室</b><p>洗浴按缴费 / 本机资料填写的寝室使用。</p></div></div>' +
+        '<b>还没有填写寝室</b><p>洗浴按本机资料填写的寝室使用。</p></div></div>' +
         '<button class="hs-btn" onclick="openPage(\'me-account\')">去账号信息填写寝室<i>→</i></button>' +
         '<button class="hs-linkrow" onclick="bathV3PagerTo(0)">' +
         '<span>回概览页扫码绑定设备</span><i>→</i></button>';
@@ -1204,8 +1199,8 @@
       '<header class="hs-room-head"><div>' +
       '<span class="hs-kicker">我的寝室</span>' +
       '<h1>' + esc2(room ? roomTitle(room) : '未填写') + '</h1>' +
-      '<p>' + esc2(room ? roomSub(room) : '按缴费 / 本机资料确定') + '</p>' +
-      '</div><div class="hs-room-coord">' + esc2(info ? '缴费寝室' : '未填写') + '</div></header>' +
+      '<p>' + esc2(room ? roomSub(room) : '按本机资料确定') + '</p>' +
+      '</div><div class="hs-room-coord">' + esc2(info ? '本机寝室' : '未填写') + '</div></header>' +
       body;
     return pageShell('hs-page-room', 1, inner, '02 / 04 · 我的寝室', '上滑');
   }
@@ -1663,7 +1658,7 @@
       if (!online || !usable) {
         h += '<div class="b3-warn">设备当前不可下单。请确认水表通电，或稍后重试。</div>';
       }
-      if (qzBalanceCents() != null) h += '<p class="b3-note">可用余额 ' + qzBalText() + '（热水充值账户）</p>';
+      if (qzBalanceCents() != null) h += '<p class="b3-note">可用余额 ' + qzBalText() + '（洗浴账户）</p>';
       return h + '</div>';
     }
 
@@ -1821,7 +1816,7 @@
     try { return bathSelectedRoom(); } catch (e) { return null; }
   }
 
-  /* 换寝室后 bathSelectedRoom 已经是新寝室，缴费资料里的旧寝室只能作为
+  /* 换寝室后 bathSelectedRoom 已经是新寝室，本机资料里的旧寝室只能作为
    * 没有手动选择时的兜底。所有“我的寝室/系统/设备”都必须先看这里。 */
   function bxCurrentInfo() {
     var sel = bxSelectedRoomSafe();
@@ -1883,7 +1878,7 @@
         return Number(b.lastUsedAt || 0) - Number(a.lastUsedAt || 0);
       })[0] || null;
     }
-    /* 蓝牙页只看当前选中的非示例楼栋寝室；不要再把缴费资料里的旧房号
+    /* 蓝牙页只看当前选中的非示例楼栋寝室；不要再把本机资料里的旧房号
      * 顶到前面，否则换到示例区 9 栋后页面仍然显示 示例寝室。 */
     if (sel && selBuilding !== '15' && selBuilding !== '16') return sel;
     if (info && info.building && info.building !== '15' && info.building !== '16') {
@@ -1904,7 +1899,7 @@
     var n = bathNet();
     var building = '';
     if (kind === 'qz16' && q.room && q.room.snCode) {
-      /* 扫码得到的 示例楼热水表就是本页当前设备，不受缴费/旧寝室影响。 */
+      /* 扫码得到的 示例楼热水表就是本页当前设备，不受本机资料/旧寝室影响。 */
       building = bxRoomBuilding(q.room);
     } else if (kind === 'xl15' && room && (room.lastRaw ||
         (n && (n.row || n.view === 'cloudConfirm' || n.deviceId)))) {
@@ -1929,7 +1924,7 @@
     }
     if (cur.source === 'selected' && cur.room) return '';
     if (room) return '';
-    /* 还没有选中任何寝室时，才用缴费资料给用户一个方向。 */
+    /* 还没有选中任何寝室时，才用本机资料给用户一个方向。 */
     var info = null;
     try { info = dormInfo(); } catch (e) {}
     if (!info || !info.building) return '';
@@ -2335,10 +2330,9 @@
       var amount = bxRechargeText(kind);
       var r = bxRecharge(kind);
       var state = r && r.loading ? '读取中' :
-        (bxRechargeYuan(kind) != null ? '热水账户余额' : '未读取');
-      var act = '<button class="bx6-bal-act" onclick="event.stopPropagation();' +
-        (logged ? 'bathV3Recharge(\'' + rechargeKind + '\')' : 'bathV3OpenCard(\'' + card + '\')') +
-        '">' + (logged ? '充值' : '去登录') + '</button>';
+        (bxRechargeYuan(kind) != null ? '账户余额' : '未读取');
+      var act = '<button class="bx6-bal-act" onclick="event.stopPropagation();bathV3OpenCard(\'' + card + '\')">' +
+        (logged ? '查看' : '去登录') + '</button>';
       return '<div class="bx6-balrow ' + (pine ? 'pine' : '') + '">' +
         '<button class="bx6-bal-pick" onclick="bathV3OpenCard(\'' + card + '\')">' +
         '<span class="bx6-bal-ic"></span><span class="bx6-bal-main">' +
@@ -2347,9 +2341,9 @@
         '</small></span></button>' + act + '</div>';
     }
     return row('xl', xlLogged(), 'ble', '蓝牙洗浴/示例区示例楼联网',
-        '校园洗浴 · 热水充值账户共用', 'xl') +
+        '校园洗浴 · 账户共用', 'xl') +
       row('qz', qzLogged(), 'qz16', '示例楼栋联网',
-        '校园洗浴二 · 示例楼栋热水账户', 'qz');
+        '校园洗浴二 · 示例楼栋账户', 'qz');
   }
 
   function bxOverviewHtml() {
@@ -2375,7 +2369,7 @@
       '<div class="bx6-pagebody">' +
       '<section class="bx6-section"><div class="bx6-section-head"><b>我的账单</b>' +
       '<button onclick="bathV3RefreshWallet()">刷新</button></div>' + bxBalanceRows() +
-      (rechargeErr ? '<p class="bx6-note">热水账户核对：' + esc2(rechargeErr) + '</p>' : '') + '</section>' +
+      (rechargeErr ? '<p class="bx6-note">账户核对：' + esc2(rechargeErr) + '</p>' : '') + '</section>' +
       '<section class="bx6-section"><div class="bx6-section-head"><b>我的寝室</b>' +
       (kind ? '<button onclick="bathV3OpenCard(\'' + kind + '\')">进入 ›</button>' : '') +
       '</div>' +
@@ -2388,7 +2382,7 @@
       '<section class="bx6-section bx6-recent-section"><div class="bx6-section-head"><b>最近洗浴</b>' +
       '<button onclick="bathV3RecList()">全部账单 ›</button></div>' +
       recent + '</section>' +
-      '<p class="bx6-note">余额来自校方热水充值账户（缴费平台 Cookie 核对）；账单金额以校方最终结算为准。</p>' +
+      '<p class="bx6-note">余额来自校方洗浴账户；账单金额以校方最终结算为准。</p>' +
       '</div>' + bxHelpSheet() + '' + '</div></div>';
   }
 
@@ -4482,7 +4476,7 @@
       render();
     };
     if (typeof hyConfirm === 'function') {
-      return hyConfirm('移除后需要重新扫码绑定；缴费寝室仍会显示，但会变成未绑定设备。',
+      return hyConfirm('移除后需要重新扫码绑定；本机寝室仍会显示，但会变成未绑定设备。',
         { title: '移除寝室', ok: '移除', danger: true })
         .then(function (ok) { if (ok) doIt(); });
     }
@@ -5201,7 +5195,7 @@
   }
 
   function onOpen() {
-    /* 从缴费页返回：恢复到刚才点“充值”的概览页。 */
+    /* 从详情返回：恢复到概览页。 */
     var u0 = ui();
     u0.rechargeBusy = '';
     if (u0.rechargeBack && Date.now() - Number(u0.rechargeBack) < 600000) {

@@ -1459,7 +1459,7 @@ body.search-mode .pull-refresh.bottom{display:none}
   background:var(--jade-soft);border:1px solid #cfe1d8;color:var(--jade)}
 .pay-step-identity .ri svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;
   stroke-linecap:round;stroke-linejoin:round}
-/* 照明电费“我的寝室”入口 */
+/* 宿舍信息入口 */
 .nf-mine-dorm{display:flex;align-items:center;gap:10px;width:100%;margin:2px 0 12px;padding:11px 12px;
   text-align:left;border:1px solid #cfe1d8;border-radius:14px;
   background:linear-gradient(135deg,rgba(47,107,72,.10),rgba(240,215,178,.16));
@@ -1893,7 +1893,7 @@ body.comfort-line .card p,body.comfort-line .announce-detail-body{line-height:1.
 .net-daily button:active{background:var(--paper-2)}
 /* 姣忎釜鏍″唴缂磋垂椤圭洰鐙珛鍗＄墖 + 鐙珛鍘嗗彶 */
 .net-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-/* 管理员停用某个缴费项后，单数项的最后一个撑满一行。 */
+/* 管理员停用某个入口后，单数项的最后一个撑满一行。 */
 .net-cat-grid > .net-cat:last-child:nth-child(odd){grid-column:1/-1}
 .net-cat{border:1px solid var(--line);border-radius:16px;background:var(--paper-2);overflow:hidden;
   display:flex;flex-direction:column;box-shadow:var(--shadow-1)}
@@ -3917,7 +3917,7 @@ body.modal-open{overflow:hidden!important}
 .welcome-seal img{width:54px;height:54px;object-fit:contain;display:block}
 .welcome-seal{background:#fff;border:1px solid #dce5ee;box-shadow:0 6px 18px rgba(17,42,70,.12)}
 
-/* ---------- 4.0.3：校内缴费 UI 修正 ----------
+/* ---------- 4.0.3：页面 UI 修正 ----------
  * 旧版本遗留过 .net-cat 的 flex 横排规则（含 .net-cat span 等），
  * 与 4.0.1 的两列卡片叠加后会出现双倍内边距、文字等宽字体、
  * 历史入口挤在卡片底部等问题。这里统一给新卡片收口。 */
@@ -4552,7 +4552,7 @@ body.mode-dark .bottle-anim{background:linear-gradient(180deg,#040C13 0%,#071B25
 body.reduce-motion .bottle-anim *,body.bottle-anim.is-lite *{animation:none!important}
 body.reduce-motion .bottle-anim *{transition-duration:.12s!important}
 
-/* ---------------- 4.2.0 五大模块重构：首页/学工/课表/缴费/我的 ---------------- */
+/* ---------------- 4.2.0 五大模块重构：首页/学工/课表/我的 ---------------- */
 .home-hub{display:flex;flex-direction:column;gap:10px}
 .home-hub-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;
   box-shadow:0 7px 20px rgba(20,32,51,.035)}
@@ -4613,7 +4613,7 @@ body.mode-dark .bottle-home{background:linear-gradient(120deg,#11272B,#221E17);b
 body.mode-dark .bh-ic{background:rgba(126,188,196,.12);color:#9CCAD0}
 body.mode-dark .bh-go{color:#9CCAD0}
 
-/* ---------- 4.2.0 暗色适配：图片、课表、缴费与状态卡 ----------
+/* ---------- 4.2.0 暗色适配：图片、课表与状态卡 ----------
  * 旧组件里有一批写死的浅色底（课表表头、示例银行说明、浅色状态卡）。
  * 只加暗色覆盖，不改亮色，也不动布局。 */
 body.mode-dark .page-hero>img,
@@ -4655,7 +4655,7 @@ body.mode-dark .bank-steps li{border-top-color:rgba(230,190,120,.22)}
 body.mode-dark .bank-steps li b{color:#E8D3A8}
 body.mode-dark .bank-steps li span{color:#C9B58E}
 
-/* 缴费状态与外链说明 */
+/* 状态与外链说明 */
 body.mode-dark .pay-step-external{background:#2A2114;border-color:#4A3A20}
 body.mode-dark .pay-step-external p{color:#D7C49E}
 body.mode-dark .cap.query{background:#1B2B3C;color:#9FC3E8;border-color:#2F4A63}
@@ -7000,7 +7000,7 @@ body.mode-dark .bottle-anim{background:linear-gradient(180deg,#040C13 0%,#071B25
 body.reduce-motion .bottle-anim *,body.bottle-anim.is-lite *{animation:none!important}
 body.reduce-motion .bottle-anim *{transition-duration:.12s!important}
 
-/* ---------------- 4.2.0 五大模块重构：首页/学工/课表/缴费/我的 ---------------- */
+/* ---------------- 4.2.0 五大模块重构：首页/学工/课表/我的 ---------------- */
 .home-hub{display:flex;flex-direction:column;gap:10px}
 .home-hub-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;
   box-shadow:0 7px 20px rgba(20,32,51,.035)}
@@ -7061,7 +7061,7 @@ body.mode-dark .bottle-home{background:linear-gradient(120deg,#11272B,#221E17);b
 body.mode-dark .bh-ic{background:rgba(126,188,196,.12);color:#9CCAD0}
 body.mode-dark .bh-go{color:#9CCAD0}
 
-/* ---------- 4.2.0 暗色适配：图片、课表、缴费与状态卡 ----------
+/* ---------- 4.2.0 暗色适配：图片、课表与状态卡 ----------
  * 旧组件里有一批写死的浅色底（课表表头、示例银行说明、浅色状态卡）。
  * 只加暗色覆盖，不改亮色，也不动布局。 */
 body.mode-dark .page-hero>img,
@@ -7103,7 +7103,7 @@ body.mode-dark .bank-steps li{border-top-color:rgba(230,190,120,.22)}
 body.mode-dark .bank-steps li b{color:#E8D3A8}
 body.mode-dark .bank-steps li span{color:#C9B58E}
 
-/* 缴费状态与外链说明 */
+/* 状态与外链说明 */
 body.mode-dark .pay-step-external{background:#2A2114;border-color:#4A3A20}
 body.mode-dark .pay-step-external p{color:#D7C49E}
 body.mode-dark .cap.query{background:#1B2B3C;color:#9FC3E8;border-color:#2F4A63}
@@ -12901,7 +12901,7 @@ body.mode-dark.admin-mode .adm-reply-tpls button{background:#192431;color:#C9D4D
 body.mode-dark.admin-mode .adm-actionline>button{background:#182330;border-color:rgba(255,255,255,.11)}
 body.mode-dark.admin-mode .adm-actionline b,
 body.mode-dark.admin-mode .adm-work-alerts button b{color:#EAF0F6}
-/* 缴费模块按需加载 + 记录筛选/导出/分享（批次 B） */
+/* 模块按需加载 + 记录筛选/导出/分享（批次 B） */
 .pay-mod-loading{display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 18px;margin:10px 0;
   border:1px dashed var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-align:center}
 .pay-mod-loading b{font-size:14px}
@@ -13126,7 +13126,7 @@ body.mode-dark .ag-day.sel.has:after{background:#fff}
 .ag-ops .ag-edit{color:var(--jade)}
 .ag-ops .ag-del{color:var(--faint)}
 
-/* 校方风控新增的滑块安全验证（学杂费登录） */
+/* 校方风控新增的滑块安全验证 */
 .ps-overlay{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;
   padding:20px;background:rgba(12,24,38,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .ps-sheet{width:100%;max-width:356px;padding:16px;border-radius:18px;background:var(--paper-2,#FBF8F1);
