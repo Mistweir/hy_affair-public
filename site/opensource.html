@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>开放源码说明 · 校园事务台</title>
+<meta name="description" content="校园事务台客户端源码开放包：公开架构与状态机，不公开服务端、密钥、真实接口、支付与设备控制能力。">
+<meta name="color-scheme" content="dark light">
+<style>
+  :root{
+    --bg:#0b1020;--bg2:#0e1528;--card:#121b31;--card2:#16213b;
+    --line:rgba(148,163,184,.18);--line2:rgba(148,163,184,.28);
+    --ink:#e8eefc;--muted:#93a1bd;--dim:#6b7a99;
+    --acc:#7dd3fc;--acc2:#a78bfa;--ok:#5eead4;--warn:#fbbf24;--bad:#fb7185;
+    --radius:18px;--max:1120px;
+    --font:"Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    --mono:"Cascadia Code",Consolas,"SF Mono",monospace;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f8fc;--bg2:#eef3fb;--card:#ffffff;--card2:#f8fafc;
+    --line:rgba(15,23,42,.10);--line2:rgba(15,23,42,.18);
+    --ink:#0f172a;--muted:#52617a;--dim:#7b8aa3;
+    --acc:#0284c7;--acc2:#7c3aed;--ok:#0f766e;--warn:#b45309;--bad:#be123c;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:
+      radial-gradient(900px 500px at 85% -10%,rgba(167,139,250,.18),transparent 60%),
+      radial-gradient(700px 420px at 0% 0%,rgba(125,211,252,.14),transparent 55%),
+      var(--bg);
+    color:var(--ink);font-family:var(--font);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  .top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;gap:18px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;letter-spacing:.2px}
+  .brand .dot{width:10px;height:10px;border-radius:50%;
+    background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 18px var(--acc2)}
+  .top .sp{flex:1}
+  .top a.link{color:var(--muted);font-size:13.5px}
+  .top a.link:hover{color:var(--ink)}
+  .ghost{border:1px solid var(--line2);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--ink)}
+  .ghost:hover{background:var(--card);text-decoration:none}
+  .hero{padding:84px 0 44px;text-align:center}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;
+    color:var(--acc);border:1px solid rgba(125,211,252,.35);border-radius:999px;padding:7px 14px;
+    background:rgba(125,211,252,.07);text-transform:uppercase}
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  h1{font-size:clamp(36px,6vw,64px);line-height:1.06;letter-spacing:-1.5px;margin:22px 0 18px}
+  h1 em{font-style:normal;background:linear-gradient(110deg,var(--acc),var(--acc2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{max-width:720px;margin:0 auto;color:var(--muted);font-size:17px}
+  .hero .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;
+    border:1px solid var(--line2);color:var(--ink);font-size:14.5px;transition:.18s}
+  .btn:hover{transform:translateY(-1px);text-decoration:none;background:var(--card)}
+  .btn.primary{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#07101f;border:0;font-weight:700}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:48px auto 0;max-width:860px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 12px}
+  .stat b{display:block;font-size:22px;letter-spacing:-.5px}
+  .stat span{font-size:12px;color:var(--muted)}
+  section.block{padding:64px 0}
+  .sec-head{max-width:760px;margin-bottom:30px}
+  .kicker{font-size:12px;letter-spacing:.16em;color:var(--acc);text-transform:uppercase}
+  h2{font-size:clamp(26px,3.4vw,38px);line-height:1.15;letter-spacing:-.8px;margin:10px 0 12px}
+  .sec-head p{color:var(--muted);margin:0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px}
+  .card h3{margin:0 0 6px;font-size:17px}
+  .card .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+  .card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+  .card li{display:flex;gap:10px;font-size:14px;color:var(--muted)}
+  .card li::before{content:"";flex:none;width:7px;height:7px;margin-top:7px;border-radius:50%;background:var(--line2)}
+  .card.pub li::before{background:var(--ok)}
+  .card.priv li::before{background:var(--bad)}
+  .card.use li::before{background:var(--warn)}
+  .card li b{color:var(--ink);font-weight:600}
+  .diagram{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:stretch}
+  .code{background:#070d1a;border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+    font-family:var(--mono);font-size:13px;line-height:1.8;overflow:auto;color:#c7d2fe}
+  html[data-theme="light"] .code{background:#0f172a;color:#dbeafe}
+  .code .c{color:#64748b}.code .k{color:#7dd3fc}.code .w{color:#fbbf24}
+  .rules{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .rule{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:18px}
+  .rule .ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+    background:rgba(125,211,252,.10);border:1px solid rgba(125,211,252,.22);font-size:17px}
+  .rule b{display:block;font-size:14.5px;margin-bottom:3px}
+  .rule span{font-size:13px;color:var(--muted)}
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 20px;margin-bottom:12px}
+  details summary{cursor:pointer;padding:17px 0;font-weight:600;font-size:14.5px;list-style:none;
+    display:flex;align-items:center;gap:10px}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";margin-left:auto;color:var(--muted);font-size:18px}
+  details[open] summary::after{content:"−"}
+  details p{margin:0 0 18px;color:var(--muted);font-size:14px}
+  .cta{text-align:center;background:
+      radial-gradient(600px 260px at 50% 0%,rgba(167,139,250,.16),transparent 70%),
+      var(--card);
+    border:1px solid var(--line);border-radius:24px;padding:52px 24px}
+  .cta h2{margin-top:0}
+  .cta p{color:var(--muted);max-width:640px;margin:0 auto 24px}
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--dim);font-size:12.5px}
+  footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+  footer .sp{flex:1}
+  @media(max-width:900px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .grid3,.diagram,.rules{grid-template-columns:1fr}
+    .top a.link{display:none}
+  }
+  @media(max-width:520px){
+    .hero{padding-top:56px}
+    .stats{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="dot"></span>校园事务台 · 源码开放包</a>
+    <span class="sp"></span>
+    <a class="link" href="index.html#s1">文档</a>
+    <a class="link" href="index.html#s5">许可</a>
+    <a class="ghost" href="https://github.com/Mistweir/hy_affair-public">GitHub</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <span class="badge"><i></i>Source-Available · 部分开源</span>
+    <h1>代码是公开的，<br><em>边界也是公开的。</em></h1>
+    <p class="lede">我们把客户端的架构、界面和状态机整理成可阅读的源码开放包。服务端、真实接口、密钥、支付与设备控制能力不在包内，也不提供可直接上线的成品。</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/Mistweir/hy_affair-public">查看源码 →</a>
+      <a class="btn" href="index.html#s1">阅读文档</a>
+      <a class="btn" href="https://github.com/Mistweir/hy_affair-public/blob/main/LICENSE">许可范围</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>H5 + Java</b><span>混合架构</span></div>
+      <div class="stat"><b>0</b><span>真实域名 / IP</span></div>
+      <div class="stat"><b>0</b><span>密钥 / 证书私钥</span></div>
+      <div class="stat"><b>不可运行</b><span>开放包定位</span></div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <div class="sec-head">
+      <span class="kicker">Transparency</span>
+      <h2>公开什么，不公开什么</h2>
+      <p>开放的是“怎么写”，不是“怎么连上真实系统”。这份包的价值在阅读、学习和二次开发，不在直接复用生产能力。</p>
+    </div>
+    <div class="grid3">
+      <article class="card pub">
+        <h3>公开</h3>
+        <p class="sub">可以直接阅读和学习的部分</p>
+        <ul>
+          <li><b>H5 + 原生桥</b>：页面、路由、存储、桥协议与参数校验</li>
+          <li><b>状态机</b>：洗浴连接、重连、排队、结束与 ACK 判断</li>
+          <li><b>工程模式</b>：弱网缓存、重试退避、写队列、账号隔离</li>
+          <li><b>发布框架</b>：更新、补丁、控制面与救援入口的结构</li>
+          <li><b>界面与文档</b>：设计 token、页面结构、许可边界</li>
+        </ul>
+      </article>
+      <article class="card priv">
+        <h3>不公开</h3>
+        <p class="sub">会触碰真实系统或用户的部分</p>
+        <ul>
+          <li><b>服务端</b>：接口实现、管理后台、数据库与发布流水线</li>
+          <li><b>真实配置</b>：域名、IP、密钥、证书、签名与商户信息</li>
+          <li><b>支付与充值</b>：订单流程、字段结构、支付适配</li>
+          <li><b>设备控制</b>：BLE 映射、写通道、真实开阀指令</li>
+          <li><b>高风险能力</b>：验证码识别、平台写操作、数据采集</li>
+        </ul>
+      </article>
+      <article class="card use">
+        <h3>你可以做什么</h3>
+        <p class="sub">在许可范围内</p>
+        <ul>
+          <li><b>阅读</b>：理解一个混合应用的工程分层</li>
+          <li><b>学习</b>：参考状态机、缓存、写队列与错误处理</li>
+          <li><b>改造</b>：换成自己的包名、UI 和服务端</li>
+          <li><b>教学</b>：用于课堂、分享和架构评审</li>
+          <li><b>不</b>：商业部署、SaaS、再分发或移除声明</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <div class="sec-head">
+      <span class="kicker">Boundary</span>
+      <h2>开放包的安全边界</h2>
+      <p>不是“把危险代码换个名字”，而是把高风险能力整体拿掉，只留下可读的骨架。</p>
+    </div>
+    <div class="diagram">
+      <div class="code" aria-label="架构示意">
+<span class="c">// 公开部分</span>
+H5 页面 / 状态机 / 设计系统
+─────────────────────────
+core/bridge   · call() 白名单
+domains/      · 业务域分层
+Java          · WebView / BLE 骨架
+              · 缓存 / 写队列 / 更新框架
+
+<span class="c">// 不在包内</span>
+<span class="w">server / admin / keys</span>
+<span class="w">payment / recharge</span>
+<span class="w">device write protocol</span>
+<span class="w">captcha OCR / data upload</span>
+      </div>
+      <div class="rules">
+        <div class="rule"><span class="ic">⛔</span><div><b>不连接真实服务</b><span>域名、IP、接口路径均为占位或已删除。</span></div></div>
+        <div class="rule"><span class="ic">🔑</span><div><b>不含密钥与证书</b><span>没有签名私钥、发布证书和商户配置。</span></div></div>
+        <div class="rule"><span class="ic">🚿</span><div><b>不控制真实设备</b><span>BLE 映射与写通道删除，只保留状态机。</span></div></div>
+        <div class="rule"><span class="ic">📵</span><div><b>不上传个人数据</b><span>遥测上传、身份核验和管理控制台已移除。</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap">
+    <div class="sec-head">
+      <span class="kicker">FAQ</span>
+      <h2>常见问题</h2>
+    </div>
+    <details open>
+      <summary>这是“开源软件”吗？</summary>
+      <p>更准确地说，是 <b>source-available（源码可见）</b>。你可以阅读、学习和个人非商业修改，但不允许商业使用、部署上线、SaaS、再分发或移除声明。它不是 OSI 定义的开源许可证。</p>
+    </details>
+    <details>
+      <summary>可以直接编译出一个能用的 App 吗？</summary>
+      <p>不能。公开包缺少二进制依赖、资源、签名配置和构建流水线，部分模块是占位实现；它的定位是“可读、可学、不可直接使用”。</p>
+    </details>
+    <details>
+      <summary>为什么不能把服务端也公开？</summary>
+      <p>服务端包含真实用户数据、管理权限、发布密钥和第三方系统配置。公开这些会直接扩大攻击面，也会暴露真实用户信息。这里只公开客户端的架构和边界。</p>
+    </details>
+    <details>
+      <summary>包里的代码会不会把我的数据传出去？</summary>
+      <p>不会。公开包不包含遥测上传、身份核验、管理员控制台、支付、验证码识别和真实设备控制；域名与密钥也都不在包内。</p>
+    </details>
+    <details>
+      <summary>如果我想基于它做自己的项目？</summary>
+      <p>可以把它当作架构参考：换成自己的包名、UI、服务端和权限模型，重写登录、订单、设备等业务。接入任何学校或第三方服务前，请自行取得授权并完成合规评估。</p>
+    </details>
+  </section>
+
+  <section class="block wrap">
+    <div class="cta">
+      <span class="kicker">Read the code</span>
+      <h2>先读边界，再读代码</h2>
+      <p>源码、文档、许可和安全说明都在仓库里。发现遗漏或敏感内容，请按安全说明私下报告，不要在公开 issue 里粘贴敏感信息。</p>
+      <div class="actions" style="justify-content:center">
+        <a class="btn primary" href="https://github.com/Mistweir/hy_affair-public">GitHub 仓库</a>
+        <a class="btn" href="index.html#s3">架构文档</a>
+        <a class="btn" href="https://github.com/Mistweir/hy_affair-public/blob/main/SECURITY.md">安全说明</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>校园事务台 · 源码开放包</span>
+    <span class="sp"></span>
+    <a href="index.html">文档首页</a>
+    <a href="https://github.com/Mistweir/hy_affair-public">GitHub</a>
+    <span>Source-Available · 非可直接上线产品</span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var saved = null;
+    try { saved = localStorage.getItem('hy-doc-theme'); } catch (e) {}
+    if (saved) root.setAttribute('data-theme', saved);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '◐';
+    btn.title = '切换主题';
+    btn.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:30;width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-size:17px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.22)';
+    btn.onclick = function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('hy-doc-theme', next); } catch (e) {}
+    };
+    document.body.appendChild(btn);
+  })();
+</script>
+</body>
+</html>
