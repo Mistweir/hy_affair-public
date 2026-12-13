@@ -385,7 +385,6 @@ def render(cfg: dict, sections: list) -> str:
     <p class="lede">{esc(cfg.get("tagline", ""))}</p>
     <div class="cta">
       <a class="btn primary" href="#{first}">开始阅读</a>
-      <a class="btn" href="opensource.html">开放源码说明</a>
       <a class="btn" href="https://github.com/{repo}">源码 / Star</a>
       <a class="btn" href="https://github.com/{repo}/blob/main/README.md">README</a>
     </div>
@@ -406,7 +405,6 @@ def render(cfg: dict, sections: list) -> str:
 <footer>
   <span>{esc(cfg.get("footer", ""))}</span>
   <span class="sp"></span>
-  <a href="opensource.html">开放源码说明</a>
   <a href="https://github.com/{repo}">GitHub</a>
   <a href="https://github.com/{repo}/blob/main/{esc(cfg.get("license_file", "LICENSE"))}">{esc(cfg.get("license", "License"))}</a>
   <span>© {esc(cfg.get("year", "2026"))} {esc(cfg.get("owner", "Mistweir"))}</span>
