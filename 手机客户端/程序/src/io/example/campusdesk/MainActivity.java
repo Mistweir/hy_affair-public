@@ -2541,10 +2541,15 @@ public class MainActivity extends Activity {
                             // 只用于打开外部应用或网页。
                             // 不把账号密码带过去，也不在外部页面注入任何东西。
                             final String u = a.getString(0);
-                            if (u == null || !(u.startsWith("https://") || u.startsWith("http://")
+                            boolean webUrl = u != null && (u.startsWith("https://") || u.startsWith("http://"));
+                            boolean schemeOk = u != null && (webUrl
                                     || u.startsWith("weixin://") || u.startsWith("alipays://")
                                     || u.startsWith("examplelaundry://")
-                                    || u.startsWith("mqq://") || u.startsWith("mqqapi://"))) {
+                                    || u.startsWith("mqq://") || u.startsWith("mqqapi://"));
+                            if (schemeOk && webUrl) {
+                                try { safeOutboundUrl(u); } catch (Exception ue) { schemeOk = false; }
+                            }
+                            if (!schemeOk) {
                                 res = new JSONObject().put("ok", false).put("msg", "不支持的跳转地址");
                             } else {
                                 final boolean[] opened = {false};
@@ -2749,7 +2754,11 @@ public class MainActivity extends Activity {
                             // 应用内浏览器：图书馆、座位预约、考试报名与微信授权页。
                             // Cookie 与主界面共用，授权完成返回即可继续。
                             final String u = a.optString(0, "");
-                            if (!(u.startsWith("https://") || u.startsWith("http://"))) {
+                            boolean uOk = u.startsWith("https://") || u.startsWith("http://");
+                            if (uOk) {
+                                try { safeOutboundUrl(u); } catch (Exception ue) { uOk = false; }
+                            }
+                            if (!uOk) {
                                 res = new JSONObject().put("ok", false).put("msg", "不支持的地址");
                             } else {
                                 final String t = a.optString(1, "校园服务");
@@ -2792,7 +2801,17 @@ public class MainActivity extends Activity {
                             return;
                         } else if ("importWechatProfile".equals(name)) {
                             final String pid = id;
-                            final String u = a.optString(0, "https://h5.thirdparty.invalid/#/h5/");
+                            String wu = a.optString(0, "https://h5.thirdparty.invalid/#/h5/");
+                            try {
+                                if (!(wu.startsWith("https://") || wu.startsWith("http://"))) {
+                                    throw new Exception("bad scheme");
+                                }
+                                safeOutboundUrl(wu);
+                            } catch (Exception ue) {
+                                resolveBridgeError(id, "不支持的微信授权地址");
+                                return;
+                            }
+                            final String u = wu;
                             final String t = a.optString(1, "微信授权");
                             pendingProfileId = id;
                             runOnUiThread(new Runnable() {
@@ -3643,6 +3662,147 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {}
     }
 
+    /* ---------------- 出站 URL 安全校验（客户端 SSRF 防护） ---------------- */
+
+    // 业务上唯一需要访问的内网明文地址：图书馆读者 OPAC。
+    private static final String[] OUTBOUND_PRIVATE_HTTP_ALLOW = {};
+    // 校方/自有域名在校园网内可能解析到内网地址；仅这些后缀允许解析为内网 IP。
+    private static final String[] OUTBOUND_TRUSTED_PRIVATE_SUFFIX = { ".hhtc.edu.cn", ".hhtc.xyz" };
+
+    private static boolean isPrivateOrReservedAddress(InetAddress addr) {
+        if (addr == null) return true;
+        if (addr.isAnyLocalAddress() || addr.isLoopbackAddress()
+                || addr.isLinkLocalAddress() || addr.isSiteLocalAddress()
+                || addr.isMulticastAddress()) return true;
+        byte[] b = addr.getAddress();
+        if (b == null) return true;
+        if (b.length == 4) {
+            int a0 = b[0] & 0xff, a1 = b[1] & 0xff, a2 = b[2] & 0xff;
+            if (a0 == 0 || a0 == 10 || a0 == 127) return true;
+            if (a0 == 169 && a1 == 254) return true;
+            if (a0 == 172 && a1 >= 16 && a1 <= 31) return true;
+            if (a0 == 192 && a1 == 168) return true;
+            if (a0 == 100 && a1 >= 64 && a1 <= 127) return true;
+            if (a0 == 192 && a1 == 0 && a2 == 0) return true;
+            if (a0 == 198 && (a1 == 18 || a1 == 19)) return true;
+            if (a0 >= 224) return true;
+            return false;
+        }
+        if (b.length == 16) {
+            boolean zero10 = true;
+            for (int i = 0; i < 10; i++) {
+                if (b[i] != 0) { zero10 = false; break; }
+            }
+            if (zero10 && (b[10] & 0xff) == 0xff && (b[11] & 0xff) == 0xff) {
+                try {
+                    return isPrivateOrReservedAddress(InetAddress.getByAddress(
+                            new byte[]{ b[12], b[13], b[14], b[15] }));
+                } catch (Exception ignored) {
+                    return true;
+                }
+            }
+            boolean compat = true;
+            for (int i = 0; i < 12; i++) {
+                if (b[i] != 0) { compat = false; break; }
+            }
+            if (compat) return true;
+            int b0 = b[0] & 0xff, b1 = b[1] & 0xff;
+            if (b0 == 0xfe && (b1 & 0xc0) == 0x80) return true;
+            if ((b0 & 0xfe) == 0xfc) return true;
+            if (b0 == 0xff) return true;
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean canonicalNumericHostOk(String host) {
+        if (host == null || host.isEmpty()) return false;
+        if (!host.matches("^[0-9.]+$")) return true;
+        if (!host.matches("^\\d{1,3}(?:\\.\\d{1,3}){3}$")) return false;
+        String[] parts = host.split("\\.");
+        if (parts.length != 4) return false;
+        for (String p : parts) {
+            if (p.length() > 1 && p.charAt(0) == '0') return false;
+            int v = Integer.parseInt(p);
+            if (v > 255) return false;
+        }
+        return true;
+    }
+
+    private static boolean outboundPrivateAllowed(String host, int port) {
+        String hp = host + ":" + port;
+        for (String s : OUTBOUND_PRIVATE_HTTP_ALLOW) {
+            if (s.equals(hp)) return true;
+        }
+        for (String sfx : OUTBOUND_TRUSTED_PRIVATE_SUFFIX) {
+            if (host.equals(sfx.substring(1)) || host.endsWith(sfx)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * 校验一次出站 URL：仅允许 http/https，禁止 userinfo、回环/内网/链路本地/元数据地址，
+     * 并解析 DNS 检查所有地址。重定向的每一跳都必须重新调用。
+     */
+    private static URL safeOutboundUrl(URL raw) throws Exception {
+        if (raw == null) throw new Exception("不支持的地址");
+        String scheme = raw.getProtocol() == null ? "" : raw.getProtocol().toLowerCase(Locale.US);
+        if (!"http".equals(scheme) && !"https".equals(scheme)) {
+            throw new Exception("不支持的地址协议");
+        }
+        if (raw.getUserInfo() != null) throw new Exception("不支持的地址");
+        String host = raw.getHost();
+        if (host == null) throw new Exception("地址缺少主机");
+        host = host.trim().toLowerCase(Locale.US);
+        if (host.startsWith("[") && host.endsWith("]")) host = host.substring(1, host.length() - 1);
+        if (host.endsWith(".")) host = host.substring(0, host.length() - 1);
+        if (host.isEmpty() || host.indexOf('%') >= 0 || host.indexOf('\\') >= 0
+                || host.indexOf(' ') >= 0 || host.indexOf('\t') >= 0 || host.indexOf('\n') >= 0) {
+            throw new Exception("不支持的地址");
+        }
+        if (!canonicalNumericHostOk(host)) throw new Exception("不支持的地址");
+        if (host.equals("localhost") || host.endsWith(".localhost")
+                || host.endsWith(".local") || host.endsWith(".internal")
+                || host.endsWith(".localdomain") || host.equals("metadata.google.internal")) {
+            throw new Exception("已阻止访问内网或本机地址");
+        }
+        int port = raw.getPort();
+        if (port < 0) port = "https".equals(scheme) ? 443 : 80;
+        InetAddress[] addrs;
+        try {
+            addrs = InetAddress.getAllByName(host);
+        } catch (Exception e) {
+            throw new Exception("无法解析主机：" + host);
+        }
+        if (addrs == null || addrs.length == 0) throw new Exception("无法解析主机：" + host);
+        boolean allowPrivate = outboundPrivateAllowed(host, port);
+        for (InetAddress a : addrs) {
+            if (isPrivateOrReservedAddress(a) && !allowPrivate) {
+                throw new Exception("已阻止访问内网或本机地址");
+            }
+        }
+        return raw;
+    }
+
+    private static URL safeOutboundUrl(String urlStr) throws Exception {
+        String s = urlStr == null ? "" : urlStr.trim();
+        if (s.isEmpty()) throw new Exception("不支持的地址");
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch < 0x20 || ch == 0x7f) throw new Exception("不支持的地址");
+        }
+        int schemeEnd = s.indexOf("://");
+        if (schemeEnd > 0) {
+            int pathStart = s.indexOf('/', schemeEnd + 3);
+            String authority = pathStart < 0 ? s.substring(schemeEnd + 3)
+                    : s.substring(schemeEnd + 3, pathStart);
+            if (authority.indexOf('\\') >= 0 || authority.indexOf(' ') >= 0) {
+                throw new Exception("不支持的地址");
+            }
+        }
+        return safeOutboundUrl(new URL(s));
+    }
+
     private JSONObject http(String method, String urlStr, JSONObject headers,
                             String body, boolean wantB64) throws Exception {
         return http(method, urlStr, headers, body, wantB64, false);
@@ -3650,7 +3810,7 @@ public class MainActivity extends Activity {
 
     private JSONObject http(String method, String urlStr, JSONObject headers,
                             String body, boolean wantB64, boolean noPin) throws Exception {
-        URL first = upgradeLearningUrl(new URL(urlStr));
+        URL first = safeOutboundUrl(upgradeLearningUrl(new URL(urlStr)));
         String current = first.toString();
         String originHost = first.getHost();
         String m = method == null ? "GET" : method.toUpperCase();
@@ -3770,7 +3930,7 @@ public class MainActivity extends Activity {
             if (code >= 300 && code < 400) {
                 String loc = c.getHeaderField("Location");
                 if (loc != null && loc.length() > 0) {
-                    URL next = upgradeLearningUrl(new URL(new URL(current), loc));
+                    URL next = safeOutboundUrl(upgradeLearningUrl(new URL(new URL(current), loc)));
                     String scheme = next.getProtocol() == null ? "" : next.getProtocol().toLowerCase();
                     if (!"http".equals(scheme) && !"https".equals(scheme)) {
                         throw new Exception("不安全的跳转地址");

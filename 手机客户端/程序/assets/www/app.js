@@ -731,7 +731,46 @@ function httpCacheSwrAllowed(url) {
     }
 }
 
+/* 客户端出站 URL 安全校验：与原生 safeOutboundUrl 双重防护，阻止内网/回环/元数据地址。 */
+function clientHttpUrlSafe(url) {
+    const s = String(url || "").trim();
+    if (!s || /[\x00-\x1f\x7f]/.test(s)) return !1;
+    let u;
+    try { u = new URL(s); } catch (e) { return !1; }
+    const p = String(u.protocol || "").toLowerCase();
+    if (p !== "http:" && p !== "https:") return !1;
+    if (u.username || u.password) return !1;
+    const h = String(u.hostname || "").toLowerCase().replace(/\.$/, "");
+    if (!h) return !1;
+    if (h === "localhost" || /\.(localhost|local|internal|localdomain)$/.test(h)) return !1;
+    // 业务未使用 IPv6 字面量；这里一律拒绝（覆盖 ::1、fe80::、fc00::、::ffff:127.0.0.1 等）。
+    if (h.charAt(0) === "[" || h.indexOf(":") >= 0) return !1;
+    const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+    if (v4) {
+        const a = Number(v4[1]), b = Number(v4[2]), c = Number(v4[3]), d = Number(v4[4]);
+        if (a > 255 || b > 255 || c > 255 || d > 255) return !1;
+        const priv = a === 0 || a === 10 || a === 127 ||
+            (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+            (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) ||
+            (a === 192 && b === 0 && c === 0) || (a === 198 && (b === 18 || b === 19)) ||
+            a >= 224;
+        if (priv) {
+            const port = u.port ? Number(u.port) : (p === "https:" ? 443 : 80);
+            return h === "10.22.33.9" && port === 8089;
+        }
+        return !0;
+    }
+    if (/^\d+$/.test(h)) return !1;
+    return !0;
+}
+
+function clientAssertHttpUrl(url) {
+    if (!clientHttpUrlSafe(url)) throw new Error("已阻止访问内网或本机地址");
+    return String(url || "");
+}
+
 async function http(e, t, n, a, i, r) {
+    clientAssertHttpUrl(t);
     if (!controlHttpAllowed(t)) controlAssertSensitive("http", e, t);
     if (serviceSuspended() && !serviceOwnHost(t)) throw new Error("软件停服整顿中，暂停服务");
     /* 只读 GET 走原生的 ETag/Last-Modified 条件缓存；写请求绝不带这些头。 */
@@ -10441,9 +10480,10 @@ function normalizeServerBase(e) {
     /^https?:\/\//i.test(e) || (e = "https://" + e);
     try {
         const t = new URL(e);
-        return (t.origin + t.pathname).replace(/\/+$/, "");
+        const out = (t.origin + t.pathname).replace(/\/+$/, "");
+        return clientHttpUrlSafe(out) ? out : "";
     } catch (t) {
-        return e;
+        return "";
     }
 }
 
@@ -25970,6 +26010,8 @@ function maskAccount(e) {
 }
 
 async function openExternal(e) {
+    const _u = String(e || "").trim();
+    if (/^https?:\/\//i.test(_u) && !clientHttpUrlSafe(_u)) throw new Error("已阻止访问内网或本机地址");
     try {
         const t = await nativeCall("openUrl", e);
         if (t && !1 === t.ok) throw new Error(t.msg || "无法打开外部页面");
@@ -26057,7 +26099,8 @@ function xgAbsUrl(e, t) {
     }
     if (!n || /^(javascript:|#|about:)/i.test(n)) return "";
     try {
-        return new URL(n, t || XG_BASE + "/").href;
+        const u = new URL(n, t || XG_BASE + "/");
+        return (u.protocol === "http:" || u.protocol === "https:") ? u.href : "";
     } catch (e) {
         return "";
     }
@@ -31153,6 +31196,7 @@ async function drinkClearSession() {
 }
 
 async function drinkHttp(e, t, n, a, i) {
+    clientAssertHttpUrl(t);
     const _dp = String(t || "").split("?")[0];
     if (!/(\/dev\/end|\/acc\/view-info|\/ui\/app|\/acc\/score)/i.test(_dp)) {
         const _act = /(\/dev\/start|\/acc\/login|\/dev\/favo)/i.test(_dp) ? "write" : e;
@@ -42484,6 +42528,7 @@ window.bathNetForceSettle = bathNetForceSettle, window.bathNetPendingResume = ba
 const LIB_OPAC = "https://library.campus.invalid:8443", LIB_SEAT = "https://housing.campus.invalid", LIB_READER = "http://192.0.2.10:8089", LIB_READER_PAGE = LIB_READER + "/REDACTED_LIBRARY", EXAM_LIST = [ [ "四六级", "CET-4 / CET-6", "全国大学英语四、六级考试报名", "https://cet-bm.neea.edu.cn/", "CET" ], [ "计算机等级", "NCRE", "全国计算机等级考试报名", "https://ncre-bm.neea.cn/", "NCRE" ], [ "普通话", "PSC", "国家普通话水平测试报名", "https://bm.cltt.org/#/index", "PSC" ], [ "教师资格", "NTCE", "中小学教师资格考试报名", "https://ntce.neea.edu.cn/", "NTCE" ] ];
 
 function openInApp(e, t, n, a, i, r, s) {
+    if (!clientHttpUrlSafe(e)) return Promise.reject(new Error("不支持的页面地址"));
     return HAS_BRIDGE ? nativeCall("openInApp", e, t || "校园服务", !!n, !!a, i || "", r || "", s || "").then(function(e) {
         if (e && !1 === e.ok) throw new Error(e.msg || "无法打开页面");
         return e;
